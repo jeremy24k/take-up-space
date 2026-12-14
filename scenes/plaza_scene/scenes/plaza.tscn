@@ -6349,7 +6349,7 @@ shape = SubResource("RectangleShape2D_fppht")
 
 [node name="BoundaryRight" parent="MapBoundaries" unique_id=1017919645 instance=ExtResource("boundary")]
 position = Vector2(1288, 655)
-push_direction = 3
+push_direction = 2
 push_distance = 26.0
 push_duration = 0.4
 thought_lines = Array[String](["No hace falta alejarme. El metro está aquí, en la plaza."])

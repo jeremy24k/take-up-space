@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/plaza_scene/rhythm/singer_light.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://global/lights/light_soft_wide.tres" id="2_soft"]
+
+[node name="SingerLight" type="PointLight2D"]
+color = Color(1, 0.78, 0.5, 1)
+texture = ExtResource("2_soft")
+script = ExtResource("1_script")

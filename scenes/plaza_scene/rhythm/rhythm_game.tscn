@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/plaza_scene/rhythm/rhythm_game.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://ccc3tsusdl0mp" path="res://fonts/m3x6.ttf" id="2_m3x6"]
+[ext_resource type="Shader" path="res://global/anxiety_puzzle/anxiety_vignette.gdshader" id="3_vignette"]
+
+[sub_resource type="ShaderMaterial" id="Mat_vignette"]
+shader = ExtResource("3_vignette")
+shader_parameter/pressure = 0.0
+shader_parameter/beat = 0.0
+shader_parameter/block_size = 6.0
+shader_parameter/tint = Color(0.05, 0, 0.08, 1)
+
+[sub_resource type="Gradient" id="Gradient_band"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(0.05, 0.04, 0.1, 0, 0.05, 0.04, 0.1, 0.55, 0.05, 0.04, 0.1, 0.75)
+
+[sub_resource type="GradientTexture2D" id="Tex_band"]
+gradient = SubResource("Gradient_band")
+width = 4
+height = 64
+fill_to = Vector2(0, 1)
+
+[node name="RhythmGame" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Vignette" type="ColorRect" parent="Root"]
+visible = false
+material = SubResource("Mat_vignette")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Band" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -310.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("Tex_band")
+expand_mode = 1
+
+[node name="Lyric" type="Label" parent="Root"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -300.0
+offset_bottom = -240.0
+grow_horizontal = 2
+grow_vertical = 0
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.14, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("2_m3x6")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Track" type="Control" parent="Root"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

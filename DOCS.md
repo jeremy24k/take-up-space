@@ -53,6 +53,9 @@ hueco del muro de abajo (626, 1291); cámara de 0–1280 × 0–1308.
   y hacia la izquierda: solo quedan la valla del borde derecho y la de abajo.
 - **Bordes** (`MapBoundaries`): izquierda y derecha ("No hace falta alejarme.
   El metro está aquí...") y el hueco de entrada ("Por ahí vine...").
+  `push_direction` siempre hacia dentro: `BoundaryLeft` RIGHT,
+  `BoundaryRight` LEFT (estaba en RIGHT y sacaba a Alice del mapa; corregido
+  el 2026-12-14), `BoundaryEntry` UP.
 `SunFilter` en tono de atardecer y el ambiente de la calle. La tienda de Leo
 lleva aquí (interludio con el salto de tiempo); la noche lleva a `demo_end`
 hasta que exista Clara.
@@ -3413,3 +3416,230 @@ boca de metro y fuera de `SubwayArea`. `plaza.gd` lo lee al arrancar
 (`_place_at_spawn_point()`, que deja a Alice mirando hacia arriba).
 **`ExitArea` tiene ahora `spawn_point`**, como `SceneTransitionArea`: es
 el nombre del `Marker2D` bajo `SpawnPoints` en la escena siguiente.
+
+## 17. La plaza de noche: escena de Clara (`plaza_night.tscn` + `.gd`)
+
+**Estado (2026-12-14):** solo la estructura. El usuario diseña el mapa y el
+guion (`narrative/twee/escena_clara_v2.twee`) aún está por aprobar, así que
+el script solo tiene las secciones vacías de cada paso. El final del andén
+todavía no lleva aquí (sigue terminando la demo). Se puede ejecutar sola:
+Alice sube caminando desde la boca del metro y camina por la plaza.
+
+**Cómo se hizo:** copia de `plaza.tscn` con sus TileSets (copias internas:
+cambiarlos aquí no toca la plaza de día), sus capas de tiles, la fuente
+animada, los coches aparcados (la furgoneta de helados sigue, porque el
+heladero está recogiendo), las colisiones, los límites del mapa y la
+colisión de la boca del metro. Se quitaron todos los personajes, las
+palomas, la lógica de la plaza de día (Lía, guardia, curiosidades,
+cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
+
+**Flujo previsto** (comentado en `plaza_night.gd`, sin programar): Llegada a
+la banca → Clara se acerca → La canción → El verso → Abrir los ojos → La
+foto → La pregunta → Despedida → Hacia la cafetería.
+
+**Qué es cada nodo (dónde pintar):**
+
+| Nodo | Qué es |
+|---|---|
+| `PlazaNight` (raíz, `y_sort_enabled`) | Script `plaza_night.gd`. |
+| `InferiorLayer/*` | Suelo, césped, pavimento, sombras y detalles de suelo (como en la plaza de día). |
+| `MiddleLayer/*` | Muros, edificios y objetos con orden por y; `AnimatedFountain`; `ParkedVehicles`; `Player` (con su cámara); `NPCS`, vacío, para Clara y los vecinos. |
+| `SuperiorLayer/*` | Colisiones de calzada y bordillos. |
+| `LightsContainer/NightFilter` | `CanvasModulate` nocturno (0.38, 0.4, 0.58): oscuro pero legible. |
+| `LightsContainer/StreetLamps` | Una `StreetLamp` por farola pintada (31). Ver **Iluminación** abajo. |
+| `MapBoundaries/*` | Límites del mapa con los pensamientos de noche (ver **Bordes del mapa** abajo). |
+| `SubwayEntranceBody` | Colisión de la boca del metro. |
+| `SceneAudio` | Ambiente nocturno de la plaza (`plaza_night.ogg`, de Sonido) y, como música provisional, el bucle de guitarra de Clara (`clara_guitar_loop.ogg`). |
+| `SpawnPoints/FromMetro` | `SpawnPoint` con `walk_in` hacia arriba sobre la boca del metro (1200, 1112): Alice sube desde la estación, como al salir del andén. Sitio por defecto. |
+| `CutscenePoints/AliceBench` | La banca más apartada, donde se sienta Alice. |
+| `CutscenePoints/ClaraBenchSeat` | La otra punta de esa misma banca, donde se sienta Clara. |
+| `CutscenePoints/ClaraSingSpot` | Donde canta Clara cuando llega Alice (al otro lado de la plaza). |
+| `CutscenePoints/HeadphonesGuy`, `RunnerWithToby`, `Toby`, `IceCreamManPacking`, `Stroller1`, `Stroller2` | Dónde se colocan los vecinos que siguen en la plaza de noche. |
+| `CutscenePoints/ToRosaCafe` | Hacia dónde sale Alice para ir a la cafetería de Rosa. |
+
+Todas las posiciones de los marcadores son provisionales (las de la plaza
+de día): muévelos a su sitio al diseñar el mapa.
+
+**Iluminación de noche:** mismo criterio que el estándar del metro. El
+relleno lo da `NightFilter`; cada farola pintada lleva una
+`global/lights/street_lamp.tscn` (script `street_lamp.gd`, `@tool`, se ve
+en el editor), colocada en el **pie** del poste. Para que la luz se lea
+como que sale del farol, la pieza tiene tres partes:
+- **Cabeza** (`HeadA`/`HeadB`, a 17,5 px del poste y 68 px de altura): un
+  brillo pequeño (`Glow`, `PointLight2D`) y un halo aditivo (`Halo`).
+- **Cono** (`ConeA`/`ConeB`, `Polygon2D` aditivo en tiras): baja de la
+  cabeza al suelo y se desvanece hacia los lados y hacia abajo
+  (`cone_alpha`, 0,4 en la cabeza).
+- **Charco** (`Pool`, `PointLight2D` con `light_soft_wide.tres`) en el
+  suelo, justo debajo del farol; en la doble, uno solo más ancho entre las
+  dos cabezas, para que no se queme donde se cruzarían.
+
+Exports: `kind` (0 brazo a la derecha, 1 a la izquierda, 2 doble, con dos
+cabezas y dos conos), `pool_radius` (px donde el charco llega a cero),
+`color` (sodio cálido (1, 0.7, 0.4)), `pool_energy` (0,75) y `cone_alpha`.
+`pool_radius` = 0,6 × la distancia a la vecina más cercana (en elipse,
+tope 180 px): los charcos casi se tocan y solo se cruzan las colas, sin
+zonas quemadas. Pie del poste según el tile de la farola (`street_addons`,
+en `WallsSuperior`): hacia la derecha, tile (20, 3) + (4, 79); hacia la
+izquierda, (23, 3) + (11, 79); doble, (24, 3) + (32, 79).
+
+**Bordes del mapa:** `BoundaryLeft` «¿Y adónde vas a ir, Alice? Si no
+conoces nada de aquí.», `BoundaryRight` «Ya no me dan las piernas para
+otra calle.» y `BoundaryEntry` (abajo, hacia el metro) «Abajo ya no queda
+ningún tren. Y la voz viene de la plaza.». Cada dos toques de borde
+(cualquiera), `plaza_night.gd` cambia la línea por «Afuera solo hay frío.
+Allá, por lo menos, alguien canta.» (`EDGE_SECOND_LINE`). Valen solo antes
+de sentarse con Clara. Los bordes de los pasos de cebra de la plaza de día
+se quitaron: de noche Alice llega por debajo de la calle y tiene que
+cruzarla.
+
+**Pendiente:** pensamientos de los bordes para después de Clara (cuando
+el guion esté cerrado).
+
+**Estado en `GameManager`** (sección «Clara», 2026-12-14):
+- `clara_confidence: int = 0`: la confianza que Alice gana con Clara, igual
+  que `lia_confidence` y `leo_confidence`. Se suma desde un timeline con
+  `[signal arg="clara_confidence:<n>"]` (puede ser negativo) o desde código.
+- `clara_verse_accuracy: float = -1.0`: la precisión (0–1) del minijuego de
+  ritmo del verso, la `accuracy` de `RhythmGame.finished`; -1 significa que
+  aún no se jugó. La escena la guarda al terminar el minijuego.
+
+No hay partida guardada. `GameManager.reset()` («Empezar de nuevo») devuelve
+las dos a su valor inicial sola, porque toma los valores de una copia nueva
+del script.
+
+## 18. Minijuego de ritmo: «El verso» (`scenes/plaza_scene/rhythm/`)
+
+**Estado (2026-12-14):** jugable con el audio definitivo de Sonido y el
+arte de Arte. Todavía no está metido en `plaza_night`: el guion está en
+revisión.
+
+**Qué es:** Alice canta el verso mientras las flechas avanzan por **cuatro
+carriles** (de arriba abajo: ←, ↑, ↓, →) hacia su marca, a la izquierda;
+se pulsa la dirección cuando la flecha llega (teclado o cruceta:
+`ui_left/up/down/right`). Cada nota responde al momento (ver **Acierto y
+fallo**). La guitarra no cambia. La canción **nunca** se corta y no hay
+pantalla de «fallaste». La letra sale línea a línea como subtítulos
+sincronizados, por `tr()`: en inglés se oye en español con subtítulos en
+inglés.
+
+**Archivos:**
+
+| Archivo | Qué es |
+|---|---|
+| `rhythm_game.tscn` + `.gd` (`class_name RhythmGame`) | La pieza: un `CanvasLayer` (capa 10) con la banda oscura de abajo, la letra (`Lyric`) y los carriles (`Track`, dibujados desde el script con el arte de Arte). |
+| `singer_light.tscn` + `.gd` (`class_name SingerLight`) | La luz de Alice: `PointLight2D` cálida que se pone como hija de Alice y crece o encoge con `set_level(0..1)`. |
+| `rhythm_test.tscn` + `.gd` | Escena de prueba: una Alice provisional con su `SingerLight`, Clara y dos vecinos bajo el filtro de noche; enseña el resultado y Espacio la repite. |
+| `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido: estribillo y puente unidos en 28,35 s (60,35 s en total), 17 notas. |
+| `audio/music/clara_rhythm/verse_voice/verse_hum/verse_guitar.ogg` | Pistas de Sonido: todas empiezan en el mismo sample y suenan a la vez. |
+| `global/ui/rhythm/rhythm_notes.aseprite` | Arte (SpriteFrames, lienzo de 32×32 con todo centrado, dibujado a ×3): `note_<dir>`, `receptor_<dir>`, `receptor_<dir>_pressed`, `hit_big`, `miss_<dir>` (y los antiguos `hit` y `miss`, de respaldo). |
+
+**Uso desde una escena** (la pieza solo emite señales): instanciar
+`rhythm_game.tscn`, darle `chart_path`, bloquear a Alice, bajar la música
+de la escena (`SoundManager.set_music(...)`) y llamar a `start()`. Al
+terminar emite `finished(accuracy, confidence_gain)` (y `note_judged(hit)`
+en cada nota). Para la luz, poner un `singer_light.tscn` como hija de Alice
+y conectar `space_changed(level)` a su `set_level`. Al recibir `finished`,
+la escena asigna `GameManager.clara_verse_accuracy = accuracy` y **suma**
+`confidence_gain` a `GameManager.clara_confidence`. Sincroniza con el reloj de audio: posición del clip que
+suena + `AudioServer.get_time_since_last_mix()` − `get_output_latency()`,
+nunca con el `delta` de `_process` (salvo en la entrada).
+
+**Acierto y fallo** (cada nota responde al momento, sin medias):
+- **Audio:** un acierto deja la voz clara de Alice a 0 dB y el tarareo
+  callado hasta la siguiente nota; un fallo sube el tarareo (la misma toma
+  con paso bajo, de boca cerrada) a 0 dB y deja la voz clara a −11 dB: Alice
+  se achica, no desaparece (`voice_hit_db`, `voice_miss_db`, `hum_hit_db`,
+  `hum_miss_db`). El crossfade es muy corto
+  (`voice_fade_time`, 0,09 s). Cada uno tiene su sfx, de Sonido: acierto,
+  un destello aireado con el acorde de Si♭ muy agudo, sin nota marcada
+  (`audio/sfx/rhythm_hit_alt_a.ogg`, a −6 dB; el usuario lo eligió frente al
+  punteo y otras dos opciones porque es sutil y no tapa la canción); fallo,
+  cuerda grave apagada, `rhythm_miss.ogg` a −4 dB (`hit_sfx`, `miss_sfx`).
+- **Luz de Alice** (el espacio que ocupa): la racha de aciertos seguidos
+  da `space_changed(level)`, de 0 a 1, que llega a 1 con
+  `streak_for_full_space` (6) aciertos; un fallo parte la racha por la
+  mitad. `SingerLight` va de 18 a 110 px de radio: con buena racha ilumina
+  a Clara y a los vecinos.
+- **Ansiedad:** cada fallo cierra un poco la viñeta (el mismo shader del
+  minijuego de palabras, `global/anxiety_puzzle/anxiety_vignette.gdshader`,
+  en su propio `ColorRect`), que late como un corazón, con
+  `heartbeat_loop.ogg` muy bajo, y se abre sola en ~2 s
+  (`miss_pressure`, `max_pressure`, `pressure_recover_time`).
+- **Visual:** un acierto reproduce `hit_big` de Arte sobre el receptor
+  (destello cálido y anillo lavanda que se expande) y la línea de letra
+  brilla un instante. Un fallo reproduce `miss_<dir>` (la flecha se pone
+  gris, se agrieta y cae en trozos) justo a la izquierda del receptor, y la
+  línea de letra se queda más tenue (como dicha más bajito) hasta el
+  siguiente acierto. Los fotogramas siguen las duraciones de Aseprite. Si
+  faltan esos tags, hay respaldo: `hit` más grande con un anillo dibujado y
+  la flecha partida en cuatro con la nube `miss`.
+- Acierto «bien» (±0,15 s, `good_window`) o «vale» (hasta ±0,25 s,
+  `hit_window`): hoy solo cambia el respaldo de `hit`.
+
+**Pulsaciones (anti-machaque):** cada pulsación da como mucho un juicio:
+1. la nota más cercana de ese carril a ±0,25 s: acierto;
+2. si está a menos de 0,45 s (`early_window`) pero fuera de la ventana, esa
+   nota se gasta como fallo (demasiado pronto);
+3. si no, una nota de otro carril a ±0,25 s: fallo de esa nota (dirección
+   equivocada);
+4. si no hay nada cerca: pulsación suelta, un fallo que no gasta nota.
+   Una segunda pulsación en el mismo carril hasta 0,15 s después de un
+   acierto (`double_tap_grace`) no cuenta: es un doble toque nervioso.
+
+Las pulsaciones sueltas tienen el mismo feedback que un fallo. **Precisión
+= aciertos / (notas + pulsaciones sueltas).** Tocar a tiempo da 100 %;
+machacar teclas da ~0 % (con el bot: 1 acierto, 11 fallos y 338 sueltas en
+30 s), porque cada nota se gasta antes de tiempo y cada pulsación de más
+suma al denominador.
+
+**Resultado:** precisión = aciertos / notas. Confianza: +0 por debajo
+del 50 %, +1 del 50 % al 80 % y +2 desde el 80 % (`tier_thresholds`).
+Ningún tramo bloquea un final. La escena guarda la precisión en
+`GameManager.clara_verse_accuracy` y suma el tramo a
+`GameManager.clara_confidence`.
+
+**Exports:** `good_window` (0,15) y `hit_window` (0,25), `guitar_db` (0),
+`voice_fade_time`, `streak_for_full_space`, `travel_time` /
+`a_cappella_travel_time` (si el chart no lo dice), `tier_thresholds`, `art`
+(los SpriteFrames de Arte) y el grupo **Feedback** (sfx de acierto y fallo
+con su volumen y pitch, la viñeta y el latido).
+Accesibilidad, ya preparada: `one_key_mode` (cualquier dirección o
+`ui_accept` acierta cualquier nota) y `auto_play` (sin input: la canción
+suena con la voz firme y da el tramo medio, +1).
+
+**Formato del chart (JSON, acordado con Sonido):**
+
+```json
+{
+  "travel": 2.4,
+  "end": 60.35,
+  "clips": [
+    {"role": "voice",  "stream": "res://audio/music/clara_rhythm/verse_voice.ogg",  "at": 0.0},
+    {"role": "guitar", "stream": "res://audio/music/clara_rhythm/verse_guitar.ogg", "at": 0.0},
+    {"role": "hum",    "stream": "res://audio/music/clara_rhythm/verse_hum.ogg",    "at": 0.0}
+  ],
+  "sections": [{"t": 28.0, "name": "bridge", "travel": 3.4, "a_cappella": true}],
+  "notes":    [{"t": 3.02, "dir": "right"}],
+  "lyrics":   [{"t": 0.0, "end": 4.0, "text": "Pero hoy voy a ocupar espacio,"}]
+}
+```
+
+- Todos los tiempos, en segundos desde el inicio del verso.
+- `clips`: rol (`voice`, `hum` —también vale `voice_fail`— o `guitar`) y
+  cuándo empieza cada pista.
+- `notes.t` es el instante exacto del golpe; `dir` es left, up, down o
+  right.
+- `travel`: segundos que tarda una flecha en cruzar el carril; cada
+  sección puede tener el suyo (en el puente, más lento).
+- `lyrics.text` es la línea en español, sin ♪ (la pieza los añade), y es
+  también su clave en `game_text.csv`.
+
+**Letra:** los subtítulos siguen lo que se **canta** en la grabación, que
+no es exactamente la letra del twee (cambian varias líneas del estribillo
+y «solo soy yo, aquí estoy»), y el puente grabado acaba con una línea que
+el twee no tiene: «Y aunque me aterra, lo intento... lo intento.». Las 12
+líneas están en `game_text.csv`, con un inglés de borrador que debe
+revisar Guion.
+
+**Pendiente:** meterlo en `plaza_night` cuando se cierre el guion.

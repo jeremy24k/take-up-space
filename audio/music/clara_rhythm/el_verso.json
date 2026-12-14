@@ -1,0 +1,164 @@
+{
+	"title": "El verso",
+	"comment": "Sonido: stems of 'Ocupar espacio (Edit)', chorus 43.15-71.5 s + bridge 154.5-186.5 s of the master, joined at 28.35 s. All clips start at 0 and last 60.35 s. Notes sit on accented sung syllables (onset analysis of the voice); the performance is slightly rubato, so they follow the voice, not a fixed grid. Lyrics are what is actually sung in the recording.",
+	"bpm": 101.7,
+	"travel": 2.4,
+	"end": 60.35,
+	"clips": [
+		{
+			"role": "voice",
+			"stream": "res://audio/music/clara_rhythm/verse_voice.ogg",
+			"at": 0.0
+		},
+		{
+			"role": "guitar",
+			"stream": "res://audio/music/clara_rhythm/verse_guitar.ogg",
+			"at": 0.0
+		},
+		{
+			"role": "hum",
+			"stream": "res://audio/music/clara_rhythm/verse_hum.ogg",
+			"at": 0.0
+		}
+	],
+	"sections": [
+		{
+			"t": 28.0,
+			"name": "bridge",
+			"travel": 3.4,
+			"a_cappella": true
+		}
+	],
+	"notes": [
+		{
+			"t": 3.02,
+			"dir": "right"
+		},
+		{
+			"t": 4.58,
+			"dir": "up"
+		},
+		{
+			"t": 6.21,
+			"dir": "down"
+		},
+		{
+			"t": 9.68,
+			"dir": "up"
+		},
+		{
+			"t": 11.42,
+			"dir": "right"
+		},
+		{
+			"t": 14.29,
+			"dir": "up"
+		},
+		{
+			"t": 16.37,
+			"dir": "left"
+		},
+		{
+			"t": 19.45,
+			"dir": "down"
+		},
+		{
+			"t": 21.61,
+			"dir": "right"
+		},
+		{
+			"t": 23.58,
+			"dir": "down"
+		},
+		{
+			"t": 25.48,
+			"dir": "right"
+		},
+		{
+			"t": 30.14,
+			"dir": "up"
+		},
+		{
+			"t": 33.83,
+			"dir": "left"
+		},
+		{
+			"t": 40.99,
+			"dir": "down"
+		},
+		{
+			"t": 48.88,
+			"dir": "up"
+		},
+		{
+			"t": 51.78,
+			"dir": "down"
+		},
+		{
+			"t": 56.0,
+			"dir": "left"
+		}
+	],
+	"lyrics": [
+		{
+			"t": 0.0,
+			"end": 4.0,
+			"text": "Pero hoy voy a ocupar espacio,"
+		},
+		{
+			"t": 4.6,
+			"end": 8.45,
+			"text": "un poquito, solo un poco, nada más."
+		},
+		{
+			"t": 9.45,
+			"end": 13.55,
+			"text": "No es que grite, no es que gane, no es que baile:"
+		},
+		{
+			"t": 14.1,
+			"end": 18.55,
+			"text": "es que el mundo no me ha dado mi lugar."
+		},
+		{
+			"t": 18.65,
+			"end": 22.8,
+			"text": "Y cuando el ruido me obliga a esconderme,"
+		},
+		{
+			"t": 22.85,
+			"end": 26.6,
+			"text": "yo me quedo en blanco sin poder hablar."
+		},
+		{
+			"t": 28.85,
+			"end": 32.05,
+			"text": "No soy un fantasma,"
+		},
+		{
+			"t": 33.85,
+			"end": 37.15,
+			"text": "no soy un error,"
+		},
+		{
+			"t": 38.85,
+			"end": 42.9,
+			"text": "solo soy yo, aquí estoy."
+		},
+		{
+			"t": 46.3,
+			"end": 50.1,
+			"text": "Y si ocupo un poquito de este aire,"
+		},
+		{
+			"t": 51.0,
+			"end": 54.75,
+			"text": "quizás yo también pueda respirar."
+		},
+		{
+			"t": 55.75,
+			"end": 59.95,
+			"text": "Y aunque me aterra, lo intento... lo intento."
+		}
+	]
+}

@@ -48,3 +48,33 @@ solo estoy aprendiendo a estar.
 *(pausa)*
 Y si ocupo un poquito de este aire,
 quizás yo también pueda respirar.
+
+---
+
+## Letra final grabada (Suno, «Ocupar espacio (Edit)»)
+
+Esta es la letra que se canta en la grabación final. Manda sobre la de arriba en los subtítulos y en `audio/music/clara_rhythm/el_verso.json`.
+
+**Estribillo** (lo que canta Alice en «El verso»)
+> Pero hoy voy a ocupar espacio,
+> un poquito, solo un poco, nada más.
+> No es que grite, no es que gane, no es que baile:
+> es que el mundo no me ha dado mi lugar.
+> Y cuando el ruido me obliga a esconderme,
+> yo me quedo en blanco sin poder hablar.
+
+**Puente** (Alice sola)
+> No soy un fantasma,
+> no soy un error,
+> solo soy yo, aquí estoy.
+> Y si ocupo un poquito de este aire,
+> quizás yo también pueda respirar.
+> Y aunque me aterra, lo intento… lo intento.
+
+**Estrofa 2**
+> No es que odie a la gente, ¿sabes?,
+> es que me aterra lo que dirán.
+> Cuando noto que todos me miran,
+> siento que voy a reventar.
+
+**Clara**: no canta esta canción. Solo canta, desafinando a propósito, «Pero hoy voy a ocupar despacio» (`clara_despacio.ogg`). Tiene su propia canción, «Clara - canción de la plaza» (`clara_street_song_ending.ogg`), con voz de Clara D (Suno Voice «Clara»).
