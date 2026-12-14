@@ -164,6 +164,16 @@ var leo_gave_number: bool = false
 ## True once Alice told Leo her cat is called Wilson.
 var leo_knows_wilson: bool = false
 
+# =========================
+# Clara
+# =========================
+## Trust Alice builds with Clara through her choices. Saved for later scenes.
+## Dialogic: [signal arg="clara_confidence:<amount>"].
+var clara_confidence: int = 0
+## Accuracy (0–1) of the verse rhythm minigame (RhythmGame's finished
+## accuracy); -1 = not played yet.
+var clara_verse_accuracy: float = -1.0
+
 # Emitted every time the quest step changes.
 signal quest_step_changed(new_step: int)
 
@@ -255,6 +265,8 @@ func _on_dialogic_signal(argument: String) -> void:
 				leo_confidence += int(argument.get_slice(":", 1))
 			elif argument.begins_with("lia_confidence:"):
 				lia_confidence += int(argument.get_slice(":", 1))
+			elif argument.begins_with("clara_confidence:"):
+				clara_confidence += int(argument.get_slice(":", 1))
 			elif argument.begins_with("lia_extra:"):
 				var helper := argument.get_slice(":", 1)
 				if not lia_extras.has(helper):
