@@ -25,8 +25,9 @@ extends Node2D
 ##      louder near the stairs) and turns towards it.
 ##   5. Walking up the stairs (ExitToPlaza, walk_off_screen) takes the
 ##      control away: Alice walks on by herself off the left edge of the map
-##      while the camera stays put; on its walked_out the interlude ends the
-##      demo.
+##      while the camera stays put; on its walked_out the interlude (the
+##      nightfall) leads to the plaza at night, where Clara is singing
+##      (plaza_night, SpawnPoints/FromMetro).
 ## Passengers: whoever is under MiddleLayer/Passengers gets off the train
 ## through the central doors once the doors are open AND Alice is coming up
 ## to the platform (CutscenePoints/PassengersCue, the top of the passage);
@@ -36,14 +37,16 @@ extends Node2D
 ## as she reaches the doors, which then close at once. She never stands in
 ## front of open doors waiting.
 ## The way down is one-way: ExitToPlaza stays off until Clara's voice, so
-## she cannot run back up mid-cutscene, and from then on it ends the demo.
+## she cannot run back up mid-cutscene, and from then on it leads to Clara.
 ## plaza_stage arrives as LIA_HOME and becomes MISSED_TRAIN as the doors close.
 ##
 ## Every place comes from a Marker2D or a node of the scene, never from fixed
 ## coordinates: the room is going to be redesigned.
 
-## Shown when the scene ends, before demo_end.
-const DEMO_END_SCENE := "res://scenes/demo_end/demo_end.tscn"
+## Up the stairs, after the nightfall interlude: Clara's scene.
+const PLAZA_NIGHT_SCENE := "res://scenes/plaza_scene/scenes/plaza_night.tscn"
+## The Marker2D under plaza_night's SpawnPoints where she comes up.
+const PLAZA_NIGHT_SPAWN := "FromMetro"
 
 # =========================
 # Texts (Guion, narrative/final_demo_metro.md)
@@ -82,6 +85,7 @@ const HEARS_CLARA_LINES: Array[String] = [
 ]
 ## The interlude when she walks up the stairs; it tells the nightfall, so
 ## the platform never turns to night. Lines between «» are her thoughts.
+## The pocket line depends on Leo's number (_ending_lines()).
 const ENDING_LINES: PackedStringArray = [
 	"Alice sube las escaleras de la estación. Afuera, ya es de noche.",
 	"La plaza se ve diferente sin la luz del sol. O tal vez es ella, que la mira con otros ojos.",
@@ -92,6 +96,9 @@ const ENDING_LINES: PackedStringArray = [
 	"La voz sigue ahí, en algún lugar de la plaza. Alice la sigue.",
 	"No llora. Canta.",
 ]
+## Replaces the pocket line when she did not ask Leo for his number.
+const ENDING_POCKET_WITH_LEO := "Tiene el número de Leo y el dibujo de Lía en el bolsillo."
+const ENDING_POCKET_WITHOUT_LEO := "Tiene el dibujo de Lía en el bolsillo."
 
 # =========================
 # Timing and sounds
@@ -436,7 +443,7 @@ func _on_hear_clara_zone_entered(body: Node2D) -> void:
 		await get_tree().process_frame
 	player.lock_control()
 	await _hear_clara()
-	_lead_exit_to_demo_end()
+	_lead_exit_to_plaza_night()
 	player.unlock_control()
 
 ## Step 4: Clara singing from the plaza; Alice turns towards the stairs.
@@ -455,9 +462,10 @@ func _hear_clara() -> void:
 # =========================
 # Ending
 # =========================
-## Step 5: from now on the stairs end the demo. ExitArea walks her off the
-## map (walk_off_screen); with no next_scene_path the ending is ours.
-func _lead_exit_to_demo_end() -> void:
+## Step 5: from now on the stairs lead to Clara. ExitArea walks her off the
+## map (walk_off_screen); with no next_scene_path the transition is ours,
+## because it carries the interlude.
+func _lead_exit_to_plaza_night() -> void:
 	exit_to_plaza.walked_out.connect(_on_exit_walked_out, CONNECT_ONE_SHOT)
 	_set_exit_enabled(true)
 
@@ -465,4 +473,14 @@ func _set_exit_enabled(enabled: bool) -> void:
 	exit_to_plaza.set_deferred("monitoring", enabled)
 
 func _on_exit_walked_out() -> void:
-	FadeTransition.transition_with_interlude(DEMO_END_SCENE, ENDING_LINES, exit_to_plaza.fade_duration)
+	GameManager.spawn_point = PLAZA_NIGHT_SPAWN
+	FadeTransition.transition_with_interlude(PLAZA_NIGHT_SCENE, _ending_lines(), exit_to_plaza.fade_duration)
+
+## ENDING_LINES, with the pocket line as it really is.
+func _ending_lines() -> PackedStringArray:
+	var lines := ENDING_LINES.duplicate()
+	if not GameManager.collected_items.has("leo_number"):
+		var index := lines.find(ENDING_POCKET_WITH_LEO)
+		if index >= 0:
+			lines[index] = ENDING_POCKET_WITHOUT_LEO
+	return lines

@@ -1,0 +1,294 @@
+:: StoryTitle
+Escena Clara v3
+
+:: StoryData
+{
+  "ifid": "37323EB0-462C-4C0F-9813-41E4655C8F52",
+  "format": "Harlowe",
+  "format-version": "3.3.9",
+  "start": "Leeme"
+}
+
+:: Leeme
+ESCENA DE CLARA — VERSIÓN 3 (aprobada el 2026-12-14: versión de referencia para implementar)
+
+Es la v2 con otra apertura: la combinación de las ideas 2 y 4 de narrative/clara_arranque_alternativas.md. La v2 sigue intacta en "Escena Clara v2".
+
+Arco: Alice entra sintiéndose invisible y agotada. Sale sintiendo que la vieron, sin haber tenido que subirse a ningún sitio. Sigue siendo tímida; solo da un paso pequeño.
+
+CÓMO LEER LAS MARCAS
+Lo que va sin icono es la caja de diálogo de abajo (Dialogic).
+💭 = pensamiento en la nube de arriba (ThoughtBox).
+📌 = nota para Código: movimiento, estado, señales.
+
+QUÉ CAMBIA RESPECTO A LA V2
+1. La apertura. La voz que Alice siguió desde el andén está cantando "Grito en voz baja", su canción, la que casi nadie conoce. Clara se equivoca en una nota y a Alice se le escapa en voz alta: "La tercera es más grave." Su primer paso no es un descuido: le importa tanto la canción que habla sin querer.
+2. Los auriculares. Al sentarse va a ponérselos, como siempre, y se queda a medias: no suena nada (perdió el teléfono). Se los deja al cuello toda la escena, como en la foto. No se dice nada más; la pregunta de Lía queda de fondo.
+3. "Ya somos dos" ahora lo dice Alice, si elige contar que es su canción favorita.
+4. La corrección de la nota ya no está en "La Canción": allí Clara la recuerda y le pide que la vigile.
+5. El nombre. Clara no dice cómo se llama hasta la despedida ("Por cierto, soy Clara." / "...Alice."). Hasta ahí la caja dice "Chica de la guitarra" y las acotaciones dicen "la chica".
+
+SIN CAMBIOS
+La letra cantada (la exacta de la grabación de Suno, en audio/music/clara_rhythm/el_verso.json), los vecinos, la foto, la pregunta, la despedida y el final. Recomendación de minijuego de ansiedad igual que en la v2: solo en la confesión ("La Pregunta"); el verso, con menú normal.
+
+[[Empezar|Llegada a la Plaza]]
+
+:: Llegada a la Plaza
+📌 Plaza de noche. Alice sube del andén siguiendo la voz ("No llora. Canta."). Al otro lado de la plaza, Clara canta con su guitarra para tres o cuatro personas. Lo que suena es "Grito en voz baja" en la voz de Clara (la toma de Clara del dueto, a cargo de Sonido).
+
+(La voz viene del otro lado de la plaza. Una chica con una guitarra gastada. Tres o cuatro personas la escuchan de pie.)
+💭 Esa canción...
+💭 No. No puede ser.
+💭 Es la mía. Nadie se sabe esa canción, Alice. Nadie.
+
+📌 Alice se acerca hasta el borde del grupo, sin meterse. Se queda detrás de todos.
+Alice: (se queda detrás de todos. Sin darse cuenta, mueve los labios con la letra.)
+
+[[Continuar|La Tercera Nota]]
+
+:: La Tercera Nota
+📌 Clara se equivoca en una nota del arpegio (sonido de nota falsa). Alice lo dice en voz alta antes de pensarlo. El grupo se gira a mirarla.
+
+(La guitarra da una nota que no es.)
+Alice: (sin pensar, en voz alta) La tercera es más grave.
+(Todos se giran. La chica también.)
+💭 ¿Lo dije en voz alta?
+💭 Alice. Lo dijiste en voz alta.
+(La chica no deja de tocar. Repite el compás, con la tercera nota más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.)
+
+📌 Momento de vergüenza antes de huir: Alice se pone roja y clava la vista en el suelo (sin moverse); luego dos nubes; luego se va a la banca más apartada.
+Alice: (se le sube todo el calor a la cara. Clava los ojos en el suelo.)
+💭 Qué vergüenza, Alice. Qué vergüenza.
+💭 Que se abra el suelo. Ahora. Por favor.
+Alice: (no se abre. Así que da media vuelta y se va a la banca más lejana que encuentra.)
+
+[[Continuar|La Banca]]
+
+:: La Banca
+📌 Alice se sienta. Hace el gesto de ponerse los auriculares y se queda a medias: los deja en el cuello. Un único pensamiento. Desde aquí y durante toda la escena, los auriculares van al cuello (como en la foto).
+
+Alice: (se sienta. Por costumbre, se lleva las manos a los auriculares para ponérselos.)
+💭 ...¿Para qué, Alice? Si no suena nada.
+Alice: (los deja en el cuello.)
+
+📌 Al fondo, Clara termina la canción. Unas pocas personas aplauden flojito y se van.
+(Al otro lado, la canción termina. Unos aplausos flojitos. La gente se va.)
+
+[[Continuar|Clara se Acerca]]
+
+:: Clara se Acerca
+📌 Clara guarda la guitarra en la funda, cruza la plaza despacio y se sienta en la misma banca, en la otra punta. No la toca ni se acerca más.
+
+(Alguien se sienta en la otra punta de la banca. Deja una funda de guitarra en el suelo, con cuidado.)
+Clara: Perdona. ¿Te importa si me siento? Es la única banca sin palomas.
+Alice: (niega con la cabeza. No la mira.)
+Clara: Tú eres la de la tercera nota.
+Alice: P-perdón. No quería... se me salió.
+Clara: ¿Perdón por qué? Tenías razón. Llevo un mes tocándola mal y nadie se había dado cuenta.
+Clara: (la mira con curiosidad) ¿Te la sabes? Esa canción no la conoce nadie.
+
+📌 Menú: qué le cuenta Alice de la canción.
+[[«Un poco...»|Respuesta Poco]]
+[[«Es mi favorita.»|Respuesta Favorita]]
+[[Quedarse callada, mirando las manos|Respuesta Silencio]]
+
+:: Respuesta Poco
+Alice: Un poco...
+Clara: ¿Un poco? Sabías qué nota iba sin ver la guitarra.
+Alice: Eso... eso no es saberla.
+Clara: Para mí, sí.
+📌 confidence +0
+
+[[Continuar|La Cancion]]
+
+:: Respuesta Favorita
+Alice: Es... es mi favorita.
+Clara: (abre mucho los ojos) ¿En serio? La mía también. Pensé que era la única en el mundo.
+Alice: (casi sonríe) ...Ya somos dos.
+💭 ¿De dónde salió eso?
+📌 confidence +1
+
+[[Continuar|La Cancion]]
+
+:: Respuesta Silencio
+Alice: (no dice nada. Se mira las manos.)
+(La chica no insiste. Se recuesta en la banca y mira el cielo un rato, como si tuvieran todo el tiempo del mundo.)
+Clara: No te preocupes. Yo tampoco hablaba con extraños. Luego me volví una extraña que canta en la calle, imagínate.
+Alice: (se le escapa un resoplido que casi es una risa)
+📌 confidence -1
+
+[[Continuar|La Cancion]]
+
+:: La Cancion
+📌 Clara vuelve a sacar la guitarra de la funda, sin prisa.
+
+Clara: Oye, ya que estás. (toca el principio, con la tercera nota bien) ¿Así?
+Alice: ...Así.
+Clara: Te vi mover los labios toda la canción. Te la sabes entera, ¿verdad?
+Alice: (se le encienden las mejillas. No sabía que se le notaba.)
+Clara: (sigue tocando, muy bajito) Te propongo algo. El estribillo. Nada más.
+Clara: Solo un pedacito. Para mí.
+💭 No. No, no, no.
+💭 ...Pero ya no queda nadie. Solo ella.
+
+📌 Menú (o minijuego de ansiedad, ver Leeme; recomiendo menú). Las tres opciones llevan a que Alice cante; cambia cómo llega a hacerlo.
+[[Cerrar los ojos y cantar|Cantar Ojos Cerrados]]
+[[«N-no puedo...»|Cantar Corrigiendo]]
+[[No contestar|Cantar Tarareando]]
+
+:: Cantar Ojos Cerrados
+Alice: (respira hondo. Cierra los ojos. Si no ve a nadie, quizá nadie la ve a ella.)
+📌 confidence +2
+
+[[Cantar|El Verso]]
+
+:: Cantar Corrigiendo
+Alice: N-no puedo...
+Clara: Está bien. Entonces la canto yo. Y tú me corriges, que eso ya vimos que se te da bien.
+Clara: (canta, desafinando un poco a propósito) ♪ Pero hoy voy a ocupar despacio... ♪
+Alice: (sin pensar) Es "espacio", no "despacio".
+Clara: (deja de cantar. Sigue tocando. La mira, esperando.)
+💭 ...Me engañó.
+💭 Dos veces en una noche, Alice.
+💭 Bueno. Ya empecé.
+📌 confidence +1
+
+[[Cantar|El Verso]]
+
+:: Cantar Tarareando
+Alice: (no contesta)
+(La chica no repite la pregunta. Sigue tocando la canción, despacio, una y otra vez, como si no esperara nada.)
+(A la tercera vuelta, Alice tararea. A la cuarta, se le escapa la primera palabra.)
+📌 confidence +0
+
+[[Cantar|El Verso]]
+
+:: El Verso
+📌 EL CLÍMAX ÍNTIMO. Alice canta con los ojos cerrados, muy bajito. Clara la acompaña con la guitarra. Mientras canta, los vecinos de la plaza que siguen por ahí se acercan despacio y se quedan a escuchar, sin interrumpir: el chico de los auriculares (se quita uno), la corredora con Toby (Toby se sienta), el heladero (deja de recoger) y los paseantes.
+📌 La letra sale línea a línea, más despacio que el diálogo normal, sincronizada con la grabación final de Suno (letra exacta y tiempos en audio/music/clara_rhythm/el_verso.json). Primero el estribillo; luego Clara deja de tocar y Alice sigue sola con el puente (idea del usuario). En inglés: voz en español + subtítulos.
+
+Alice: (canta, muy bajito, con los ojos cerrados)
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
+
+📌 Clara levanta la mano de las cuerdas. La guitarra se calla. Alice no se da cuenta y sigue, sola. Es lo más bajito de toda la escena.
+(La guitarra se calla. Alice no se da cuenta. Sigue.)
+Alice: ♪ No soy un fantasma, ♪
+Alice: ♪ no soy un error, ♪
+Alice: ♪ solo soy yo, aquí estoy. ♪
+(Una pausa. Nadie respira.)
+Alice: ♪ Y si ocupo un poquito de este aire, ♪
+Alice: ♪ quizás yo también pueda respirar. ♪
+Alice: ♪ Y aunque me aterra, lo intento... lo intento. ♪
+(Silencio.)
+
+[[Abrir los ojos|Abrir los Ojos]]
+
+:: Abrir los Ojos
+📌 Alice abre los ojos y ve a los vecinos alrededor, a unos pasos. Nadie dice nada.
+
+(Alice abre los ojos.)
+(Hay gente. No mucha. El chico de los auriculares, con uno en la mano. La corredora, con Toby sentado a sus pies. El señor de los helados, con un trapo todavía en la mano.)
+💭 Me están mirando.
+💭 Me están mirando todos.
+Clara: (bajito, sin dejar de mirarla) Mira. No están aquí para juzgarte.
+(El chico asiente una vez, como quien dice "estuvo bien". Toby mueve la cola. El heladero aplaude dos veces, despacito, como para no romper nada.)
+
+📌 Menú: cómo reacciona Alice.
+[[Sostenerles la mirada un segundo|Mirada Sostenida]]
+[[Bajar la vista al suelo|Mirada Baja]]
+
+:: Mirada Sostenida
+Alice: (no baja la vista. Un segundo. Dos.)
+Alice: (y entonces, sin pedirle permiso, le sale una sonrisa.)
+📌 confidence +1
+
+[[Continuar|La Foto]]
+
+:: Mirada Baja
+Alice: (baja la vista al suelo. Le arde la cara.)
+(Toby se acerca y le apoya el hocico en la rodilla. Pesa. Está caliente. Como esta tarde.)
+Alice: (y aunque no quiere, se le escapa una sonrisa. Pequeña. Pero se le escapa.)
+📌 confidence +0
+
+[[Continuar|La Foto]]
+
+:: La Foto
+📌 Clara aprovecha la sonrisa: saca una cámara Polaroid de la funda y hace la foto. Sonido de cámara instantánea. La gente vuelve poco a poco a lo suyo.
+
+(Clic.)
+Alice: (parpadea) ¿Q-qué...?
+Clara: (agita la foto mientras se revela) Perdona. Tenía que guardar esa cara.
+(En la foto, Alice sonríe con los auriculares en el cuello. Detrás, borroso, se ve a un perro moviendo la cola.)
+Clara: (se la da) Mírala cuando vuelvas a pensar que no puedes hacer cosas difíciles.
+Alice: (la toma con las dos manos. No sabe qué decir.) ...Gracias.
+📌 inventory: foto_clara
+
+[[Continuar|La Pregunta]]
+
+:: La Pregunta
+Clara: Oye. ¿Y tú qué haces aquí a estas horas? No pareces de las que salen de noche.
+
+📌 Menú o minijuego de ansiedad (recomendado aquí: es una confesión). Respuestas: "truth" = «Perdí... el último tren.»; "basic" = «Nada. Me perdí.»; silencio = no contesta.
+[[Contarle todo|Confesion Completa]]
+[[Solo lo básico|Confesion Basica]]
+[[No contestar|Confesion Silencio]]
+
+:: Confesion Completa
+Alice: Perdí... el último tren.
+Alice: Me dormí en el metro. Me desperté en la terminal. Perdí el teléfono. Encontré una tienda. Y luego había una niña que se había perdido, y... y me quedé con ella hasta que vino su mamá.
+Alice: Y luego oí mi canción. Desde abajo, en el andén. Y... la seguí.
+Clara: (silba bajito) ¿Todo eso hoy?
+Alice: (asiente)
+Clara: Y yo aquí, quejándome de que hoy nadie me echó monedas.
+Alice: (se ríe. Una risa de verdad, corta, que le sale sola.)
+📌 confidence +1
+
+[[Continuar|Despedida]]
+
+:: Confesion Basica
+Alice: Nada. Me... me perdí.
+Clara: (asiente. No pregunta más.) Le pasa a cualquiera.
+📌 confidence +0
+
+[[Continuar|Despedida]]
+
+:: Confesion Silencio
+Alice: (no contesta. Aprieta la foto.)
+Clara: Está bien. No me tienes que contar nada.
+📌 confidence -1
+
+[[Continuar|Despedida]]
+
+:: Despedida
+Clara: ¿Tienes dónde pasar la noche?
+Alice: (niega con la cabeza)
+Clara: En la esquina hay una cafetería. La de Rosa. Cierra tarde, y Rosa es buena gente. Si le dices que vas de mi parte, te deja quedarte un rato.
+(La chica saca un bolígrafo y escribe algo en el dorso de la foto.)
+Clara: La dirección. Y mi número, por si te vuelves a perder.
+(Por detrás de la foto: "Cafetería de Rosa — Calle de los Árboles". Y un número.)
+📌 inventory: numero_clara
+Clara: (se cuelga la guitarra al hombro) Ah, y una cosa.
+Clara: La próxima vez que pases por aquí, me cantas la canción entera.
+Alice: (abre la boca para decir que no. La cierra.) ...Lo intentaré.
+Clara: Con eso me basta.
+📌 Presentación. Hasta aquí la caja dice «Chica de la guitarra»; desde la línea siguiente, «Clara».
+Clara: (ya con la guitarra al hombro, se gira a medio camino) Por cierto, soy Clara.
+Alice: (tarda un segundo) ...Alice.
+Clara: Alice. (sonríe) Hasta la próxima, Alice.
+(Clara se aleja silbando la canción. Bajito. Con la tercera nota bien.)
+
+[[Continuar|Hacia la Cafeteria]]
+
+:: Hacia la Cafeteria
+📌 Alice camina hacia la cafetería de Rosa. Nube final; transición a la escena de Rosa.
+
+Alice: (guarda la foto en el bolsillo de dentro. Junto al dibujo de Lía. Junto al número de Leo.)
+💭 Me escucharon.
+💭 Y no pasó nada malo.
+
+(Siguiente escena: Rosa)

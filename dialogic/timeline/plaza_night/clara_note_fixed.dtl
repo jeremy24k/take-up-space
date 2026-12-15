@@ -1,0 +1,5 @@
+[signal arg="clara_fixes_note"]
+(La chica no deja de tocar. Repite el compás, con la tercera nota más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.) #id:806
+[signal arg="alice_looks_down"]
+join alice (nervous) leftmost
+alice: (se le sube todo el calor a la cara. Clava los ojos en el suelo.) #id:807

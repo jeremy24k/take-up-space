@@ -33,6 +33,9 @@ signal note_judged(hit: bool)
 ## 0..1: how much space Alice takes up (her streak of hits). The scene drives
 ## Alice's light with it (see singer_light.gd).
 signal space_changed(level: float)
+## A chart section starts (e.g. "bridge", the a cappella part): the scene
+## can react on screen (Clara lifts her hand from the strings).
+signal section_started(section_name: String)
 
 ## Lane order, top to bottom.
 const LANES: Array[String] = ["left", "up", "down", "right"]
@@ -119,6 +122,10 @@ const RING_TIME := 0.4
 const BREAK_TIME := 0.55
 const BEAT_RATE := 1.4
 const BEAT_DEPTH := 0.07
+## The lanes fade in over HUD_FADE_TIME, finishing HUD_FADE_LEAD - TIME
+## before the first arrow appears.
+const HUD_FADE_LEAD := 1.2
+const HUD_FADE_TIME := 0.6
 
 # =========================
 # Nodes
@@ -152,6 +159,7 @@ var _heartbeat_player: AudioStreamPlayer
 var _lyric_tween: Tween
 var _hit_sfx_index: int = 0
 var _lyric_index: int = -1
+var _section_index: int = 0
 var _hits: int = 0
 var _misses: int = 0
 ## Presses with no note of that lane near (spam, wrong lane with nothing
@@ -196,14 +204,28 @@ func start() -> bool:
 	_strays = 0
 	_lane_hit_at.clear()
 	_lyric_index = -1
+	_section_index = 0
 	_effects.clear()
 	_pressed_at.clear()
-	# Lead-in: the first notes need their whole travel time on screen.
-	_time = -_travel_at(0.0) - 0.5
+	# The first note needs its whole travel time on screen: if the chart's
+	# lead-in (the guitar intro) is shorter, the clock starts that much
+	# earlier, in silence; if it is longer, the song starts at once.
+	var first_spawn := _first_note_spawn()
+	_time = minf(0.0, first_spawn - 0.5)
 	_running = true
 	set_process(true)
-	create_tween().tween_property(root, "modulate:a", 1.0, 0.6)
+	# Lanes and arrows only show up just before the first arrow comes in:
+	# over the guitar intro there is nothing to press yet.
+	var hud := create_tween()
+	hud.tween_interval(maxf(first_spawn - HUD_FADE_LEAD - _time, 0.0))
+	hud.tween_property(root, "modulate:a", 1.0, HUD_FADE_TIME)
 	return true
+
+## Clock time when the first arrow appears at the right edge.
+func _first_note_spawn() -> float:
+	if _notes.is_empty():
+		return -_travel_at(0.0)
+	return _notes[0].t - _notes[0].travel
 
 ## 0..1, or -1 when nothing was judged (auto play).
 func get_accuracy() -> float:
@@ -233,7 +255,8 @@ func _load_chart(path: String) -> bool:
 	_default_travel = float(data.get("travel", travel_time))
 	for s in data.get("sections", []):
 		_sections.append({"start": float(s.get("t", 0.0)),
-			"travel": float(s.get("travel", a_cappella_travel_time))})
+			"travel": float(s.get("travel", a_cappella_travel_time)),
+			"name": String(s.get("name", ""))})
 	for clip in data.get("clips", []):
 		_add_clip(String(clip.get("role", "voice")), String(clip.get("stream", "")),
 			float(clip.get("at", 0.0)))
@@ -280,6 +303,9 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	_advance_clock(delta)
+	while _section_index < _sections.size() and _time >= _sections[_section_index].start:
+		section_started.emit(_sections[_section_index].name)
+		_section_index += 1
 	_start_due_clips()
 	_judge_late_notes()
 	_voice_level = move_toward(_voice_level, _voice_target, delta / maxf(voice_fade_time, 0.001))

@@ -1,9 +1,9 @@
 {
 	"title": "El verso",
-	"comment": "Sonido: stems of 'Ocupar espacio (Edit)', chorus 43.15-71.5 s + bridge 154.5-186.5 s of the master, joined at 28.35 s. All clips start at 0 and last 60.35 s. Notes sit on accented sung syllables (onset analysis of the voice); the performance is slightly rubato, so they follow the voice, not a fixed grid. Lyrics are what is actually sung in the recording.",
+	"comment": "Sonido: stems of 'Ocupar espacio (Edit)', chorus 43.15-71.5 s + bridge 154.5-186.5 s of the master, joined at 28.35 s. All clips start at 0 and last 60.35 s. Notes sit on accented sung syllables (onset analysis of the voice); the performance is slightly rubato, so they follow the voice, not a fixed grid. Lyrics are what is actually sung in the recording. A 2-bar guitar lead-in (the song's own guitar from 38.11 s, 5.04 s, starting on a guitar attack) was added at the start; every time in this file already includes that offset. Voice and hum are silent during the lead-in.",
 	"bpm": 101.7,
 	"travel": 2.4,
-	"end": 60.35,
+	"end": 65.39,
 	"clips": [
 		{
 			"role": "voice",
@@ -23,7 +23,7 @@
 	],
 	"sections": [
 		{
-			"t": 28.0,
+			"t": 33.04,
 			"name": "bridge",
 			"travel": 3.4,
 			"a_cappella": true
@@ -31,134 +31,135 @@
 	],
 	"notes": [
 		{
-			"t": 3.02,
+			"t": 8.06,
 			"dir": "right"
 		},
 		{
-			"t": 4.58,
+			"t": 9.62,
 			"dir": "up"
 		},
 		{
-			"t": 6.21,
+			"t": 11.25,
 			"dir": "down"
 		},
 		{
-			"t": 9.68,
+			"t": 14.72,
 			"dir": "up"
 		},
 		{
-			"t": 11.42,
+			"t": 16.46,
 			"dir": "right"
 		},
 		{
-			"t": 14.29,
+			"t": 19.33,
 			"dir": "up"
 		},
 		{
-			"t": 16.37,
+			"t": 21.41,
 			"dir": "left"
 		},
 		{
-			"t": 19.45,
+			"t": 24.49,
 			"dir": "down"
 		},
 		{
-			"t": 21.61,
+			"t": 26.65,
 			"dir": "right"
 		},
 		{
-			"t": 23.58,
+			"t": 28.62,
 			"dir": "down"
 		},
 		{
-			"t": 25.48,
+			"t": 30.52,
 			"dir": "right"
 		},
 		{
-			"t": 30.14,
+			"t": 35.18,
 			"dir": "up"
 		},
 		{
-			"t": 33.83,
+			"t": 38.87,
 			"dir": "left"
 		},
 		{
-			"t": 40.99,
+			"t": 46.03,
 			"dir": "down"
 		},
 		{
-			"t": 48.88,
+			"t": 53.92,
 			"dir": "up"
 		},
 		{
-			"t": 51.78,
+			"t": 56.82,
 			"dir": "down"
 		},
 		{
-			"t": 56.0,
+			"t": 61.04,
 			"dir": "left"
 		}
 	],
 	"lyrics": [
 		{
-			"t": 0.0,
-			"end": 4.0,
+			"t": 5.04,
+			"end": 9.04,
 			"text": "Pero hoy voy a ocupar espacio,"
 		},
 		{
-			"t": 4.6,
-			"end": 8.45,
+			"t": 9.64,
+			"end": 13.49,
 			"text": "un poquito, solo un poco, nada más."
 		},
 		{
-			"t": 9.45,
-			"end": 13.55,
+			"t": 14.49,
+			"end": 18.59,
 			"text": "No es que grite, no es que gane, no es que baile:"
 		},
 		{
-			"t": 14.1,
-			"end": 18.55,
+			"t": 19.14,
+			"end": 23.59,
 			"text": "es que el mundo no me ha dado mi lugar."
 		},
 		{
-			"t": 18.65,
-			"end": 22.8,
+			"t": 23.69,
+			"end": 27.84,
 			"text": "Y cuando el ruido me obliga a esconderme,"
 		},
 		{
-			"t": 22.85,
-			"end": 26.6,
+			"t": 27.89,
+			"end": 31.64,
 			"text": "yo me quedo en blanco sin poder hablar."
 		},
 		{
-			"t": 28.85,
-			"end": 32.05,
+			"t": 33.89,
+			"end": 37.09,
 			"text": "No soy un fantasma,"
 		},
 		{
-			"t": 33.85,
-			"end": 37.15,
+			"t": 38.89,
+			"end": 42.19,
 			"text": "no soy un error,"
 		},
 		{
-			"t": 38.85,
-			"end": 42.9,
+			"t": 43.89,
+			"end": 47.94,
 			"text": "solo soy yo, aquí estoy."
 		},
 		{
-			"t": 46.3,
-			"end": 50.1,
+			"t": 51.34,
+			"end": 55.14,
 			"text": "Y si ocupo un poquito de este aire,"
 		},
 		{
-			"t": 51.0,
-			"end": 54.75,
+			"t": 56.04,
+			"end": 59.79,
 			"text": "quizás yo también pueda respirar."
 		},
 		{
-			"t": 55.75,
-			"end": 59.95,
+			"t": 60.79,
+			"end": 64.99,
 			"text": "Y aunque me aterra, lo intento... lo intento."
 		}
-	]
+	],
+	"intro_offset": 5.04
 }

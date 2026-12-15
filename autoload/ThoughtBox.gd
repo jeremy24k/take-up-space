@@ -189,6 +189,7 @@ func say(lines: Array[String], close_on_move := false, hold_base := DEFAULT_HOLD
 	_take_auto_advance(hold_base)
 	Dialogic.start(timeline)
 	await _watch(token, close_on_move, bubbles)
+	await _wait_closing_timeline()
 
 	# Only the last thought hands the screen back.
 	if _token_counter == token:
@@ -234,6 +235,17 @@ func _watch(token: int, close_on_move: bool, bubbles: Array[Node2D]) -> void:
 			if _is_showing_token(token):
 				await Dialogic.end_timeline()
 			return
+
+## A thought timeline does not end at once: Dialogic then runs its closing
+## timeline ("[clear]", dialog_ending_timeline) on the same layout, and frees
+## the layout only when that one ends. A Dialogic.start() in between reused
+## the doomed layout and its timeline died with it (a conversation chained
+## right after await say() never showed). So say() returns only once the
+## closing timeline is over and the layout is gone. A thought or conversation
+## that replaced this one is not waited for.
+func _wait_closing_timeline() -> void:
+	while Dialogic.current_timeline != null and Dialogic.current_timeline == Dialogic.dialog_ending_timeline:
+		await Dialogic.timeline_ended
 
 func _is_showing_token(token: int) -> bool:
 	var current: Variant = Dialogic.current_timeline
@@ -292,17 +304,21 @@ func _leave_cloud() -> void:
 
 ## Both styles share one layout: whatever the tweens changed must be back to
 ## normal before the dialogue box shows again.
+## The saved position is dropped even when there is no layout (say() returns
+## once the thought's layout is freed): kept, it was put on the next
+## conversation's new box, which then showed at the top, where the cloud goes.
 func _reset_cloud() -> void:
 	_kill_cloud_tween()
 	_set_cloud_alpha(1.0)
+	var base_position := _cloud_base_position
+	_cloud_base_position = Vector2.ZERO
 	var cloud := _cloud()
 	if cloud == null:
 		return
 	cloud.modulate.a = 1.0
 	cloud.scale = Vector2.ONE
-	if _cloud_base_position != Vector2.ZERO:
-		cloud.position = _cloud_base_position
-		_cloud_base_position = Vector2.ZERO
+	if base_position != Vector2.ZERO:
+		cloud.position = base_position
 
 func _kill_cloud_tween() -> void:
 	if _cloud_tween and _cloud_tween.is_valid():
