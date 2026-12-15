@@ -1,9 +1,10 @@
 {
 	"title": "El verso",
-	"comment": "Sonido: stems of 'Ocupar espacio (Edit)', chorus 43.15-71.5 s + bridge 154.5-186.5 s of the master, joined at 28.35 s. All clips start at 0 and last 60.35 s. Notes sit on accented sung syllables (onset analysis of the voice); the performance is slightly rubato, so they follow the voice, not a fixed grid. Lyrics are what is actually sung in the recording. A 2-bar guitar lead-in (the song's own guitar from 38.11 s, 5.04 s, starting on a guitar attack) was added at the start; every time in this file already includes that offset. Voice and hum are silent during the lead-in.",
+	"comment": "Sonido: stems of 'Ocupar espacio (Edit)'. Master ranges: 38.11-98.88 s (guitar lead-in, chorus 1, verse 2) at 0; a cappella bridge 127.79-139.25 s at 61.95 and 154.80-169.45 s (the instrumental between them is left out); last chorus 171.90-200.95 s, same offset as the second half of the bridge. The last chorus is sung in the take but its guitar barely plays there, so the guitar is chorus 1's own (40.42-71.75 s), slowed 2.8 % to follow the voice; it comes back one bar before she sings. Both guitar stops ring out with an added tail. Lyrics and word times were checked with a transcription of the isolated voice. Notes sit on sung syllables (onsets of the voice), not on a fixed grid; the three in the guitar interlude sit on its attacks. Voice and hum are silent in the lead-in.",
 	"bpm": 101.7,
 	"travel": 2.4,
-	"end": 65.39,
+	"end": 124.11,
+	"intro_offset": 5.04,
 	"clips": [
 		{
 			"role": "voice",
@@ -23,10 +24,25 @@
 	],
 	"sections": [
 		{
-			"t": 33.04,
+			"t": 5.04,
+			"name": "chorus",
+			"travel": 2.4
+		},
+		{
+			"t": 40.25,
+			"name": "verse_2",
+			"travel": 2.6
+		},
+		{
+			"t": 60.82,
 			"name": "bridge",
 			"travel": 3.4,
 			"a_cappella": true
+		},
+		{
+			"t": 89.56,
+			"name": "last_chorus",
+			"travel": 2.3
 		}
 	],
 	"notes": [
@@ -75,28 +91,120 @@
 			"dir": "right"
 		},
 		{
-			"t": 35.18,
-			"dir": "up"
-		},
-		{
-			"t": 38.87,
-			"dir": "left"
-		},
-		{
-			"t": 46.03,
+			"t": 33.35,
 			"dir": "down"
 		},
 		{
-			"t": 53.92,
+			"t": 35.97,
 			"dir": "up"
 		},
 		{
-			"t": 56.82,
+			"t": 38.31,
+			"dir": "right"
+		},
+		{
+			"t": 42.54,
+			"dir": "up"
+		},
+		{
+			"t": 46.82,
+			"dir": "right"
+		},
+		{
+			"t": 48.5,
 			"dir": "down"
 		},
 		{
-			"t": 61.04,
+			"t": 51.3,
 			"dir": "left"
+		},
+		{
+			"t": 53.61,
+			"dir": "up"
+		},
+		{
+			"t": 56.41,
+			"dir": "right"
+		},
+		{
+			"t": 63.3,
+			"dir": "down"
+		},
+		{
+			"t": 65.53,
+			"dir": "up"
+		},
+		{
+			"t": 70.2,
+			"dir": "right"
+		},
+		{
+			"t": 76.47,
+			"dir": "left"
+		},
+		{
+			"t": 78.03,
+			"dir": "up"
+		},
+		{
+			"t": 82.92,
+			"dir": "right"
+		},
+		{
+			"t": 86.1,
+			"dir": "down"
+		},
+		{
+			"t": 88.59,
+			"dir": "left"
+		},
+		{
+			"t": 96.09,
+			"dir": "right"
+		},
+		{
+			"t": 97.89,
+			"dir": "up"
+		},
+		{
+			"t": 99.68,
+			"dir": "down"
+		},
+		{
+			"t": 102.98,
+			"dir": "up"
+		},
+		{
+			"t": 104.48,
+			"dir": "left"
+		},
+		{
+			"t": 105.76,
+			"dir": "right"
+		},
+		{
+			"t": 107.62,
+			"dir": "up"
+		},
+		{
+			"t": 110.19,
+			"dir": "down"
+		},
+		{
+			"t": 112.39,
+			"dir": "left"
+		},
+		{
+			"t": 114.8,
+			"dir": "down"
+		},
+		{
+			"t": 116.59,
+			"dir": "right"
+		},
+		{
+			"t": 119.34,
+			"dir": "right"
 		}
 	],
 	"lyrics": [
@@ -131,35 +239,84 @@
 			"text": "yo me quedo en blanco sin poder hablar."
 		},
 		{
-			"t": 33.89,
-			"end": 37.09,
+			"t": 41.77,
+			"end": 44.64,
+			"text": "No es que odie a la gente, ¿sabes?,"
+		},
+		{
+			"t": 46.03,
+			"end": 49.06,
+			"text": "es que me aterra lo que dirán."
+		},
+		{
+			"t": 50.63,
+			"end": 54.28,
+			"text": "Cuando noto que todos me miran,"
+		},
+		{
+			"t": 54.61,
+			"end": 60.86,
+			"text": "siento que voy a reventar."
+		},
+		{
+			"t": 61.95,
+			"end": 63.92,
 			"text": "No soy un fantasma,"
 		},
 		{
-			"t": 38.89,
-			"end": 42.19,
+			"t": 64.2,
+			"end": 66.0,
 			"text": "no soy un error,"
 		},
 		{
-			"t": 43.89,
-			"end": 47.94,
+			"t": 66.02,
+			"end": 71.28,
 			"text": "solo soy yo, aquí estoy."
 		},
 		{
-			"t": 51.34,
-			"end": 55.14,
+			"t": 75.0,
+			"end": 78.57,
 			"text": "Y si ocupo un poquito de este aire,"
 		},
 		{
-			"t": 56.04,
-			"end": 59.79,
+			"t": 80.1,
+			"end": 83.68,
 			"text": "quizás yo también pueda respirar."
 		},
 		{
-			"t": 60.79,
-			"end": 64.99,
+			"t": 85.02,
+			"end": 89.63,
 			"text": "Y aunque me aterra, lo intento... lo intento."
+		},
+		{
+			"t": 92.46,
+			"end": 96.78,
+			"text": "Pero hoy voy a ocupar espacio,"
+		},
+		{
+			"t": 97.24,
+			"end": 101.31,
+			"text": "un poquito, solo un poco, nada más."
+		},
+		{
+			"t": 101.98,
+			"end": 106.41,
+			"text": "No es que grite, no es que gane, no es que baile:"
+		},
+		{
+			"t": 106.74,
+			"end": 111.24,
+			"text": "es que el mundo no me ha dado mi lugar."
+		},
+		{
+			"t": 111.26,
+			"end": 115.91,
+			"text": "Y cuando el ruido me obliga a esconderme,"
+		},
+		{
+			"t": 115.96,
+			"end": 121.22,
+			"text": "yo me quedo en blanco sin poder hablar."
 		}
-	],
-	"intro_offset": 5.04
+	]
 }

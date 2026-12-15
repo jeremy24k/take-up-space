@@ -163,10 +163,10 @@ Escucha `Dialogic.signal_event` y avanza `quest_step` con las señales
 
 ### `AppExit` (`autoload/AppExit.gd`) — cerrar el juego
 `AppExit.quit_game()` es la única forma de cerrar el juego desde código. En
-macOS se salta el cierre normal de Godot para evitar un crash del addon
-TileMapDual, y también atiende Cmd+Q y el botón de cerrar la ventana. Detalles
+macOS y Windows se salta el cierre normal de Godot para evitar un crash del addon
+TileMapDual, y también atiende Cmd+Q, Alt+F4 y el botón de cerrar la ventana. Detalles
 en "Cosas pendientes". Por eso, en macOS, "Salir" termina con código 137
-(`OS.kill`): es a propósito, no un fallo (lo vio el playtest del 2026-11-14).
+(`OS.kill`): es a propósito, no un fallo (en Windows, con 0; lo vio el playtest del 2026-11-14).
 
 ### `ThoughtBox` (`autoload/ThoughtBox.gd`) — la mente de Alice
 El juego tiene **dos lenguajes visuales**, los dos con Dialogic:
@@ -2184,6 +2184,15 @@ LeoStore (Node2D, y_sort)               leo_store.gd
    `Dialogic.VAR.reset()` y vuelta a la pantalla de idioma) y **Salir**
    (`AppExit.quit_game()`). Las opciones solo responden cuando ya
    aparecieron, para que un Espacio de más no cierre el juego.
+   **Canción del final (2026-12-15):** su `SceneAudio` toca entera la canción
+   de Alice (`audio/music/clara_ocupar_espacio.ogg`, 3:36, sin Loop), que
+   entra con el fundido de `SoundManager` tras el interludio de cierre de la
+   escena de Clara. Suena una vez y luego queda en silencio. La pantalla no
+   se cierra sola, así que nada la corta. Al elegir cualquiera de las dos
+   opciones, la música se apaga a la vez que la pantalla funde a negro (en
+   **Salir** también: 1 s y se cierra). El título, «Grito en voz baja» /
+   "Quietly Loud" (`SongTitle`), sale pequeño abajo a la derecha junto con
+   los agradecimientos.
    `GameManager.reset()` toma los valores iniciales de una copia nueva del
    script, así que una variable nueva de estado vuelve a cero sola (salvo las
    de `NOT_RESET`: la referencia a Wilson y `missing_prep_text`).
@@ -2416,7 +2425,7 @@ cortarse.
 | Calle | `street` | `street` (−12 dB, casi de fondo) |
 | Plaza | `street` | `street` (−12 dB); `lia` (−10 dB) desde `lia_grabs_sleeve` hasta que Lía se va con su madre (`plaza.gd`, `LIA_MUSIC`) |
 | Tienda de Leo | `leo_store` (nevera) | `leo_store` (−6 dB) |
-| Fin de la demo | — | `theme` |
+| Fin de la demo | — | `clara_ocupar_espacio` entera, una vez, sin bucle (2026-12-15) |
 
 **Efectos y dónde se disparan:**
 - **Tren:** `metro_stations.gd` hace sonar la llegada al llamar al tren y la
@@ -2489,7 +2498,7 @@ copia de `_play_departure_sound()`.
   - **Respiración más contenida.** Hoy `BREATHING_DB` sube hasta -12 dB y entra en la segunda mitad del tiempo (`pressure * 2.0 - 1.0`). Bajar el máximo a unos -20 dB y que entre solo en el último tercio. Si sigue sonando forzada, cambiar `audio/sfx/breathing_loop.ogg` por una respiración más corta.
   - **Para la comunidad:** cuando esté hecho, enseñarlo en un vídeo ("a viewer suggested this, so I added it") y contestar a @ryux0000.
 
-- **Crash al cerrar el juego en macOS (Godot 4.7).** Cerrar el juego después de
+- **Crash al cerrar el juego en macOS y Windows (Godot 4.7).** Cerrar el juego después de
   haber cargado cualquier escena con `TileMapDual` termina con
   `Program crashed with signal 11` dentro de `NSApplication terminate`
   (MoltenVK). Pasa al pulsar "[Espacio] Salir" en `demo_end`, pero también con
@@ -2498,16 +2507,26 @@ copia de `_play_departure_sound()`.
   Sigue pasando aunque se libere el nodo antes de salir, y no lo causan el
   shader fantasma ni las conexiones de sus *watchers* al `TileSet`. Es un fallo
   del addon (v5.0.2) o del motor, no del juego.
-  **Rodeo actual: el autoload `AppExit`** (`autoload/AppExit.gd`). En macOS,
+  **Rodeo actual: el autoload `AppExit`** (`autoload/AppExit.gd`). En macOS
+  y Windows (`FORCED_EXIT_SYSTEMS`),
   todas las salidas terminan el proceso directamente (`OS.kill` del propio
   proceso), sin pasar por el cierre normal de Godot: "[Espacio] Salir" de
-  `demo_end` llama a `AppExit.quit_game()`, y Cmd+Q o el botón de cerrar
-  llegan como `NOTIFICATION_WM_CLOSE_REQUEST`, que `AppExit` atiende con
+  `demo_end` llama a `AppExit.quit_game()`, y Cmd+Q, Alt+F4 o el botón de
+  cerrar llegan como `NOTIFICATION_WM_CLOSE_REQUEST`, que `AppExit` atiende con
   `auto_accept_quit = false`. En otros sistemas cierra con `get_tree().quit()`.
   No hay partidas guardadas, así que no se pierde nada. **Para cerrar el juego
   desde código, usa siempre `AppExit.quit_game()`, nunca `get_tree().quit()`.**
   Si una versión nueva del addon o de Godot arregla el crash, este rodeo se
   puede quitar.
+  **Windows (2026-12-15):** tras cargar la plaza, de día o de noche, el
+  proceso terminaba con 0xC0000005, incluso con un `get_tree().quit()` a
+  secas. Probablemente es el mismo fallo, pero no se aisló el nodo. Con el
+  rodeo termina con código 0: probado tras las dos plazas con la X, Alt+F4 y
+  "Salir".
+  **Guardar siempre al cambiar, nunca al salir:** tras `OS.kill` no se
+  ejecuta nada más. Hoy solo se guarda el idioma (`user://settings.cfg`), en
+  el momento de elegirlo. Si se añaden volúmenes u otros ajustes, deben
+  escribirse igual. El script no es `@tool`: no corre dentro del editor.
 
 - **La salida de `unknown_station.tscn` es un placeholder deliberado.**
   `ExitToStreet`/`ExitToStreet2` apuntan a `apartment.tscn` porque la escena de
@@ -3481,44 +3500,61 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
   Clara entra en pantalla (`_clara_on_screen()`, con el margen
   `CLARA_SEEN_MARGIN`), empieza la escena: la cámara va al grupo y Alice se
   pone detrás del público (`CrowdEdge`).
-- **La canción de apertura** (de Sonido) la toca un `AudioStreamPlayer`
-  propio en el bus `Music`, no la música de `SceneAudio`, porque la escena
-  necesita saber por dónde va:
-  - `clara_opening_a_wrong_note.ogg` suena desde el principio, más fuerte
-    cuanto más cerca está Alice (de `opening_far_db` a `opening_near_db`).
-    Mientras Alice no esté en el público, al llegar a `loop_join_at`
-    (26,985 s, 20 ms antes del compás de la nota fallada) pasa a
-    `clara_opening_loop.ogg`, un bucle sin corte de Clara cantando (desde
-    «un poquito, solo un poco…» más el interludio) cuyo final es ese mismo
-    punto de la canción. Al soltarse la retención, en cuanto el bucle
-    termina una vuelta vuelve a A en 26,985 s más lo que se pasó ese frame.
-    Así la nota mala siempre suena justo después de «mueve los labios».
-    Se eligió el bucle largo antes que repetir un solo compás de guitarra
-    (23,995–27,005 s), que se notaba si Alice tardaba mucho; esa repetición
-    queda de respaldo si `opening_loop` está vacío.
-  - **Dos players con fundido cruzado:** cada cambio (A → bucle, bucle →
-    A, salto de compás, A → B) arranca el trozo nuevo en el otro
-    `AudioStreamPlayer` y funde el viejo en `OPENING_CROSSFADE` (40 ms).
-    Reiniciar el mismo player (`stream = …; play(from)`) dejaba un hueco o
-    un clic audible (Sonido). Al pararla, `_fade_out_opening()` la funde.
-  - Cuando Alice llega al público se suelta la retención
-    (`_mouth_the_words()`) y, para que no espere una vuelta entera, la
-    canción salta al compás de solo guitarra anterior al de la nota
-    (`release_bar_start`, 23,995 s de A; en el bucle, ese punto desplazado
-    +1,32 s). Solo salta desde `release_skip_points` (8,945 y 17,975 s de
-    A): Sonido midió las pistas y son las únicas rayas de compás que caen
-    en un hueco entre frases cantadas; las demás cortaban una palabra.
-    Pasado el último, no salta (quedan ≤ 9 s, ya casi todo guitarra). La
-    línea «mueve los labios con la letra» (`clara_lips`) sale en cuanto
-    está en el público (`lips_lead_time`, 10 s, más que la espera máxima) y
-    se queda en pantalla hasta que suena la nota (se corta sin animación), y al
-    instante sale `clara_third_note` («La tercera es más grave»): nunca hay
-    un rato muerto que parezca un fallo.
-  - **La canción no se para:** en cuanto acaba el compás de la nota
-    fallada (el final de A), `_process` empalma sin hueco
-    `clara_opening_b_corrected.ogg` (Clara repite el compás bien y sigue),
-    con la línea de Alice todavía en pantalla. La señal `clara_fixes_note`
-    solo lo asegura si la música se hubiera parado por otro motivo.
+- **La canción de apertura** (de Sonido) la toca `ClaraOpeningSong`
+  (`scenes/clara_opening_song.gd`), un `AudioStreamPlayer` propio en el bus
+  `Music` (no la música de `SceneAudio`), porque la escena necesita saber
+  por dónde va. **Suena lineal, sin saltos ni empalmes** (los saltos
+  anteriores se notaban; revisión del usuario, 2026-12-15):
+  - Tres pistas en un `AudioStreamSynchronized`, así que no se pueden
+    desincronizar: la voz, la guitarra y una guitarra idéntica salvo en
+    algunas notas, un semitono agudas. La voz no se toca nunca.
+  - Se elige desde `audio/music/clara_opening/opening.json`
+    (`opening_data`): `voice`, `guitar`, `guitar_wrong` (rutas) y `bars`,
+    los compases aptos, en segundos: `start`, `end` y `wrong_at`,
+    el ataque de la nota mala (`wrong_end`, donde acaba, es informativo).
+    Cuántos hay y cada cuánto lo decide solo ese archivo. Las pistas van
+    con **Loop** y un empalme limpio: por mucho que el jugador tarde en leer, la canción no
+    se acaba.
+  - **Clara falla siempre ahí** (lo tiene mal aprendido): desde que
+    empieza la canción (`start_getting_it_wrong()`), todos los compases aptos suenan con la
+    guitarra mala. Con `get_it_right()` el siguiente apto, y todos los
+    demás, suenan bien. Si la nota buena volviera sola, podría oírse antes
+    de que el jugador lea «La tercera es más grave» y parecería que Clara
+    se corrige sin Alice.
+  - La guitarra de cada compás se decide en su raya inicial, donde las dos
+    son iguales, así que el cambio no se oye. `get_it_right()` todavía puede
+    arreglar un compás ya empezado si su nota está a más de `RESCUE_LEAD`
+    (0,25 s). Emite `wrong_note_sounded`
+    (cada vez) y `right_note_sounded` (cada nota buena tras
+    `get_it_right()`) en el tiempo que se oye (posición + última mezcla −
+    latencia).
+  - Más fuerte cuanto más cerca está Alice (de `opening_far_db` a
+    `opening_near_db`).
+  - **Los textos siguen a la música, sin esperas largas** (objetivo: nunca
+    más de ~5 s sin texto nuevo; revisión del usuario, 2026-12-15):
+    - La llegada tiene que acabar en una nota mala.
+      `_arrival_thoughts_in_time()` mira cuánto falta
+      (`seconds_to_note()`) y reparte lo que sobra en pausas cortas entre
+      los pensamientos de Alice, mientras se oye la canción.
+    - «Mueve los labios con la letra» (`clara_lips`) dura al menos
+      `lips_min_time` (3,5 s) y se corta con la siguiente nota mala.
+      Espacio no la cierra, así que no enseña la flecha de «siguiente»
+      (`_hold_line()`), y la cámara va hacia Clara. Si la nota tardara más
+      de `lips_max_time` (9 s), Espacio vuelve a funcionar.
+    - Con la nota sale «(La guitarra da una nota que no es.)», que pasa sola
+      a «La tercera es más grave» a los `wrong_note_line_time` (2 s), sin
+      esperar a otra nota.
+    - La guitarra buena entra en cuanto el jugador cierra esa frase
+      (`clara_crowd_turns`). Los que se giran y los pensamientos cubren la
+      espera. «(La chica no deja de tocar…)» (`clara_note_fixed`) **nunca
+      sale antes de la primera nota buena**: si ya ha sonado, espera a la
+      siguiente solo si falta menos de `right_note_max_wait` (4 s)
+      (`_wait_for_right_note()`).
+    - Medido en 11 llegadas distintas, con fallos cada 5–9 s: «mueve los
+      labios» 4,5–5,2 s; pantalla sin texto, 3,5 s como mucho.
+  - Cuando Alice huye, la canción se aleja con ella: funde a
+    `opening_flee_db` (−22 dB) en `opening_flee_time` y sigue, lejana,
+    hasta que termina con ella ya en la banca.
   - `clara_song_ends` la apaga en 2 s y hace sonar `applause_sfx`: unos
     aplausos flojitos y lejanos de 3–4 personas (`applause_sparse.ogg`,
     `applause_db` 0 dB). Las dos palmadas del heladero
@@ -3560,7 +3596,10 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
   pone una `SingerLight` sobre Alice (radio mínimo
   `verse_light_min_radius`, para que se la vea aun sin racha) e instancia
   `rhythm_game.tscn` con `verse_chart` (`el_verso.json`). `space_changed` mueve la luz;
-  `section_started("bridge")` deja a Clara sin tocar (`sit`), porque en el
+  una sección a capela (el puente) deja a Clara sin tocar (`sit`) y la
+  siguiente la hace volver (`play_sit`): es un momento propio, con una luz
+  suave sobre ella (`_light_clara()`, `clara_light_*`) que la saca de la
+  penumbra hasta el final. Deja de tocar porque en el
   puente Alice sigue sola. Al acabar (`finished`), guarda
   `GameManager.clara_verse_accuracy` y **suma** el `confidence_gain` a
   `clara_confidence`. Las acotaciones del twee que van en mitad de la
@@ -3613,7 +3652,8 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
   Leo.» solo si tiene `leo_number`; si no, «Con cuidado, para que no se
   doble.»), los pensamientos `CAFE_THOUGHTS` («Me
   escucharon.», «Y no pasó nada malo.»), Alice se levanta, echa a andar
-  hacia `ToRosaCafe` y a los `WALK_TO_CAFE_TIME` (3 s) funde a negro con
+  hacia `ToRosaCafe` y a los `WALK_TO_CAFE_TIME` (3 s) apaga con fundido su
+  música y su ambiente y funde a negro con
   el interludio de cierre `CLOSING_LINES` (tres líneas de Guion, mismo
   formato que el del andén) y luego `demo_end` («Continuará...»: la escena
   de Rosa aún no existe).
@@ -3718,7 +3758,7 @@ inglés.
 | `rhythm_game.tscn` + `.gd` (`class_name RhythmGame`) | La pieza: un `CanvasLayer` (capa 10) con la banda oscura de abajo, la letra (`Lyric`) y los carriles (`Track`, dibujados desde el script con el arte de Arte). |
 | `singer_light.tscn` + `.gd` (`class_name SingerLight`) | La luz de Alice: `PointLight2D` cálida que se pone como hija de Alice y crece o encoge con `set_level(0..1)`. |
 | `rhythm_test.tscn` + `.gd` | Escena de prueba: una Alice provisional con su `SingerLight`, Clara y dos vecinos bajo el filtro de noche; enseña el resultado y Espacio la repite. |
-| `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido: estribillo y puente unidos en 28,35 s (60,35 s en total), 17 notas. |
+| `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido (124,11 s, 40 notas): intro de guitarra, estribillo (5,04 s), estrofa 2 (40,25), puente a capela (60,82) y último estribillo con la guitarra de vuelta (89,56). |
 | `audio/music/clara_rhythm/verse_voice/verse_hum/verse_guitar.ogg` | Pistas de Sonido: todas empiezan en el mismo sample y suenan a la vez. |
 | `global/ui/rhythm/rhythm_notes.aseprite` | Arte (SpriteFrames, lienzo de 32×32 con todo centrado, dibujado a ×3): `note_<dir>`, `receptor_<dir>`, `receptor_<dir>_pressed`, `hit_big`, `miss_<dir>` (y los antiguos `hit` y `miss`, de respaldo). |
 
@@ -3746,7 +3786,9 @@ nunca con el `delta` de `_process` (salvo en la entrada).
   cuerda grave apagada, `rhythm_miss.ogg` a −4 dB (`hit_sfx`, `miss_sfx`).
 - **Luz de Alice** (el espacio que ocupa): la racha de aciertos seguidos
   da `space_changed(level)`, de 0 a 1, que llega a 1 con
-  `streak_for_full_space` (6) aciertos; un fallo parte la racha por la
+  el 35 % de las notas del chart (`streak_share_for_full_space`, mínimo
+  `streak_min_for_full_space` = 6; así crece durante toda la canción) en
+  aciertos seguidos; un fallo parte la racha por la
   mitad. `SingerLight` va de 18 a 110 px de radio: con buena racha ilumina
   a Clara y a los vecinos.
 - **Ansiedad:** cada fallo cierra un poco la viñeta (el mismo shader del
@@ -3788,7 +3830,7 @@ Ningún tramo bloquea un final. La escena guarda la precisión en
 `GameManager.clara_confidence`.
 
 **Exports:** `good_window` (0,15) y `hit_window` (0,25), `guitar_db` (0),
-`voice_fade_time`, `streak_for_full_space`, `travel_time` /
+`voice_fade_time`, `streak_share_for_full_space`, `streak_min_for_full_space`, `travel_time` /
 `a_cappella_travel_time` (si el chart no lo dice), `tier_thresholds`, `art`
 (los SpriteFrames de Arte) y el grupo **Feedback** (sfx de acierto y fallo
 con su volumen y pitch, la viñeta y el latido).
@@ -3839,6 +3881,8 @@ antes de que entre la primera flecha: durante la intro no hay nada que
 pulsar. Para alargar la intro basta con añadir guitarra al principio de
 los clips y sumar ese tiempo a todos los del JSON.
 
-**Señal `section_started(section_name)`:** sale cuando empieza una sección
-del chart (`sections[].name`, p. ej. `"bridge"`, el puente a capela). La
-usa `plaza_night` para que Clara deje de tocar.
+**Señal `section_started(section_name, a_cappella)`:** sale cuando empieza
+una sección del chart (`chorus`, `verse_2`, `bridge`, `last_chorus`…). La
+usa `plaza_night`: en las de `"a_cappella": true` Clara deja de tocar, y en
+la siguiente vuelve. Una sección sin `travel` usa el del chart (o
+`a_cappella_travel_time` si es a capela).

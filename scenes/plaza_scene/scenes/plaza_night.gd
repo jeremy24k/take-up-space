@@ -15,9 +15,9 @@ extends Node2D
 ##      walks freely towards the voice. When Clara comes into view the
 ##      cutscene starts: she joins the back of the small crowd
 ##      (CutscenePoints/CrowdEdge).
-##   2. La tercera nota: Clara plays a wrong note (synced with the opening
-##      recording), Alice corrects it out loud, everyone turns, Clara plays
-##      the bar right. Alice blushes and runs off to the farthest bench
+##   2. La tercera nota: Clara plays a wrong note every time a certain bar
+##      comes round, Alice corrects it out loud, everyone turns, and the next
+##      time Clara plays it right. Alice blushes and runs off to the farthest bench
 ##      (CutscenePoints/AliceBench).
 ##   3. La banca / Clara se acerca: the song ends, the crowd leaves, Clara
 ##      sits at the other end of the bench (CutscenePoints/ClaraBenchSeat).
@@ -56,14 +56,17 @@ const CLARA_NAME := "Clara"
 const ANXIETY_PUZZLES := {
 	"clara_why_here": preload("res://scenes/plaza_scene/puzzles/clara_why_here.tres"),
 }
-## Crossfade between two pieces of the opening song (Sonido: 30-50 ms).
-const OPENING_CROSSFADE := 0.04
 
 # =========================
 # Thoughts (💭 in the twee)
 # =========================
 const ARRIVAL_THOUGHTS: Array[String] = [
 	"Esa canción...", "No. No puede ser.", "Es la mía. Nadie se sabe esa canción, Alice. Nadie."]
+## How long one thought takes on its own (ThoughtBox.say), measured, to aim
+## the end of the arrival at a note; the margin covers what is left out.
+const THOUGHT_BASE_TIME := 2.55
+const THOUGHT_CHAR_TIME := 0.03
+const ARRIVAL_MARGIN := 1.3
 const SAID_IT_THOUGHTS: Array[String] = ["¿Lo dije en voz alta?", "Alice. Lo dijiste en voz alta."]
 const SHAME_THOUGHTS: Array[String] = [
 	"Qué vergüenza, Alice. Qué vergüenza.", "Que se abra el suelo. Ahora. Por favor."]
@@ -89,51 +92,30 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 # Audio
 # =========================
 @export_group("Opening song")
-## Clara singing "Grito en voz baja" (Sonido): the end of chorus 1 and the
-## guitar interlude, with the third note of the bar at wrong_bar_start
-## played a semitone sharp. Plays from the start of the scene; until Alice
-## is in the crowd it jumps back whole bars before reaching that bar, so the
-## wrong note always lands right after "mueve los labios".
-@export var opening_wrong_note: AudioStream = preload("res://audio/music/clara_opening_a_wrong_note.ogg")
-## The same bar played right, then the song goes on (starts the verse 2).
-@export var opening_corrected: AudioStream = preload("res://audio/music/clara_opening_b_corrected.ogg")
-## Seconds into opening_wrong_note where the bar with the wrong note starts,
-## and where the wrong note itself has sounded.
-@export var wrong_bar_start: float = 27.005
-@export var wrong_note_heard: float = 27.8
-## While Alice is not in the crowd yet, Clara keeps singing this seamless
-## loop (Sonido, loop on in its import): it starts with the voice resting,
-## right before "un poquito, solo un poco...", and its end is the same point
-## of the song as loop_join_at in opening_wrong_note (20 ms before the wrong
-## bar). So A hands over to the loop there, and the loop hands back to A at
-## the end of a lap: the song goes on without a seam.
-@export var opening_loop: AudioStream = preload("res://audio/music/clara_opening_loop.ogg")
-@export var loop_join_at: float = 26.985
-## Once Alice is in the crowd the song skips ahead (at a bar line, both
-## ends on a guitar attack) to the guitar-only bar right before the wrong
-## one, so she is not left standing through a whole lap. Its start, in
-## opening_wrong_note's time (23.995 s); the loop is the same song shifted by
-## loop_join_at - its length.
-@export var release_bar_start: float = 23.995
-## Where that skip may start (opening_wrong_note's time): only bar lines
-## that fall in a gap between Clara's sung phrases (Sonido measured the
-## stems; any other bar line cuts a word). The first one ahead of the
-## playback is used; past the last one there is no skip (<= ~9 s left).
-@export var release_skip_points: PackedFloat32Array = PackedFloat32Array([8.945, 17.975])
-## The "mueve los labios" line shows this long before the wrong note, and
-## stays on screen until the note sounds. Longer than the longest wait, so
-## it shows as soon as she is in the crowd.
-@export var lips_lead_time: float = 10.0
-## Fallback when opening_loop is empty: jump back whole bars of Clara's
-## version (~3.01 s; both ends on a guitar attack), repeating the
-## guitar-only bar 23.995-27.005 s.
-@export var opening_bar_length: float = 3.01
-@export var opening_hold_bars: int = 1
+## Clara singing "Grito en voz baja" (Sonido): tracks and bars of the song
+## she plays while Alice arrives. See ClaraOpeningSong: it plays straight
+## through and only the guitar changes, in some bars.
+@export_file("*.json") var opening_data: String = "res://audio/music/clara_opening/opening.json"
+## "Mueve los labios" stays at least this long, to be read, and ends on the
+## next wrong note of opening.json.
+@export var lips_min_time: float = 3.5
+## If that note takes longer than this, Space works on the line.
+@export var lips_max_time: float = 9.0
+## "(La guitarra da una nota que no es.)" moves on by itself this long after
+## it is written, so Alice's correction follows the note.
+@export var wrong_note_line_time: float = 2.0
+## "La chica no deja de tocar" waits for the next right note if it is this
+## close; if not, it comes at once (Clara already plays it right).
+@export var right_note_max_wait: float = 4.0
 ## The voice gets louder as Alice gets closer to Clara.
 @export var opening_far_db: float = -18.0
 @export var opening_near_db: float = 0.0
 @export var opening_far_distance: float = 900.0
 @export var opening_near_distance: float = 200.0
+## When Alice runs off the song moves away from her: it fades to this and
+## goes on, faint, until it ends while she is on the bench.
+@export var opening_flee_db: float = -22.0
+@export var opening_flee_time: float = 3.5
 ## Played once the song ends ("unos aplausos flojitos. La gente se va."):
 ## Sonido's applause_sparse.ogg, three or four people, far away.
 @export var applause_sfx: AudioStream = preload("res://audio/sfx/applause_sparse.ogg")
@@ -175,6 +157,12 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 ## even with no streak.
 @export var verse_light_min_radius: float = 30.0
 
+## When the guitar comes back for the last chorus, Clara comes out of the
+## dark: a soft light of her own (radius, energy, seconds to grow).
+@export var clara_light_radius: float = 58.0
+@export var clara_light_energy: float = 0.7
+@export var clara_light_time: float = 2.0
+
 @export_group("The goodbye")
 ## Clara whistling the start of the chorus (Sonido): it moves away along
 ## the clip, so it plays as is when she leaves. For "(silba bajito)" it is
@@ -203,21 +191,14 @@ const BEHIND_BENCH_MARGIN := 8.0
 
 var _stage: Stage = Stage.WAITING
 var _edge_touches: int = 0
+var _camera_moving: bool = false
 var _pending_thoughts: Array[String] = []
-var _opening: AudioStreamPlayer
-## The player that just handed over, fading out (see _switch_opening).
-var _opening_out: AudioStreamPlayer
-var _opening_out_tween: Tween
-## While false the opening song keeps jumping back before the wrong bar.
-var _opening_released: bool = false
-var _opening_last_pos: float = 0.0
-## A pending skip ahead: when the playback reaches _skip_from it seeks to
-## _skip_to (both in the current stream's time; _skip_from < 0: none).
-var _skip_from: float = -1.0
-var _skip_to: float = 0.0
+var _opening: ClaraOpeningSong
 ## Night tint and lamp energies, to bring them back after the verse.
 var _night_color: Color
 var _lamp_energy: Dictionary = {}
+## Clara's own light in the last chorus (null until then).
+var _clara_light: SingerLight
 
 # =========================
 # Nodes
@@ -298,148 +279,107 @@ func _on_edge_touched(edge: BoundaryArea, own_lines: Array[String]) -> void:
 # =========================
 # Opening song
 # =========================
-## Its own player (not SoundManager's music) because the scene needs its
-## playback position: to hold it before the wrong bar and to fade it with
-## Alice's distance.
+## Its own player (not SoundManager's music) because the scene needs to know
+## where it is, for the wrong note, and to fade it with Alice's distance.
 func _start_opening_song() -> void:
-	_opening = _new_opening_player()
-	_opening_out = _new_opening_player()
-	_opening.stream = opening_wrong_note
+	_opening = ClaraOpeningSong.new()
+	add_child(_opening)
 	_update_opening_volume()
-	_opening.play()
+	_opening.start(opening_data)
+	# She learnt that note wrong: it is heard from the start, as Alice comes.
+	_opening.start_getting_it_wrong()
 
 func _process(_delta: float) -> void:
-	if _opening == null or not _opening.playing:
-		return
-	var pos := _opening.get_playback_position()
-	if _skip_from >= 0.0 and pos >= _skip_from:
-		var skip_target := _skip_to + pos - _skip_from
-		_skip_from = -1.0
-		_switch_opening(_opening.stream, skip_target)
-		pos = _opening.get_playback_position()
-	if _opening.stream == opening_wrong_note and _opening_released and pos >= _fix_at() - 0.01:
-		# The wrong bar is over: Clara plays it again, right, with no gap.
-		_switch_opening(opening_corrected, maxf(pos - _fix_at(), 0.0))
-		return
-	if _opening.stream == opening_wrong_note and not _opening_released:
-		if opening_loop and pos >= loop_join_at:
-			# Same point of the song: whatever this frame overshot is kept.
-			_switch_opening(opening_loop, pos - loop_join_at)
-		elif not opening_loop and pos >= wrong_bar_start - 0.08:
-			var bars := opening_hold_bars
-			if bars <= 0:
-				bars = floori((wrong_bar_start - 0.5) / opening_bar_length)
-			_switch_opening(_opening.stream, pos - bars * opening_bar_length)
-	elif _opening.stream == opening_loop and _opening_released and pos < _opening_last_pos:
-		# A lap just ended: back to A, on to the wrong bar.
-		_switch_opening(opening_wrong_note, loop_join_at + pos)
-	_opening_last_pos = _opening.get_playback_position()
 	if _stage == Stage.WAITING:
 		_update_opening_volume()
-
-## Where Clara starts the bar again (opening_corrected): the end of the
-## wrong bar, or the end of the recording if that comes first.
-func _fix_at() -> float:
-	return minf(wrong_bar_start + opening_bar_length, opening_wrong_note.get_length())
-
-## A ends (finished) a hair before the bar's end: same splice.
-func _on_opening_finished(player_that_ended: AudioStreamPlayer) -> void:
-	if player_that_ended != _opening:
-		return
-	if _opening.stream == opening_wrong_note and _opening_released:
-		_switch_opening(opening_corrected, 0.0)
-
-func _new_opening_player() -> AudioStreamPlayer:
-	var opening_player := AudioStreamPlayer.new()
-	opening_player.bus = &"Music"
-	add_child(opening_player)
-	opening_player.finished.connect(_on_opening_finished.bind(opening_player))
-	return opening_player
-
-## Every change (A -> loop, loop -> A, a bar skip, A -> B) starts the new
-## stream on the other player and crossfades over OPENING_CROSSFADE:
-## restarting the same player (stream = ...; play(from)) leaves an audible
-## gap or click (Sonido). Both ends are the same point of the song, so the
-## short overlap does not double anything.
-func _switch_opening(stream: AudioStream, from: float) -> void:
-	if _opening_out_tween and _opening_out_tween.is_valid():
-		_opening_out_tween.kill()
-	_opening_out.stop()
-	var old := _opening
-	_opening = _opening_out
-	_opening_out = old
-	_opening.stream = stream
-	_opening.volume_db = old.volume_db
-	_opening.play(from)
-	_opening_last_pos = from
-	_opening_out_tween = create_tween()
-	_opening_out_tween.tween_property(old, "volume_db", -60.0, OPENING_CROSSFADE)
-	_opening_out_tween.tween_callback(old.stop)
 
 func _update_opening_volume() -> void:
 	var distance := player.global_position.distance_to(clara.global_position)
 	var k := inverse_lerp(opening_far_distance, opening_near_distance, distance)
 	_opening.volume_db = lerpf(opening_far_db, opening_near_db, clampf(k, 0.0, 1.0))
 
-## Lets the song reach the wrong bar, skipping ahead to the bar right
-## before it (see release_bar_start).
-func _release_opening() -> void:
-	_opening_released = true
-	var pos := _opening.get_playback_position()
-	# In the stream's own time: A as is, the loop shifted.
-	var shift := 0.0
-	if _opening.stream == opening_loop:
-		shift = opening_loop.get_length() - loop_join_at
-	elif _opening.stream != opening_wrong_note:
-		return
-	var target := release_bar_start + shift
-	for point in release_skip_points:
-		var from := point + shift
-		if from > pos and from < target:
-			_skip_from = from
-			_skip_to = target
-			return
+## Alice's arrival has to end on a wrong note, and those come every 6-12 s.
+## Instead of one long wait, the time left over is shared out as short
+## pauses between her thoughts, while the song is heard, so no moment
+## without new text is long.
+func _arrival_thoughts_in_time(walk_time: float) -> void:
+	# One share per thought, and half a share that the lips line gets.
+	var shares := ARRIVAL_THOUGHTS.size() + 0.5
+	for i in ARRIVAL_THOUGHTS.size():
+		# What is still to come before the note, if nothing waited.
+		var thoughts_left := ARRIVAL_THOUGHTS.slice(i)
+		var rest := walk_time + lips_min_time + ARRIVAL_MARGIN
+		for line in thoughts_left:
+			rest += THOUGHT_BASE_TIME + line.length() * THOUGHT_CHAR_TIME
+		var spare := _opening.seconds_to_note(rest) - rest
+		if spare > 0.0:
+			await get_tree().create_timer(spare / (shares - i)).timeout
+		var one: Array[String] = [ARRIVAL_THOUGHTS[i]]
+		await _think(one)
 
-## Seconds until the wrong note sounds (an estimate, for the lips line).
-func _time_to_wrong_note() -> float:
-	var pos := _opening.get_playback_position()
-	if _skip_from >= 0.0:
-		pos += _skip_to - _skip_from
-	if _opening.stream == opening_loop:
-		return opening_loop.get_length() - pos + wrong_note_heard - loop_join_at
-	if _opening.stream == opening_wrong_note:
-		return wrong_note_heard - pos
-	return 0.0
-
-func _wrong_note_heard() -> bool:
-	return not _opening.playing or _opening.stream == opening_corrected or (
-			_opening.stream == opening_wrong_note
-			and _opening.get_playback_position() >= wrong_note_heard)
-
-## "Mueve los labios con la letra": the line comes a few seconds before the
-## wrong note and stays until it sounds, so the wait never looks stuck.
+## "Mueve los labios con la letra": from the moment she is in the crowd until
+## the next wrong note. Space does nothing on this line, so it shows no
+## "next" arrow, and the camera drifts to Clara meanwhile.
 func _mouth_the_words() -> void:
-	_release_opening()
-	while not _wrong_note_heard() and _time_to_wrong_note() > lips_lead_time:
-		await get_tree().process_frame
 	while Dialogic.current_timeline != null:
 		await Dialogic.timeline_ended
+	_look_at_clara(3.0)
+	if _opening.has_bars():
+		Dialogic.Text.text_started.connect(_hold_line.unbind(1), CONNECT_ONE_SHOT)
 	Dialogic.start(CLARA_TIMELINE_PREFIX + "lips")
-	while not _wrong_note_heard():
-		await get_tree().process_frame
+	if _opening.has_bars():
+		await get_tree().create_timer(lips_min_time).timeout
+		await _opening.wrong_note_sounded
 	# Cut it right on the note (no closing animation): the next line is the
 	# wrong note itself.
 	var current: Variant = Dialogic.current_timeline
 	if current != null and not ThoughtBox.is_thought(current):
 		await Dialogic.end_timeline(true)
 
-func _fade_out_opening(time: float) -> void:
-	if not _opening.playing:
+## Space does not close the line on screen (Dialogic clears this by itself on
+## the next one), until lips_max_time.
+func _hold_line() -> void:
+	var line: int = Dialogic.current_event_idx
+	var timeline: Variant = Dialogic.current_timeline
+	Dialogic.Inputs.manual_advance.disabled_until_next_event = true
+	await Dialogic.Text.text_finished
+	Dialogic.Text.hide_next_indicators.call_deferred()
+	await get_tree().create_timer(lips_max_time).timeout
+	if Dialogic.current_timeline == timeline and Dialogic.current_event_idx == line:
+		Dialogic.Inputs.manual_advance.disabled_until_next_event = false
+		Dialogic.Text.show_next_indicators()
+
+## The narration of the note moves on by itself to "La tercera es más
+## grave" (only that line: Dialogic clears both flags on the next one).
+func _say_the_third() -> void:
+	Dialogic.Text.text_started.connect(_auto_advance_this_line.unbind(1), CONNECT_ONE_SHOT)
+	await _talk("third_note")
+
+func _auto_advance_this_line() -> void:
+	var auto_advance: DialogicAutoAdvance = Dialogic.Inputs.auto_advance
+	auto_advance.override_delay_for_current_event = wrong_note_line_time
+	auto_advance.enabled_until_next_event = true
+
+## Clara plays it right from the moment the player closes Alice's line
+## (crowd_turns), so a right note is usually heard during the crowd's line
+## and the thoughts. The line that tells it never comes before that note.
+func _wait_for_right_note() -> void:
+	_look_at_clara(1.5)
+	if not _opening.has_bars():
 		return
-	var tween := create_tween()
-	tween.tween_property(_opening, "volume_db", -60.0, time)
-	await tween.finished
-	_opening.stop()
+	if not _opening.right_note_heard or _opening.seconds_to_note() <= right_note_max_wait:
+		await _opening.right_note_sounded
+
+func _look_at_clara(time: float) -> void:
+	_camera_moving = true
+	await player.pan_camera_to(clara.global_position + Vector2(0, 30), time)
+	_camera_moving = false
+
+## Waits for a pan still going: two at once would fight over the camera.
+func _look_back_at_alice() -> void:
+	while _camera_moving:
+		await get_tree().process_frame
+	await player.reset_camera(0.8)
 
 # =========================
 # 1. Llegada a la plaza
@@ -459,17 +399,19 @@ func _clara_on_screen() -> bool:
 func _meet_clara() -> void:
 	_stage = Stage.MEETING
 	player.lock_control()
-	_opening.volume_db = opening_near_db
+	_opening.fade_to(opening_near_db, 1.2)
 	await player.pan_camera_to(clara.global_position + Vector2(0, 30), 1.2)
 	await _talk("arrival")
-	await _think(ARRIVAL_THOUGHTS)
-	await player.reset_camera(0.8)
+	await _arrival_thoughts_in_time(_walk_time(_point("CrowdEdge")))
+	_look_back_at_alice()
 	await _walk_player(_point("CrowdEdge"))
 	player.face_direction(Vector2.UP)
 	await _mouth_the_words()
-	await _talk("third_note")
+	await _say_the_third()
 	await _think(SAID_IT_THOUGHTS)
+	await _wait_for_right_note()
 	await _talk("note_fixed")
+	_look_back_at_alice()
 	await _think(SHAME_THOUGHTS)
 	await _talk("flee")
 	await _flee_to_bench()
@@ -495,17 +437,10 @@ func _crowd_turns() -> void:
 		if not listener is WalkingNPC:
 			_face(listener, player.global_position)
 
-## Clara plays the bar again, right this time, and the song goes on. The
-## music already did it on its own when the wrong bar ended (_process);
-## this only covers a song that stopped some other way.
-func _clara_fixes_note() -> void:
-	_opening.volume_db = opening_near_db
-	if _opening.stream != opening_corrected:
-		_switch_opening(opening_corrected, 0.0)
-
 ## "Da media vuelta y se va": a few steps away from the crowd, then the
 ## screen goes dark and she is already sitting on the farthest bench.
 func _flee_to_bench() -> void:
+	_opening.fade_to(opening_flee_db, opening_flee_time)
 	await _walk_player(_point("FleeTurn"))
 	await FadeTransition.fade_out(0.8)
 	player.global_position = _point("AliceBench")
@@ -520,7 +455,7 @@ func _flee_to_bench() -> void:
 ## Off screen: the song is over, the people go home and Clara walks over
 ## with her guitar case and sits at the other end of the bench.
 func _song_ends() -> void:
-	_fade_out_opening(2.0)
+	_opening.fade_to(ClaraOpeningSong.SILENT_DB, 2.0)
 	if applause_sfx:
 		SoundManager.play_sfx(applause_sfx, applause_db)
 	for listener in audience.get_children():
@@ -560,7 +495,8 @@ func _clara_stops_singing() -> void:
 # =========================
 ## Twine: El Verso. Clara accompanies, Alice sings with her eyes closed (the
 ## rhythm minigame), her light grows with her streak; at the bridge Clara
-## lifts her hand from the strings and Alice goes on alone.
+## lifts her hand from the strings and Alice goes on alone, until the guitar
+## comes back for the last chorus.
 func _the_verse() -> void:
 	_stage = Stage.VERSE
 	await _talk("verse_intro")
@@ -610,10 +546,28 @@ func _restore_night(time: float) -> void:
 			tween.tween_property(light, "energy", _lamp_energy[light], maxf(time, 0.01))
 	await tween.finished
 
-func _on_verse_section(section_name: String) -> void:
-	if section_name == "bridge":
+## Clara plays in every section but the a cappella bridge. Coming back from
+## it is a moment of its own: she plays again and the light reaches her.
+func _on_verse_section(_section_name: String, a_cappella: bool) -> void:
+	if a_cappella:
 		# "(La guitarra se calla. Alice no se da cuenta. Sigue.)"
 		clara.sprite.play("sit")
+	elif clara.sprite.animation != &"play_sit":
+		clara.sprite.play("play_sit")
+		_light_clara()
+
+func _light_clara() -> void:
+	if _clara_light:
+		return
+	_clara_light = singer_light_scene.instantiate()
+	_clara_light.min_radius = clara_light_radius * 0.5
+	_clara_light.max_radius = clara_light_radius
+	_clara_light.min_energy = 0.0
+	_clara_light.max_energy = clara_light_energy
+	_clara_light.grow_time = clara_light_time
+	add_child(_clara_light)
+	_clara_light.global_position = clara.global_position
+	_clara_light.set_level(1.0)
 
 # =========================
 # 6. Abrir los ojos / La foto
@@ -625,9 +579,15 @@ func _on_verse_section(section_name: String) -> void:
 func _open_eyes(light: SingerLight) -> void:
 	var dim := create_tween()
 	dim.tween_property(light, "energy", light.min_energy, 1.0)
+	if _clara_light:
+		_clara_light.shrink_time = 1.0
+		_clara_light.set_level(0.0)
 	await _talk("verse_end")
 	await FadeTransition.fade_out(0.6)
 	light.queue_free()
+	if _clara_light:
+		_clara_light.queue_free()
+		_clara_light = null
 	_gather_neighbours()
 	await get_tree().create_timer(eyes_closed_time).timeout
 	_restore_night(verse_light_back_time)
@@ -779,6 +739,9 @@ func _to_rosa_cafe() -> void:
 	_seat_on_bench(player, false)
 	_walk_player(_point("ToRosaCafe"))
 	await get_tree().create_timer(WALK_TO_CAFE_TIME).timeout
+	# The closing lines are told in silence; demo_end brings its own song.
+	SoundManager.set_music(null)
+	SoundManager.set_ambience(null)
 	FadeTransition.transition_with_interlude(DEMO_END_SCENE, CLOSING_LINES)
 
 # =========================
@@ -790,8 +753,8 @@ func _on_dialogic_signal(argument: Variant) -> void:
 	match argument:
 		"crowd_turns":
 			_crowd_turns()
-		"clara_fixes_note":
-			_clara_fixes_note()
+			_opening.get_it_right()
+			_look_back_at_alice()
 		"alice_looks_down":
 			player.face_direction(Vector2.DOWN)
 		"clara_song_ends":
@@ -868,6 +831,14 @@ func _walk_player(target: Vector2) -> void:
 		await tween.finished
 	if last != Vector2.ZERO:
 		player.face_direction(last)
+
+## Seconds _walk_player(target) will take.
+func _walk_time(target: Vector2) -> float:
+	var length := 0.0
+	var route := cutscene_nav.route(player.global_position, target)
+	for i in range(1, route.size()):
+		length += route[i].distance_to(route[i - 1])
+	return length / ALICE_CUTSCENE_SPEED
 
 ## Turns a sheet NPC towards target. The sheet's characters face right.
 func _face(npc: Node2D, target: Vector2) -> void:

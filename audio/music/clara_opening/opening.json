@@ -1,0 +1,31 @@
+{
+	"comment": "Sonido: 'Clara D (trova grave) (Edit)', voice and guitar stems, 142.85 s, loops (all three fade to silence and start again on the intro's first chord). Straight through 0-98.64 s of the take, then 126.93-171.12 s: it skips the chorus that has drums and bass (Clara is alone). The joke line ('ocupar despacio') is replaced by the original one. guitar is the take, untouched. guitar_wrong is the same, with one mistake per bar laid over it (nothing moves in time): a real nylon string (CC0 samples, see CREDITS) about a semitone sharp, choked by the hand. The guitars are identical outside the bars, so swap them at any start or end. same_next: the next bar's note is the same as this one's, so the correction is heard on the very note that failed.",
+	"voice": "res://audio/music/clara_opening/opening_voice.ogg",
+	"guitar": "res://audio/music/clara_opening/opening_guitar.ogg",
+	"guitar_wrong": "res://audio/music/clara_opening/opening_guitar_wrong.ogg",
+	"length": 142.85,
+	"bars": [
+		{"start": 2.396, "end": 4.446, "wrong_at": 2.846, "same_next": true},
+		{"start": 9.741, "end": 11.791, "wrong_at": 10.191, "same_next": false},
+		{"start": 17.841, "end": 19.891, "wrong_at": 18.291, "same_next": true},
+		{"start": 24.321, "end": 26.371, "wrong_at": 24.771, "same_next": true},
+		{"start": 30.856, "end": 32.906, "wrong_at": 31.306, "same_next": true},
+		{"start": 36.356, "end": 38.406, "wrong_at": 36.806, "same_next": true},
+		{"start": 41.881, "end": 43.931, "wrong_at": 42.331, "same_next": false},
+		{"start": 47.281, "end": 49.331, "wrong_at": 47.731, "same_next": true},
+		{"start": 52.621, "end": 54.671, "wrong_at": 53.071, "same_next": false},
+		{"start": 60.556, "end": 62.606, "wrong_at": 61.006, "same_next": true},
+		{"start": 67.641, "end": 69.691, "wrong_at": 68.091, "same_next": true},
+		{"start": 76.506, "end": 78.556, "wrong_at": 76.956, "same_next": true},
+		{"start": 82.051, "end": 84.101, "wrong_at": 82.501, "same_next": true},
+		{"start": 89.726, "end": 91.776, "wrong_at": 90.176, "same_next": true},
+		{"start": 95.381, "end": 97.431, "wrong_at": 95.831, "same_next": true},
+		{"start": 102.186, "end": 104.236, "wrong_at": 102.636, "same_next": false},
+		{"start": 107.681, "end": 109.731, "wrong_at": 108.131, "same_next": false},
+		{"start": 114.806, "end": 116.856, "wrong_at": 115.256, "same_next": false},
+		{"start": 120.876, "end": 122.926, "wrong_at": 121.326, "same_next": true},
+		{"start": 127.056, "end": 129.106, "wrong_at": 127.506, "same_next": false},
+		{"start": 134.396, "end": 136.446, "wrong_at": 134.846, "same_next": false},
+		{"start": 139.741, "end": 141.791, "wrong_at": 140.191, "same_next": false}
+	]
+}

@@ -33,9 +33,10 @@ signal note_judged(hit: bool)
 ## 0..1: how much space Alice takes up (her streak of hits). The scene drives
 ## Alice's light with it (see singer_light.gd).
 signal space_changed(level: float)
-## A chart section starts (e.g. "bridge", the a cappella part): the scene
-## can react on screen (Clara lifts her hand from the strings).
-signal section_started(section_name: String)
+## A chart section starts ("chorus", "verse_2", "bridge", "last_chorus"...):
+## the scene can react on screen. `a_cappella`: the guitar is silent in it
+## (Clara lifts her hand from the strings) until the next section.
+signal section_started(section_name: String, a_cappella: bool)
 
 ## Lane order, top to bottom.
 const LANES: Array[String] = ["left", "up", "down", "right"]
@@ -76,8 +77,11 @@ enum NoteState { PENDING, HIT, MISSED }
 @export var voice_miss_db: float = -11.0
 @export var hum_hit_db: float = -80.0
 @export var hum_miss_db: float = 0.0
-## Hits in a row for the most space (the biggest light). A miss halves it.
-@export var streak_for_full_space: int = 6
+## Hits in a row for the most space (the biggest light), as a share of the
+## chart's notes, so the light keeps growing in a long song; never fewer than
+## streak_min_for_full_space. A miss halves the streak.
+@export var streak_share_for_full_space: float = 0.35
+@export var streak_min_for_full_space: int = 6
 
 @export_group("Feedback")
 ## Sonido's sfx: an airy shimmer on the B-flat chord for a hit (several
@@ -255,8 +259,9 @@ func _load_chart(path: String) -> bool:
 	_default_travel = float(data.get("travel", travel_time))
 	for s in data.get("sections", []):
 		_sections.append({"start": float(s.get("t", 0.0)),
-			"travel": float(s.get("travel", a_cappella_travel_time)),
-			"name": String(s.get("name", ""))})
+			"travel": float(s.get("travel",
+				a_cappella_travel_time if s.get("a_cappella", false) else _default_travel)),
+			"name": String(s.get("name", "")), "a_cappella": bool(s.get("a_cappella", false))})
 	for clip in data.get("clips", []):
 		_add_clip(String(clip.get("role", "voice")), String(clip.get("stream", "")),
 			float(clip.get("at", 0.0)))
@@ -304,7 +309,8 @@ func _process(delta: float) -> void:
 		return
 	_advance_clock(delta)
 	while _section_index < _sections.size() and _time >= _sections[_section_index].start:
-		section_started.emit(_sections[_section_index].name)
+		var section := _sections[_section_index]
+		section_started.emit(section.name, section.a_cappella)
 		_section_index += 1
 	_start_due_clips()
 	_judge_late_notes()
@@ -445,7 +451,8 @@ func _judge(note: Dictionary, hit: bool) -> void:
 ## Shared by missed notes and stray presses: the voice shrinks, the
 ## vignette closes, the streak halves, the arrow breaks at `pos`.
 func _on_miss(dir: String, pos: Vector2) -> void:
-	_streak /= 2
+	@warning_ignore("integer_division")
+	_streak = _streak / 2
 	_voice_target = 0.0
 	_pressure = minf(max_pressure, _pressure + miss_pressure)
 	_effects.append({"kind": "break", "pos": pos, "at": _time, "dir": dir})
@@ -455,7 +462,8 @@ func _on_miss(dir: String, pos: Vector2) -> void:
 
 ## 0..1 from the streak of hits.
 func get_space_level() -> float:
-	return clampf(float(_streak) / maxi(streak_for_full_space, 1), 0.0, 1.0)
+	var full := maxf(streak_min_for_full_space, _notes.size() * streak_share_for_full_space)
+	return clampf(_streak / maxf(full, 1.0), 0.0, 1.0)
 
 func _play_sfx(stream: AudioStream, db: float) -> void:
 	if stream:

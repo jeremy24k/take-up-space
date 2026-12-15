@@ -23,7 +23,7 @@ Todos se giran. La chica también.
 *¿Lo dije en voz alta?*
 *Alice. Lo dijiste en voz alta.*
 
-La chica no deja de tocar. Repite el compás, esta vez con la tercera nota más grave, y suena bien. Mira a Alice y sonríe sin parar de cantar.
+La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe sin parar de cantar.
 
 A Alice se le sube todo el calor a la cara. Clava los ojos en el suelo.
 
@@ -118,6 +118,13 @@ Alice canta muy bajito, con los ojos cerrados, y la chica la acompaña con la gu
 *Y cuando el ruido me obliga a esconderme,*
 *yo me quedo en blanco sin poder hablar.* ♪
 
+La chica solo le pidió el estribillo. Pero Alice no para.
+
+♪ *No es que odie a la gente, ¿sabes?,*
+*es que me aterra lo que dirán.*
+*Cuando noto que todos me miran,*
+*siento que voy a reventar.* ♪
+
 La guitarra se calla. Alice no se da cuenta y sigue sola.
 
 ♪ *No soy un fantasma,*
@@ -129,6 +136,15 @@ Una pausa. Nadie respira.
 ♪ *Y si ocupo un poquito de este aire,*
 *quizás yo también pueda respirar.*
 *Y aunque me aterra, lo intento... lo intento.* ♪
+
+La guitarra vuelve, muy bajito. Alice sigue.
+
+♪ *Pero hoy voy a ocupar espacio,*
+*un poquito, solo un poco, nada más.*
+*No es que grite, no es que gane, no es que baile:*
+*es que el mundo no me ha dado mi lugar.*
+*Y cuando el ruido me obliga a esconderme,*
+*yo me quedo en blanco sin poder hablar.* ♪
 
 Silencio.
 
@@ -197,7 +213,7 @@ La chica saca un bolígrafo y escribe en el dorso de la foto.
 
 Por detrás de la foto pone «Cafetería de Rosa — Calle de los Árboles», y un número.
 
-**La chica** *(se cuelga la guitarra al hombro)*: Ah, y una cosa. La próxima vez que pases por aquí, me cantas la canción entera.
+**La chica** *(se cuelga la guitarra al hombro)*: Ah, y una cosa. Te pedí solo el estribillo, y casi me la cantas toda. La próxima vez que pases por aquí, me cantas la canción entera.
 
 Alice abre la boca para decir que no. La cierra.
 

@@ -9,6 +9,7 @@ clara: La dirección. Y mi número, por si te vuelves a perder. #id:856
 [signal arg="clara_gives_number"]
 [signal arg="clara_stands"]
 clara: (se cuelga la guitarra al hombro) Ah, y una cosa. #id:858
+clara: Te pedí solo el estribillo, y casi me la cantas toda. #id:862
 clara: La próxima vez que pases por aquí, me cantas la canción entera. #id:859
 join alice (nervous) leftmost
 alice: (abre la boca para decir que no. La cierra.) ...Lo intentaré. #id:85a

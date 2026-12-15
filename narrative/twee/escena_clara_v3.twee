@@ -27,9 +27,10 @@ QUÉ CAMBIA RESPECTO A LA V2
 3. "Ya somos dos" ahora lo dice Alice, si elige contar que es su canción favorita.
 4. La corrección de la nota ya no está en "La Canción": allí Clara la recuerda y le pide que la vigile.
 5. El nombre. Clara no dice cómo se llama hasta la despedida ("Por cierto, soy Clara." / "...Alice."). Hasta ahí la caja dice "Chica de la guitarra" y las acotaciones dicen "la chica".
+6. "El Verso" es más largo (unos 2 minutos). Clara le pide solo el estribillo y Alice sigue: estrofa 2, puente a capela y último estribillo. Clara lo recoge en la despedida ("Te pedí solo el estribillo, y casi me la cantas toda.").
 
 SIN CAMBIOS
-La letra cantada (la exacta de la grabación de Suno, en audio/music/clara_rhythm/el_verso.json), los vecinos, la foto, la pregunta, la despedida y el final. Recomendación de minijuego de ansiedad igual que en la v2: solo en la confesión ("La Pregunta"); el verso, con menú normal.
+La letra del primer estribillo y del puente (la exacta de la grabación de Suno, en audio/music/clara_rhythm/el_verso.json), los vecinos, la foto, la pregunta, la despedida y el final. Recomendación de minijuego de ansiedad igual que en la v2: solo en la confesión ("La Pregunta"); el verso, con menú normal.
 
 [[Empezar|Llegada a la Plaza]]
 
@@ -47,14 +48,14 @@ Alice: (se queda detrás de todos. Sin darse cuenta, mueve los labios con la let
 [[Continuar|La Tercera Nota]]
 
 :: La Tercera Nota
-📌 Clara se equivoca en una nota del arpegio (sonido de nota falsa). Alice lo dice en voz alta antes de pensarlo. El grupo se gira a mirarla.
+📌 Clara se equivoca en una nota del arpegio (sonido de nota falsa). Alice lo dice en voz alta antes de pensarlo. El grupo se gira a mirarla. La canción no se interrumpe: Clara falla esa misma nota cada vez que pasa por ahí hasta que el jugador cierra la frase de Alice, y solo después suena bien. Así nunca parece que se corrigió sola.
 
 (La guitarra da una nota que no es.)
 Alice: (sin pensar, en voz alta) La tercera es más grave.
 (Todos se giran. La chica también.)
 💭 ¿Lo dije en voz alta?
 💭 Alice. Lo dijiste en voz alta.
-(La chica no deja de tocar. Repite el compás, con la tercera nota más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.)
+(La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.)
 
 📌 Momento de vergüenza antes de huir: Alice se pone roja y clava la vista en el suelo (sin moverse); luego dos nubes; luego se va a la banca más apartada.
 Alice: (se le sube todo el calor a la cara. Clava los ojos en el suelo.)
@@ -165,7 +166,7 @@ Alice: (no contesta)
 
 :: El Verso
 📌 EL CLÍMAX ÍNTIMO. Alice canta con los ojos cerrados, muy bajito. Clara la acompaña con la guitarra. Mientras canta, los vecinos de la plaza que siguen por ahí se acercan despacio y se quedan a escuchar, sin interrumpir: el chico de los auriculares (se quita uno), la corredora con Toby (Toby se sienta), el heladero (deja de recoger) y los paseantes.
-📌 La letra sale línea a línea, más despacio que el diálogo normal, sincronizada con la grabación final de Suno (letra exacta y tiempos en audio/music/clara_rhythm/el_verso.json). Primero el estribillo; luego Clara deja de tocar y Alice sigue sola con el puente (idea del usuario). En inglés: voz en español + subtítulos.
+📌 La letra sale línea a línea, más despacio que el diálogo normal, sincronizada con la grabación final de Suno (letra exacta y tiempos en audio/music/clara_rhythm/el_verso.json). Dura unos 2 minutos: estribillo, estrofa 2, puente a capela (Clara deja de tocar; idea del usuario) y último estribillo con la guitarra de vuelta. La estrofa 2 y el último estribillo están pendientes de que Sonido confirme lo que se canta exactamente. En inglés: voz en español + subtítulos.
 
 Alice: (canta, muy bajito, con los ojos cerrados)
 Alice: ♪ Pero hoy voy a ocupar espacio, ♪
@@ -174,6 +175,12 @@ Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
 Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
 Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
 Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
+
+📌 Clara solo le pidió el estribillo, pero Alice no para: se deja llevar y sigue con la estrofa. La guitarra la acompaña.
+Alice: ♪ No es que odie a la gente, ¿sabes?, ♪
+Alice: ♪ es que me aterra lo que dirán. ♪
+Alice: ♪ Cuando noto que todos me miran, ♪
+Alice: ♪ siento que voy a reventar. ♪
 
 📌 Clara levanta la mano de las cuerdas. La guitarra se calla. Alice no se da cuenta y sigue, sola. Es lo más bajito de toda la escena.
 (La guitarra se calla. Alice no se da cuenta. Sigue.)
@@ -184,6 +191,15 @@ Alice: ♪ solo soy yo, aquí estoy. ♪
 Alice: ♪ Y si ocupo un poquito de este aire, ♪
 Alice: ♪ quizás yo también pueda respirar. ♪
 Alice: ♪ Y aunque me aterra, lo intento... lo intento. ♪
+
+📌 Clara vuelve a poner la mano en las cuerdas y la guitarra entra otra vez. Igual que las otras dos acotaciones de mitad de canción, no necesita texto en el juego.
+(La guitarra vuelve, muy bajito. Alice sigue.)
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
 (Silencio.)
 
 [[Abrir los ojos|Abrir los Ojos]]
@@ -273,6 +289,7 @@ Clara: La dirección. Y mi número, por si te vuelves a perder.
 (Por detrás de la foto: "Cafetería de Rosa — Calle de los Árboles". Y un número.)
 📌 inventory: numero_clara
 Clara: (se cuelga la guitarra al hombro) Ah, y una cosa.
+Clara: Te pedí solo el estribillo, y casi me la cantas toda.
 Clara: La próxima vez que pases por aquí, me cantas la canción entera.
 Alice: (abre la boca para decir que no. La cierra.) ...Lo intentaré.
 Clara: Con eso me basta.
