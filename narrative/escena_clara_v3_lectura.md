@@ -12,9 +12,13 @@ Alice sube del andén siguiendo la voz. Viene del otro lado de la plaza: una chi
 *No. No puede ser.*
 *Es la mía. Nadie se sabe esa canción, Alice. Nadie.*
 
-Alice se acerca hasta el borde del grupo, sin meterse, y se queda detrás de todos. Sin darse cuenta, mueve los labios con la letra.
+Alice se acerca hasta el borde del grupo, sin meterse, y se queda detrás de todos. Sin darse cuenta, empieza a seguir la canción con los labios.
 
-La guitarra da una nota que no es.
+> **El jugador sigue la canción con las flechas**, en grupos de tres. No se puede fallar. De pronto, la tercera flecha se tuerce: la chica tocó otra nota.
+
+*¿Fui yo? ...No. Fue ella.*
+
+> Las flechas siguen. La tercera se tuerce otra vez, y ahí termina el minijuego.
 
 **Alice** *(sin pensar, en voz alta)*: La tercera es más grave.
 
@@ -25,16 +29,16 @@ Todos se giran. La chica también.
 
 La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe sin parar de cantar.
 
-A Alice se le sube todo el calor a la cara. Clava los ojos en el suelo.
+Alice se pone roja. Da media vuelta y se va.
 
-*Qué vergüenza, Alice. Qué vergüenza.*
-*Que se abra el suelo. Ahora. Por favor.*
+*Todos me miran.*
+*...Mejor me voy.*
 
-No se abre. Así que da media vuelta y se va a la banca más lejana que encuentra.
+La pantalla se oscurece con ella todavía caminando.
 
 ## 2. La banca
 
-Se sienta. Por costumbre, se lleva las manos a los auriculares para ponérselos.
+Es la más apartada de la plaza. Se sienta. Por costumbre, se lleva las manos a los auriculares para ponérselos.
 
 *...¿Para qué, Alice? Si no suena nada.*
 
@@ -80,7 +84,7 @@ La chica vuelve a sacar la guitarra, sin prisa.
 
 **La chica**: Oye, ya que estás. *(toca el principio, con la tercera nota bien)* ¿Así?
 **Alice**: ...Así.
-**La chica**: Te vi mover los labios toda la canción. Te la sabes entera, ¿verdad?
+**La chica**: Te vi mover los labios mientras cantaba. Te la sabes entera, ¿verdad?
 
 A Alice se le encienden las mejillas. No sabía que se le notaba.
 
@@ -124,6 +128,13 @@ La chica solo le pidió el estribillo. Pero Alice no para.
 *es que me aterra lo que dirán.*
 *Cuando noto que todos me miran,*
 *siento que voy a reventar.* ♪
+
+♪ *Pero hoy voy a ocupar espacio,*
+*un poquito, solo un poco, nada más.*
+*No es que grite, no es que gane, no es que baile:*
+*es que el mundo no me ha dado mi lugar.*
+*Y cuando el ruido me obliga a esconderme,*
+*yo me quedo en blanco sin poder hablar.* ♪
 
 La guitarra se calla. Alice no se da cuenta y sigue sola.
 

@@ -1,5 +1,5 @@
 {
-	"comment": "Sonido: 'Clara D (trova grave) (Edit)', voice and guitar stems, 142.85 s, loops (all three fade to silence and start again on the intro's first chord). Straight through 0-98.64 s of the take, then 126.93-171.12 s: it skips the chorus that has drums and bass (Clara is alone). The joke line ('ocupar despacio') is replaced by the original one. guitar is the take, untouched. guitar_wrong is the same, with one mistake per bar laid over it (nothing moves in time): a real nylon string (CC0 samples, see CREDITS) about a semitone sharp, choked by the hand. The guitars are identical outside the bars, so swap them at any start or end. same_next: the next bar's note is the same as this one's, so the correction is heard on the very note that failed.",
+	"comment": "Sonido: 'Clara D (trova grave) (Edit)', voice and guitar stems, 142.85 s, loops (all three fade to silence and start again on the intro's first chord). Straight through 0-98.64 s of the take, then 126.93-171.12 s: it skips the chorus that has drums and bass (Clara is alone). The joke line ('ocupar despacio') is replaced by the original one. guitar is the take, untouched. guitar_wrong is the same, with one mistake per bar laid over it (nothing moves in time): a real nylon string (CC0 samples, see CREDITS) about a semitone sharp, choked by the hand. The guitars are identical outside the bars, so swap them at any start or end. same_next: the next bar's note is the same as this one's, so the correction is heard on the very note that failed. groups: the arrows of the play-along, three even guitar attacks each, the third always down. The one at 129.48 follows her voice instead (quiZAS, tamBIEN, PUEda): the guitar rests there. can_fail: the third is a bar's wrong_at, so it can be the mistake (swap guitars at that bar's start); the others only sound right. best: all three are clear in the guitar, the first choice for the mistake. Inside groups same_next means the next can_fail group ends on the same note. Where there is no group the guitar only lets a chord ring.",
 	"voice": "res://audio/music/clara_opening/opening_voice.ogg",
 	"guitar": "res://audio/music/clara_opening/opening_guitar.ogg",
 	"guitar_wrong": "res://audio/music/clara_opening/opening_guitar_wrong.ogg",
@@ -23,9 +23,144 @@
 		{"start": 102.186, "end": 104.236, "wrong_at": 102.636, "same_next": false},
 		{"start": 107.681, "end": 109.731, "wrong_at": 108.131, "same_next": false},
 		{"start": 114.806, "end": 116.856, "wrong_at": 115.256, "same_next": false},
-		{"start": 120.876, "end": 122.926, "wrong_at": 121.326, "same_next": true},
+		{"start": 120.876, "end": 122.926, "wrong_at": 121.326, "same_next": false},
+		{"start": 124.831, "end": 126.881, "wrong_at": 125.281, "same_next": false},
 		{"start": 127.056, "end": 129.106, "wrong_at": 127.506, "same_next": false},
 		{"start": 134.396, "end": 136.446, "wrong_at": 134.846, "same_next": false},
-		{"start": 139.741, "end": 141.791, "wrong_at": 140.191, "same_next": false}
+		{"start": 141.226, "end": 142.8, "wrong_at": 141.676, "same_next": false}
+	],
+	"groups": [
+		{
+			"notes": [{"t": 1.311, "dir": "left"}, {"t": 2.151, "dir": "up"}, {"t": 2.846, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 8.696, "dir": "right"}, {"t": 9.461, "dir": "up"}, {"t": 10.191, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 13.766, "dir": "left"}, {"t": 14.891, "dir": "up"}, {"t": 15.986, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 22.521, "dir": "right"}, {"t": 23.646, "dir": "left"}, {"t": 24.771, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 30.181, "dir": "left"}, {"t": 30.746, "dir": "right"}, {"t": 31.306, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 34.946, "dir": "up"}, {"t": 35.821, "dir": "left"}, {"t": 36.806, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 40.351, "dir": "left"}, {"t": 41.341, "dir": "up"}, {"t": 42.331, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 46.056, "dir": "right"}, {"t": 46.876, "dir": "left"}, {"t": 47.731, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 51.706, "dir": "left"}, {"t": 52.401, "dir": "up"}, {"t": 53.071, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 58.75, "dir": "right"}, {"t": 59.88, "dir": "left"}, {"t": 61.006, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 65.85, "dir": "left"}, {"t": 66.971, "dir": "up"}, {"t": 68.091, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 75.081, "dir": "right"}, {"t": 76.026, "dir": "up"}, {"t": 76.956, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 80.556, "dir": "left"}, {"t": 81.626, "dir": "right"}, {"t": 82.501, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 88.481, "dir": "right"}, {"t": 89.286, "dir": "up"}, {"t": 90.176, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 94.701, "dir": "up"}, {"t": 95.271, "dir": "right"}, {"t": 95.831, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": true
+		},
+		{
+			"notes": [{"t": 100.931, "dir": "right"}, {"t": 101.736, "dir": "up"}, {"t": 102.636, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 106.276, "dir": "left"}, {"t": 107.186, "dir": "up"}, {"t": 108.131, "dir": "down"}],
+			"can_fail": true,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 113.776, "dir": "up"}, {"t": 114.526, "dir": "left"}, {"t": 115.256, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 119.441, "dir": "left"}, {"t": 120.411, "dir": "up"}, {"t": 121.326, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 123.011, "dir": "right"}, {"t": 124.146, "dir": "up"}, {"t": 125.281, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 129.48, "dir": "left"}, {"t": 130.07, "dir": "right"}, {"t": 130.62, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 140.191, "dir": "up"}, {"t": 140.931, "dir": "right"}, {"t": 141.676, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		}
 	]
 }

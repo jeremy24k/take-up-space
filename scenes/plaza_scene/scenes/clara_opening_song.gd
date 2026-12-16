@@ -6,18 +6,16 @@ extends AudioStreamPlayer
 # =========================
 ## Clara's song while Alice arrives, played straight through: it never jumps
 ## or restarts. Voice, guitar and a second guitar take with some wrong notes
-## run together in one AudioStreamSynchronized, so they cannot drift. From
-## start_getting_it_wrong() on, Clara plays the note wrong every time that
-## part comes round (she learnt it like that), until get_it_right(): the next
-## time it is right. The voice is never touched. The tracks loop, so the song
-## never ends however long the player takes to read.
+## run together in one AudioStreamSynchronized, so they cannot drift. The note
+## is wrong where fail_once_at() says and, from start_getting_it_wrong() on,
+## every time that part comes round, until get_it_right(): the next time it is
+## right. The voice is never touched. The tracks loop, so the song never ends
+## however long the player takes to read.
 ##
 ## Both guitars are the same recording outside the wrong notes, so swapping
 ## them at a bar line makes no sound. Everything comes from Sonido's
 ## opening.json (DOCS §17): the three tracks and the list of bars.
 
-## The wrong note has just sounded (audible time). Every time it does.
-signal wrong_note_sounded
 ## After get_it_right(): the same note has just sounded, right. Every time.
 signal right_note_sounded
 
@@ -34,6 +32,13 @@ enum { VOICE, GUITAR, GUITAR_WRONG }
 ## {start, end, wrong_at} per suitable bar, sorted, in seconds. Both
 ## guitars are the same but for the note at wrong_at.
 var _bars: Array[Dictionary] = []
+## The play-along (FollowAlong): {notes: [{t, dir}] x3, can_fail, best}.
+var _groups: Array[Dictionary] = []
+## song_clock() times of single notes to get wrong (fail_once_at()).
+var _fail_at: Array[float] = []
+## Times the song has started again, and the last position, to notice it.
+var _loops: int = 0
+var _last_position: float = 0.0
 var _tracks: AudioStreamSynchronized
 var _getting_it_wrong: bool = false
 ## get_it_right() was called: suitable bars emit right_note_sounded.
@@ -70,6 +75,14 @@ func start(data_path: String) -> bool:
 		_bars.append({"start": float(bar.start), "end": float(bar.end),
 			"wrong_at": float(bar.wrong_at)})
 	_bars.sort_custom(func(a, b): return a.start < b.start)
+	_groups.clear()
+	for group in data.get("groups", []):
+		var notes: Array[Dictionary] = []
+		for note in group.notes:
+			notes.append({"t": float(note.t), "dir": String(note.dir)})
+		_groups.append({"notes": notes, "can_fail": bool(group.get("can_fail", false)),
+			"best": bool(group.get("best", false))})
+	_groups.sort_custom(func(a, b): return a.notes[0].t < b.notes[0].t)
 	_apply_guitars()
 	stream = _tracks
 	bus = &"Music"
@@ -94,20 +107,49 @@ func get_it_right() -> void:
 	if _wrong_on and get_playback_position() < _bars[_bar].wrong_at - RESCUE_LEAD:
 		_wrong_on = false
 
-## Seconds until the note of a suitable bar (right or wrong) sounds, the first
-## one at least `after` seconds from now. 0 if there is none to wait for.
-func seconds_to_note(after: float = 0.0) -> float:
-	if not has_bars():
-		return 0.0
-	var length := _tracks.get_sync_stream(GUITAR).get_length()
-	var pos := _heard_position()
+## Seconds until the note of the next suitable bar sounds.
+func seconds_to_note() -> float:
 	var best := INF
 	for bar in _bars:
-		var wait := fposmod(bar.wrong_at - pos, length)
-		if wait < after:
-			wait += length
-		best = minf(best, wait)
+		best = minf(best, fposmod(bar.wrong_at - _heard_position(), _length()))
 	return best
+
+## Seconds of song heard since it started; it keeps counting when the song
+## starts again, so it never goes back.
+func song_clock() -> float:
+	var pos := get_playback_position()
+	if pos < _last_position - _length() / 2.0:
+		_loops += 1
+	_last_position = pos
+	return _heard_position() + _loops * _length()
+
+## The next `count` groups of three whose first note is at least `after`
+## seconds away, with their times in song_clock() time.
+func upcoming_groups(after: float, count: int) -> Array[Dictionary]:
+	var now := song_clock()
+	var found: Array[Dictionary] = []
+	var turn := floori(now / _length())
+	while found.size() < count and not _groups.is_empty():
+		for group in _groups:
+			var shift := turn * _length()
+			if group.notes[0].t + shift < now + after or found.size() >= count:
+				continue
+			var notes: Array[Dictionary] = []
+			for note in group.notes:
+				notes.append({"t": note.t + shift, "dir": note.dir})
+			found.append({"notes": notes, "can_fail": group.can_fail, "best": group.best})
+		turn += 1
+	return found
+
+func has_groups() -> bool:
+	return has_bars() and not _groups.is_empty()
+
+## Only this note is wrong (song_clock() time of a bar's wrong_at).
+func fail_once_at(time: float) -> void:
+	_fail_at.append(time)
+
+func _length() -> float:
+	return _tracks.get_sync_stream(GUITAR).get_length()
 
 ## False if the song is not sounding or has no suitable bars: then neither
 ## note signal will ever come, so do not wait for them.
@@ -131,6 +173,7 @@ func fade_to(db: float, time: float) -> void:
 func _process(delta: float) -> void:
 	if not playing:
 		return
+	song_clock()
 	_follow_bars(get_playback_position())
 	var target := 1.0 if _wrong_on else 0.0
 	if _wrong_level != target:
@@ -145,18 +188,20 @@ func _follow_bars(pos: float) -> void:
 		# Decided at the bar line (both guitars are the same there); only
 		# get_it_right() can change it before the note. If a long frame ate the line
 		# and the note is already here, it stays right.
-		_wrong_on = (now >= 0 and _getting_it_wrong
+		_wrong_on = (now >= 0 and (_getting_it_wrong or _fails_once(now))
 			and pos < _bars[now].wrong_at - SWAP_TIME)
 	if _bar < 0 or _note_told:
 		return
 	if _heard_position() < _bars[_bar].wrong_at:
 		return
 	_note_told = true
-	if _wrong_on:
-		wrong_note_sounded.emit()
-	elif _told_right:
+	if _told_right and not _wrong_on:
 		right_note_heard = true
 		right_note_sounded.emit()
+
+func _fails_once(bar: int) -> bool:
+	var at: float = _bars[bar].wrong_at + _loops * _length()
+	return _fail_at.any(func(time: float) -> bool: return absf(time - at) < 0.1)
 
 ## The playback position as the player hears it right now.
 func _heard_position() -> float:

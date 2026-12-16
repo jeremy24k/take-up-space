@@ -33,6 +33,10 @@ const CLARA_TIMELINE_PREFIX := "clara_"
 ## Alice's walking speed while the scene moves her.
 const ALICE_CUTSCENE_SPEED: float = 60.0
 const CLARA_WALK_SPEED: float = 38.0
+## The step between the bench and the paving in front of it, and the beat
+## after standing up.
+const BENCH_STEP_TIME: float = 0.6
+const BENCH_PAUSE_TIME: float = 0.35
 ## A little before Clara is at the edge of the screen, the cutscene starts.
 const CLARA_SEEN_MARGIN := Vector2(40, 30)
 ## After the last thought, Alice walks this long towards Rosa's before the
@@ -62,14 +66,23 @@ const ANXIETY_PUZZLES := {
 # =========================
 const ARRIVAL_THOUGHTS: Array[String] = [
 	"Esa canción...", "No. No puede ser.", "Es la mía. Nadie se sabe esa canción, Alice. Nadie."]
-## How long one thought takes on its own (ThoughtBox.say), measured, to aim
-## the end of the arrival at a note; the margin covers what is left out.
+## How long one thought takes on its own (ThoughtBox.say), measured, to time
+## the flight.
 const THOUGHT_BASE_TIME := 2.55
 const THOUGHT_CHAR_TIME := 0.03
-const ARRIVAL_MARGIN := 1.3
+## The flight goes dark this long before her last thought is over.
+const FLEE_DARK_LEAD := 1.3
+const FLEE_FADE_TIME := 0.8
+## From the press that ends a conversation until its box has gone.
+const BOX_LEAVE_TIME := 1.7
+## The right note is seen and heard before the line that tells it.
+const RIGHT_NOTE_BEAT := 0.6
+## From the start of the a cappella bridge until Clara lifts her hands.
+const LAST_CHORD_TIME := 0.8
+## The play-along: after the first wrong note.
+const FIRST_BREAK_THOUGHTS: Array[String] = ["¿Fui yo? ...No. Fue ella."]
 const SAID_IT_THOUGHTS: Array[String] = ["¿Lo dije en voz alta?", "Alice. Lo dijiste en voz alta."]
-const SHAME_THOUGHTS: Array[String] = [
-	"Qué vergüenza, Alice. Qué vergüenza.", "Que se abra el suelo. Ahora. Por favor."]
+const FLEE_THOUGHTS: Array[String] = ["Todos me miran.", "...Mejor me voy."]
 const HEADPHONES_THOUGHTS: Array[String] = ["...¿Para qué, Alice? Si no suena nada."]
 const SING_FEAR_THOUGHTS: Array[String] = ["No. No, no, no.", "...Pero ya no queda nadie. Solo ella."]
 ## Thoughts at the end of a menu branch: the timeline asks for them with
@@ -96,14 +109,6 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 ## she plays while Alice arrives. See ClaraOpeningSong: it plays straight
 ## through and only the guitar changes, in some bars.
 @export_file("*.json") var opening_data: String = "res://audio/music/clara_opening/opening.json"
-## "Mueve los labios" stays at least this long, to be read, and ends on the
-## next wrong note of opening.json.
-@export var lips_min_time: float = 3.5
-## If that note takes longer than this, Space works on the line.
-@export var lips_max_time: float = 9.0
-## "(La guitarra da una nota que no es.)" moves on by itself this long after
-## it is written, so Alice's correction follows the note.
-@export var wrong_note_line_time: float = 2.0
 ## "La chica no deja de tocar" waits for the next right note if it is this
 ## close; if not, it comes at once (Clara already plays it right).
 @export var right_note_max_wait: float = 4.0
@@ -116,6 +121,10 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 ## goes on, faint, until it ends while she is on the bench.
 @export var opening_flee_db: float = -22.0
 @export var opening_flee_time: float = 3.5
+## The way she hurries off from the crowd: round the fountain (straight there
+## is too short to hurry) to the farthest bench.
+@export var flee_path: PackedVector2Array = [
+	Vector2(722, 630), Vector2(650, 770), Vector2(500, 690), Vector2(345, 535)]
 ## Played once the song ends ("unos aplausos flojitos. La gente se va."):
 ## Sonido's applause_sparse.ogg, three or four people, far away.
 @export var applause_sfx: AudioStream = preload("res://audio/sfx/applause_sparse.ogg")
@@ -191,7 +200,9 @@ const BEHIND_BENCH_MARGIN := 8.0
 
 var _stage: Stage = Stage.WAITING
 var _edge_touches: int = 0
+var _walking_route: bool = false
 var _camera_moving: bool = false
+var _clara_standing_up: bool = false
 var _pending_thoughts: Array[String] = []
 var _opening: ClaraOpeningSong
 ## Night tint and lamp energies, to bring them back after the verse.
@@ -286,8 +297,6 @@ func _start_opening_song() -> void:
 	add_child(_opening)
 	_update_opening_volume()
 	_opening.start(opening_data)
-	# She learnt that note wrong: it is heard from the start, as Alice comes.
-	_opening.start_getting_it_wrong()
 
 func _process(_delta: float) -> void:
 	if _stage == Stage.WAITING:
@@ -298,67 +307,27 @@ func _update_opening_volume() -> void:
 	var k := inverse_lerp(opening_far_distance, opening_near_distance, distance)
 	_opening.volume_db = lerpf(opening_far_db, opening_near_db, clampf(k, 0.0, 1.0))
 
-## Alice's arrival has to end on a wrong note, and those come every 6-12 s.
-## Instead of one long wait, the time left over is shared out as short
-## pauses between her thoughts, while the song is heard, so no moment
-## without new text is long.
-func _arrival_thoughts_in_time(walk_time: float) -> void:
-	# One share per thought, and half a share that the lips line gets.
-	var shares := ARRIVAL_THOUGHTS.size() + 0.5
-	for i in ARRIVAL_THOUGHTS.size():
-		# What is still to come before the note, if nothing waited.
-		var thoughts_left := ARRIVAL_THOUGHTS.slice(i)
-		var rest := walk_time + lips_min_time + ARRIVAL_MARGIN
-		for line in thoughts_left:
-			rest += THOUGHT_BASE_TIME + line.length() * THOUGHT_CHAR_TIME
-		var spare := _opening.seconds_to_note(rest) - rest
-		if spare > 0.0:
-			await get_tree().create_timer(spare / (shares - i)).timeout
-		var one: Array[String] = [ARRIVAL_THOUGHTS[i]]
-		await _think(one)
-
-## "Mueve los labios con la letra": from the moment she is in the crowd until
-## the next wrong note. Space does nothing on this line, so it shows no
-## "next" arrow, and the camera drifts to Clara meanwhile.
-func _mouth_the_words() -> void:
-	while Dialogic.current_timeline != null:
-		await Dialogic.timeline_ended
+## Alice follows the song with her lips and the player with the arrows.
+## Clara's third note goes up instead of down, twice, and the second one ends
+## the play-along for good: the lanes are gone before Alice says it. If the
+## player does nothing, everything goes on just the same.
+func _follow_the_song() -> void:
+	var follow := FollowAlong.new()
+	add_child(follow)
+	follow.setup(_opening)
 	_look_at_clara(3.0)
-	if _opening.has_bars():
-		Dialogic.Text.text_started.connect(_hold_line.unbind(1), CONNECT_ONE_SHOT)
-	Dialogic.start(CLARA_TIMELINE_PREFIX + "lips")
-	if _opening.has_bars():
-		await get_tree().create_timer(lips_min_time).timeout
-		await _opening.wrong_note_sounded
-	# Cut it right on the note (no closing animation): the next line is the
-	# wrong note itself.
-	var current: Variant = Dialogic.current_timeline
-	if current != null and not ThoughtBox.is_thought(current):
-		await Dialogic.end_timeline(true)
-
-## Space does not close the line on screen (Dialogic clears this by itself on
-## the next one), until lips_max_time.
-func _hold_line() -> void:
-	var line: int = Dialogic.current_event_idx
-	var timeline: Variant = Dialogic.current_timeline
-	Dialogic.Inputs.manual_advance.disabled_until_next_event = true
-	await Dialogic.Text.text_finished
-	Dialogic.Text.hide_next_indicators.call_deferred()
-	await get_tree().create_timer(lips_max_time).timeout
-	if Dialogic.current_timeline == timeline and Dialogic.current_event_idx == line:
-		Dialogic.Inputs.manual_advance.disabled_until_next_event = false
-		Dialogic.Text.show_next_indicators()
-
-## The narration of the note moves on by itself to "La tercera es más
-## grave" (only that line: Dialogic clears both flags on the next one).
-func _say_the_third() -> void:
-	Dialogic.Text.text_started.connect(_auto_advance_this_line.unbind(1), CONNECT_ONE_SHOT)
-	await _talk("third_note")
-
-func _auto_advance_this_line() -> void:
-	var auto_advance: DialogicAutoAdvance = Dialogic.Inputs.auto_advance
-	auto_advance.override_delay_for_current_event = wrong_note_line_time
-	auto_advance.enabled_until_next_event = true
+	follow.follow()
+	await follow.broke
+	await get_tree().create_timer(follow.break_time).timeout
+	_think(FIRST_BREAK_THOUGHTS)
+	await follow.broke
+	# Until Alice has said it Clara keeps getting it wrong, however long the
+	# player takes: she must not seem to correct herself on her own.
+	_opening.start_getting_it_wrong()
+	follow.stop_listening()
+	get_tree().create_timer(follow.break_time).timeout.connect(follow.leave)
+	get_tree().create_timer(follow.break_time + 1.0).timeout.connect(follow.queue_free)
+	_look_back_at_alice()
 
 ## Clara plays it right from the moment the player closes Alice's line
 ## (crowd_turns), so a right note is usually heard during the crowd's line
@@ -369,6 +338,7 @@ func _wait_for_right_note() -> void:
 		return
 	if not _opening.right_note_heard or _opening.seconds_to_note() <= right_note_max_wait:
 		await _opening.right_note_sounded
+		await get_tree().create_timer(RIGHT_NOTE_BEAT).timeout
 
 func _look_at_clara(time: float) -> void:
 	_camera_moving = true
@@ -402,18 +372,17 @@ func _meet_clara() -> void:
 	_opening.fade_to(opening_near_db, 1.2)
 	await player.pan_camera_to(clara.global_position + Vector2(0, 30), 1.2)
 	await _talk("arrival")
-	await _arrival_thoughts_in_time(_walk_time(_point("CrowdEdge")))
+	await _think(ARRIVAL_THOUGHTS)
 	_look_back_at_alice()
 	await _walk_player(_point("CrowdEdge"))
 	player.face_direction(Vector2.UP)
-	await _mouth_the_words()
-	await _say_the_third()
+	await _talk("lips")
+	if _opening.has_groups():
+		await _follow_the_song()
+	await _talk("third_note")
 	await _think(SAID_IT_THOUGHTS)
 	await _wait_for_right_note()
 	await _talk("note_fixed")
-	_look_back_at_alice()
-	await _think(SHAME_THOUGHTS)
-	await _talk("flee")
 	await _flee_to_bench()
 	await _talk("bench")
 	await _think(HEADPHONES_THOUGHTS)
@@ -437,12 +406,34 @@ func _crowd_turns() -> void:
 		if not listener is WalkingNPC:
 			_face(listener, player.global_position)
 
-## "Da media vuelta y se va": a few steps away from the crowd, then the
-## screen goes dark and she is already sitting on the farthest bench.
-func _flee_to_bench() -> void:
+## The shame sends her off at once: the moment "(se pone roja.)" is read
+## ([signal arg="alice_flees"]) she turns round and hurries away, while the
+## box is still leaving. The speed comes from the way there is, so she is
+## never seen stopping.
+func _alice_flees() -> void:
 	_opening.fade_to(opening_flee_db, opening_flee_time)
-	await _walk_player(_point("FleeTurn"))
-	await FadeTransition.fade_out(0.8)
+	_look_back_at_alice()
+	var route := _route_through(flee_path)
+	var walk_time := BOX_LEAVE_TIME + _flee_dark_at() + FLEE_FADE_TIME + 0.4
+	_walk_route(route, _route_length(route) / walk_time)
+
+## Seconds from the first of these thoughts until the screen starts to go dark.
+func _flee_dark_at() -> float:
+	var time := -FLEE_DARK_LEAD
+	for line in FLEE_THOUGHTS:
+		time += THOUGHT_BASE_TIME + tr(line).length() * THOUGHT_CHAR_TIME
+	return time
+
+## She thinks it while she walks, and the screen goes dark with her still
+## walking, near the end of the last thought. A short black, and she is
+## already sitting on the farthest bench.
+func _flee_to_bench() -> void:
+	_think(FLEE_THOUGHTS)
+	await get_tree().create_timer(_flee_dark_at()).timeout
+	await FadeTransition.fade_out(FLEE_FADE_TIME)
+	await _thoughts_gone()
+	while _walking_route:
+		await get_tree().process_frame
 	player.global_position = _point("AliceBench")
 	player.play_animation("sit_down", "idle_front")
 	_seat_on_bench(player, true)
@@ -464,14 +455,10 @@ func _song_ends() -> void:
 func _clara_comes_over() -> void:
 	await get_tree().create_timer(1.5).timeout
 	clara.global_position = _point("ClaraEntry")
-	# Along the paving (no lawns, no hedges) to the front of the bench, then
-	# the last step onto the seat (it is inside the bench's collision).
-	var route: Array[Vector2] = []
-	route.assign(cutscene_nav.route(clara.global_position, _point("ClaraBenchFront"), true).slice(1))
-	route.append(_point("ClaraBenchSeat"))
-	await clara.walk_path(route, CLARA_WALK_SPEED)
-	clara.sprite.play("sit")
-	_seat_on_bench(clara, true)
+	# Along the paving (no lawns, no hedges) to the front of the bench; the
+	# last step onto the seat is inside the bench's collision.
+	await _walk_clara(_point("ClaraBenchFront"))
+	await _clara_sits_down()
 	await get_tree().create_timer(0.5).timeout
 
 # =========================
@@ -550,7 +537,9 @@ func _restore_night(time: float) -> void:
 ## it is a moment of its own: she plays again and the light reaches her.
 func _on_verse_section(_section_name: String, a_cappella: bool) -> void:
 	if a_cappella:
-		# "(La guitarra se calla. Alice no se da cuenta. Sigue.)"
+		# "(La guitarra se calla. Alice no se da cuenta. Sigue.)" Her last
+		# chord falls on the first words.
+		await get_tree().create_timer(LAST_CHORD_TIME).timeout
 		clara.sprite.play("sit")
 	elif clara.sprite.animation != &"play_sit":
 		clara.sprite.play("play_sit")
@@ -683,16 +672,26 @@ func _goodbye() -> void:
 	_stage = Stage.GOODBYE
 	await _talk("goodbye")
 
-## "Se cuelga la guitarra al hombro": up from the bench, in front of it.
+## "Se cuelga la guitarra al hombro": up from the bench, a step to the front
+## of it, a beat, and she turns to Alice. The dialogue goes on meanwhile.
 func _clara_stands() -> void:
+	_clara_standing_up = true
+	clara.sprite.play("idle_front")
+	await get_tree().create_timer(BENCH_PAUSE_TIME).timeout
+	clara.sprite.play("walk_front")
+	await _step_clara(_point("ClaraBenchFront"), clara_seat_raise)
+	clara.sprite.play("idle_front")
 	_seat_on_bench(clara, false)
-	clara.global_position = _point("ClaraBenchFront")
+	await get_tree().create_timer(BENCH_PAUSE_TIME).timeout
 	_face(clara, player.global_position)
+	_clara_standing_up = false
 
 ## "Se gira a medio camino": the timeline waits (Dialogic.paused) while she
 ## walks to ClaraTurnsBack, then she turns to Alice for her name.
 func _clara_walks_off() -> void:
 	Dialogic.paused = true
+	while _clara_standing_up:
+		await get_tree().process_frame
 	await _walk_clara(_point("ClaraTurnsBack"))
 	_face(clara, player.global_position)
 	Dialogic.paused = false
@@ -734,9 +733,7 @@ func _to_rosa_cafe() -> void:
 		await get_tree().process_frame
 	await _talk("to_cafe")
 	await _think(CAFE_THOUGHTS)
-	player.play_animation_backwards("sit_down", "idle_front")
-	await get_tree().create_timer(0.5).timeout
-	_seat_on_bench(player, false)
+	await _alice_stands()
 	_walk_player(_point("ToRosaCafe"))
 	await get_tree().create_timer(WALK_TO_CAFE_TIME).timeout
 	# The closing lines are told in silence; demo_end brings its own song.
@@ -755,6 +752,8 @@ func _on_dialogic_signal(argument: Variant) -> void:
 			_crowd_turns()
 			_opening.get_it_right()
 			_look_back_at_alice()
+		"alice_flees":
+			_alice_flees()
 		"alice_looks_down":
 			player.face_direction(Vector2.DOWN)
 		"clara_song_ends":
@@ -806,6 +805,10 @@ func _talk(stretch: String) -> void:
 func _think(lines: Array[String]) -> void:
 	await ThoughtBox.say(lines)
 
+func _thoughts_gone() -> void:
+	while ThoughtBox.is_showing():
+		await get_tree().process_frame
+
 func _think_pending() -> void:
 	if _pending_thoughts.is_empty():
 		return
@@ -818,8 +821,13 @@ func _think_pending() -> void:
 # =========================
 ## Same as the day plaza: Alice walks the CutsceneNav route, leg by leg.
 func _walk_player(target: Vector2) -> void:
+	await _walk_route(cutscene_nav.route(player.global_position, target), ALICE_CUTSCENE_SPEED)
+
+## Along `route` (its first point is where she stands), px per second.
+func _walk_route(route: PackedVector2Array, speed: float) -> void:
+	_walking_route = true
 	var last := Vector2.ZERO
-	for point in cutscene_nav.route(player.global_position, target).slice(1):
+	for point in route.slice(1):
 		var leg := point - player.global_position
 		if leg.length() < 0.5:
 			continue
@@ -827,18 +835,24 @@ func _walk_player(target: Vector2) -> void:
 		var suffix := player.get_direction_suffix(leg)
 		player.play_animation("walk_" + suffix, "idle_" + suffix)
 		var tween := create_tween()
-		tween.tween_property(player, "global_position", point, leg.length() / ALICE_CUTSCENE_SPEED)
+		tween.tween_property(player, "global_position", point, leg.length() / speed)
 		await tween.finished
 	if last != Vector2.ZERO:
 		player.face_direction(last)
+	_walking_route = false
 
-## Seconds _walk_player(target) will take.
-func _walk_time(target: Vector2) -> float:
+## From where she stands through every point, round the obstacles.
+func _route_through(points: PackedVector2Array) -> PackedVector2Array:
+	var route := PackedVector2Array([player.global_position])
+	for point in points:
+		route.append_array(cutscene_nav.route(route[-1], point).slice(1))
+	return route
+
+func _route_length(route: PackedVector2Array) -> float:
 	var length := 0.0
-	var route := cutscene_nav.route(player.global_position, target)
 	for i in range(1, route.size()):
 		length += route[i].distance_to(route[i - 1])
-	return length / ALICE_CUTSCENE_SPEED
+	return length
 
 ## Turns a sheet NPC towards target. The sheet's characters face right.
 func _face(npc: Node2D, target: Vector2) -> void:
@@ -847,18 +861,50 @@ func _face(npc: Node2D, target: Vector2) -> void:
 	elif absf(target.x - npc.global_position.x) > 1.0:
 		npc.sprite.flip_h = target.x < npc.global_position.x
 
+# =========================
+# The bench
+# =========================
+## Clara, in front of the bench with her back to it: one step back onto the
+## seat.
+func _clara_sits_down() -> void:
+	clara.face_direction(Vector2.DOWN)
+	_seat_on_bench(clara, true)
+	await get_tree().create_timer(BENCH_PAUSE_TIME).timeout
+	clara.sprite.play_backwards("walk_front")
+	await _step_clara(_point("ClaraBenchSeat"), -clara_seat_raise)
+	clara.sprite.play("sit")
+
+## Moves her to `target` while her sprite goes `lift` px down (the seat is
+## drawn higher than the ground).
+func _step_clara(target: Vector2, lift: float) -> void:
+	var tween := create_tween().set_parallel()
+	tween.tween_property(clara, "global_position", target, BENCH_STEP_TIME)
+	tween.tween_property(clara.sprite, "position:y", clara.sprite.position.y + lift, BENCH_STEP_TIME)
+	await tween.finished
+
+## Alice gets up and takes a step to the front of the bench, level with
+## where Clara stood.
+func _alice_stands() -> void:
+	player.play_animation_backwards("sit_down", "idle_front")
+	await get_tree().create_timer(0.5).timeout
+	player.play_animation("walk_front", "idle_front")
+	var tween := create_tween()
+	tween.tween_property(player, "global_position",
+		Vector2(player.global_position.x, _point("ClaraBenchFront").y), BENCH_STEP_TIME)
+	await tween.finished
+	player.face_direction(Vector2.DOWN)
+	_seat_on_bench(player, false)
+	await get_tree().create_timer(BENCH_PAUSE_TIME).timeout
+
 ## The bench's seat and legs (MiddleLayer/AddonsSuperior) sort at y=520, a
 ## line below where a sitter's feet are (CutscenePoints/AliceBench is at the
 ## seat, y=512), so the bench would cover whoever sits on it. Alice's sprite
 ## can't be moved from outside the Player, so while they sit both go one
 ## z level up (nothing else on screen there should cover them) and sort by
-## y between themselves.
+## y between themselves. Change it only in front of the bench (or behind a
+## black screen): there they are drawn over it either way, so it never shows.
 func _seat_on_bench(character: Node2D, seated: bool) -> void:
-	if character.z_index == (1 if seated else 0):
-		return
 	character.z_index = 1 if seated else 0
-	if character == clara:
-		clara.sprite.position.y += -clara_seat_raise if seated else clara_seat_raise
 
 ## hide() alone does not disable a node (CLAUDE.md).
 func _set_npc_active(npc: Node, is_active: bool) -> void:

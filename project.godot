@@ -72,7 +72,6 @@ directories/dtl_directory={
 "clara_arrival": "res://dialogic/timeline/plaza_night/clara_arrival.dtl",
 "clara_bench": "res://dialogic/timeline/plaza_night/clara_bench.dtl",
 "clara_bench_after": "res://dialogic/timeline/plaza_night/clara_bench_after.dtl",
-"clara_flee": "res://dialogic/timeline/plaza_night/clara_flee.dtl",
 "clara_goodbye": "res://dialogic/timeline/plaza_night/clara_goodbye.dtl",
 "clara_lips": "res://dialogic/timeline/plaza_night/clara_lips.dtl",
 "clara_look": "res://dialogic/timeline/plaza_night/clara_look.dtl",

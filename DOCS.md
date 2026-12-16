@@ -3475,7 +3475,7 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
   (`ThoughtBox.say`), que no puede ir dentro de un timeline. Por eso el
   diálogo está partido en un timeline por tramo entre dos pensamientos:
   `dialogic/timeline/plaza_night/clara_<tramo>.dtl` (`clara_arrival`,
-  `clara_lips`, `clara_third_note`, `clara_note_fixed`, `clara_flee`,
+  `clara_lips`, `clara_third_note`, `clara_note_fixed`,
   `clara_bench`, `clara_bench_after`, `clara_sits`, `clara_song`,
   `clara_sing_choice`). `_meet_clara()` los encadena con
   `await _talk("<tramo>")` y `await _think(LINEAS)`. Un pensamiento propio
@@ -3515,43 +3515,25 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
     Cuántos hay y cada cuánto lo decide solo ese archivo. Las pistas van
     con **Loop** y un empalme limpio: por mucho que el jugador tarde en leer, la canción no
     se acaba.
-  - **Clara falla siempre ahí** (lo tiene mal aprendido): desde que
-    empieza la canción (`start_getting_it_wrong()`), todos los compases aptos suenan con la
-    guitarra mala. Con `get_it_right()` el siguiente apto, y todos los
-    demás, suenan bien. Si la nota buena volviera sola, podría oírse antes
-    de que el jugador lea «La tercera es más grave» y parecería que Clara
-    se corrige sin Alice.
+  - **Cuándo falla Clara:** solo en las dos notas que pide el minijuego
+    (`fail_once_at()`) y, desde la segunda, en todos los compases aptos
+    (`start_getting_it_wrong()`) hasta que el jugador cierra «La tercera es
+    más grave» (`get_it_right()`). Si la nota buena volviera sola mientras
+    el jugador lee esa frase, parecería que Clara se corrige sin Alice.
   - La guitarra de cada compás se decide en su raya inicial, donde las dos
     son iguales, así que el cambio no se oye. `get_it_right()` todavía puede
     arreglar un compás ya empezado si su nota está a más de `RESCUE_LEAD`
-    (0,25 s). Emite `wrong_note_sounded`
-    (cada vez) y `right_note_sounded` (cada nota buena tras
+    (0,25 s). Emite `right_note_sounded` (cada nota buena tras
     `get_it_right()`) en el tiempo que se oye (posición + última mezcla −
-    latencia).
+        latencia).
   - Más fuerte cuanto más cerca está Alice (de `opening_far_db` a
     `opening_near_db`).
-  - **Los textos siguen a la música, sin esperas largas** (objetivo: nunca
-    más de ~5 s sin texto nuevo; revisión del usuario, 2026-12-15):
-    - La llegada tiene que acabar en una nota mala.
-      `_arrival_thoughts_in_time()` mira cuánto falta
-      (`seconds_to_note()`) y reparte lo que sobra en pausas cortas entre
-      los pensamientos de Alice, mientras se oye la canción.
-    - «Mueve los labios con la letra» (`clara_lips`) dura al menos
-      `lips_min_time` (3,5 s) y se corta con la siguiente nota mala.
-      Espacio no la cierra, así que no enseña la flecha de «siguiente»
-      (`_hold_line()`), y la cámara va hacia Clara. Si la nota tardara más
-      de `lips_max_time` (9 s), Espacio vuelve a funcionar.
-    - Con la nota sale «(La guitarra da una nota que no es.)», que pasa sola
-      a «La tercera es más grave» a los `wrong_note_line_time` (2 s), sin
-      esperar a otra nota.
-    - La guitarra buena entra en cuanto el jugador cierra esa frase
-      (`clara_crowd_turns`). Los que se giran y los pensamientos cubren la
-      espera. «(La chica no deja de tocar…)» (`clara_note_fixed`) **nunca
-      sale antes de la primera nota buena**: si ya ha sonado, espera a la
-      siguiente solo si falta menos de `right_note_max_wait` (4 s)
-      (`_wait_for_right_note()`).
-    - Medido en 11 llegadas distintas, con fallos cada 5–9 s: «mueve los
-      labios» 4,5–5,2 s; pantalla sin texto, 3,5 s como mucho.
+  - **La corrección es solo música:** la guitarra buena entra en cuanto el
+    jugador cierra la 804 (`crowd_turns`). Los que se giran y los
+    pensamientos cubren la espera. «(La chica no deja de tocar…)» (806)
+    **nunca sale antes de la primera nota buena**: si ya ha sonado, espera a
+    la siguiente solo si falta menos de `right_note_max_wait` (4 s)
+    (`_wait_for_right_note()`).
   - Cuando Alice huye, la canción se aleja con ella: funde a
     `opening_flee_db` (−22 dB) en `opening_flee_time` y sigue, lejana,
     hasta que termina con ella ya en la banca.
@@ -3559,7 +3541,7 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
     aplausos flojitos y lejanos de 3–4 personas (`applause_sparse.ogg`,
     `applause_db` 0 dB). Las dos palmadas del heladero
     (`claps_two_slow.ogg`) son otra cosa: suenan al abrir Alice los ojos.
-- **La banca:** `_flee_to_bench()` lleva a Alice hasta `FleeTurn`, funde a
+- **La banca:** `_flee_to_bench()` la hace huir (ver «La huida»), funde a
   negro y la deja sentada (`sit_down`) en `AliceBench`: la banca del medio
   de la fila de arriba (bajo el seto), la que eligió el usuario. Clara
   llega por `ClaraEntry` con una ruta de `CutsceneNav` solo por pavimento
@@ -3571,10 +3553,18 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
     y=520**, por debajo de los pies de quien se sienta (y=512), así que la
     banca las tapaba.
   - `_seat_on_bench()` sube a las dos a `z_index` 1 mientras están
-    sentadas, porque el sprite de Alice no se puede mover desde fuera.
-  - Además sube el dibujo de Clara `clara_seat_raise` (7 px) con
-    `sprite.position`: sus cuadros de sentada están dibujados para un
-    asiento más bajo.
+    sentadas, porque el sprite de Alice no se puede mover desde fuera. Se
+    cambia solo delante de la banca (o con la pantalla en negro), donde se
+    ven por encima de ella de las dos formas, así que no se nota.
+  - **Sentarse y levantarse es siempre un paso visible**, nunca un salto
+    (revisión del usuario, 2026-12-15): `_clara_sits_down()` (de cara, un
+    paso atrás hasta el asiento), `_clara_stands()` y `_alice_stands()` (en
+    pie, un paso al frente con `walk_front`, pausa breve y sigue). Duran
+    `BENCH_STEP_TIME` (0,6 s) y `BENCH_PAUSE_TIME` (0,35 s). Alice se
+    sienta con la pantalla en negro.
+  - El dibujo de Clara sube `clara_seat_raise` (7 px) con
+    `sprite.position`, poco a poco durante ese paso: sus cuadros de sentada
+    están dibujados para un asiento más bajo.
 - **Guitarra en la banca:** `clara_takes_guitar` pone `play_sit` y el bucle
   `clara_guitar_loop.ogg` bajito (`soft_guitar_db`, −10 dB).
   `clara_sings_despacio` baja la guitarra y hace sonar `clara_despacio.ogg`;
@@ -3638,7 +3628,8 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
   `AnxietyPuzzle.play_from_dialogic()` (`ANXIETY_PUZZLES`).
 - **Despedida** (`clara_goodbye`): la acotación del bolígrafo, el número
   (`clara_gives_number` → `numero_clara`), Clara se levanta
-  (`clara_stands`: deja la banca y se pone en `ClaraBenchFront`), «Con eso
+  (`clara_stands`: un paso hasta `ClaraBenchFront`, con el diálogo en
+  marcha), «Con eso
   me basta.» y `clara_walks_off`: el timeline se queda en pausa
   (`Dialogic.paused`) mientras ella camina hasta `ClaraTurnsBack` y se
   gira; entonces `clara_named` y la presentación. Con `clara_leaves` se va
@@ -3681,7 +3672,6 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
 | `CutscenePoints/ClaraBenchFront` | Delante de esa banca, en el pavimento (345, 530): adonde llega la ruta de Clara antes de sentarse. |
 | `CutscenePoints/ClaraSingSpot` | Donde canta Clara cuando llega Alice (al otro lado de la plaza). |
 | `CutscenePoints/CrowdEdge` | Detrás del público, donde se queda Alice escuchando. |
-| `CutscenePoints/FleeTurn` | Hasta dónde camina Alice al huir, antes del fundido. |
 | `CutscenePoints/ClaraEntry` | Por dónde aparece Clara cuando viene a la banca. |
 | `CutscenePoints/HeadphonesGuy`, `RunnerWithToby`, `Toby`, `IceCreamManPacking`, `Stroller1`, `Stroller2` | Dónde se colocan los vecinos que siguen en la plaza de noche. |
 | `CutscenePoints/ToRosaCafe` | Hacia dónde sale Alice para ir a la cafetería de Rosa. |
@@ -3737,6 +3727,52 @@ No hay partida guardada. `GameManager.reset()` («Empezar de nuevo») devuelve
 las dos a su valor inicial sola, porque toma los valores de una copia nueva
 del script.
 
+### Apertura jugable (2026-12-15)
+
+La pieza es `FollowAlong` (`rhythm/follow_along.gd`, la crea la escena en
+`_follow_the_song()`): carriles pequeños y tenues con los grupos de tres
+flechas de `groups` (`opening.json`). No puntúa, no hay fallo ni sonido de
+fallo, y nada espera al jugador: si no toca nada, la escena avanza igual.
+1. `follow()`: los carriles salen con la primera flecha; dos grupos limpios
+   como mínimo y el primer error. La tercera flecha (↓) llega bien y enseña el acierto si
+   se pulsó; 0,22 s después se agrieta y gira a ↑ en color ácido
+   (`broke(1)`). Nube: «¿Fui yo? ...No. Fue ella.»
+2. El segundo error (`broke(2)`) **termina el minijuego**: las teclas dejan
+   de contar (`stop_listening()`), los carriles se van antes de que salga el
+   texto (`leave()`) y no vuelven. Alice dice la línea 804.
+
+Se retiraron la apertura que solo se miraba (con su interruptor
+`opening_playable` y las líneas 802, 803 y 823) y el último grupo de
+flechas, que enseñaba la nota corregida.
+
+Los errores se eligen entre
+los grupos `can_fail`, lo antes posible y con preferencia por `best`, con
+dos límites que se respetan si la canción lo permite: 18 s hasta el primero
+(`first_mistake_max`) y 10 s entre los dos (`second_mistake_max`). Como la
+canción es lineal, depende de cuándo llegue Alice. Calculado sobre toda la
+canción: si los carriles empiezan entre el segundo 20 y el 95, el primer
+error cae a los 14–22 s, el segundo 5–9 s después y el tramo entero, de los
+carriles a la 806, dura 29–43 s (lo normal, 37). Cerca del final puede
+llegar a unos 53 s: los grupos de 0:16 y 2:10 no pueden fallar, por la música.
+`song_clock()` sigue contando cuando la canción vuelve a empezar.
+La flecha que se quiebra es el tag `note_turn` de `rhythm_notes.aseprite`
+(1,2 s desde que la nota suena: grieta, giro y color ya van dibujados); el
+código solo la sube al carril ↑ (`TURN_CLIMB`).
+
+### La huida (2026-12-15)
+
+Al cerrar «(se pone roja.)» (807), el timeline emite
+`[signal arg="alice_flees"]` y Alice echa a andar en ese instante, sin
+esperar a que se retire la caja. Piensa mientras anda («Todos me miran.» /
+«...Mejor me voy.») y el fundido entra
+hacia el final del segundo pensamiento, con ella todavía en marcha. El negro
+es corto (alrededor de 1 s) y sin texto; al abrir ya está sentada en la banca.
+- El camino es `flee_path` (export, rodeando la fuente: en línea recta es
+  demasiado corto para ir deprisa). La velocidad sale de lo que mide el
+  camino entre lo que duran los pensamientos, para que nunca se la vea
+  pararse.
+- La línea 808 y el timeline `clara_flee` se retiraron.
+
 ## 18. Minijuego de ritmo: «El verso» (`scenes/plaza_scene/rhythm/`)
 
 **Estado (2026-12-14):** jugable con el audio definitivo de Sonido y el
@@ -3758,7 +3794,7 @@ inglés.
 | `rhythm_game.tscn` + `.gd` (`class_name RhythmGame`) | La pieza: un `CanvasLayer` (capa 10) con la banda oscura de abajo, la letra (`Lyric`) y los carriles (`Track`, dibujados desde el script con el arte de Arte). |
 | `singer_light.tscn` + `.gd` (`class_name SingerLight`) | La luz de Alice: `PointLight2D` cálida que se pone como hija de Alice y crece o encoge con `set_level(0..1)`. |
 | `rhythm_test.tscn` + `.gd` | Escena de prueba: una Alice provisional con su `SingerLight`, Clara y dos vecinos bajo el filtro de noche; enseña el resultado y Espacio la repite. |
-| `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido (124,11 s, 40 notas): intro de guitarra, estribillo (5,04 s), estrofa 2 (40,25), puente a capela (60,82) y último estribillo con la guitarra de vuelta (89,56). |
+| `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido (151,66 s, 70 notas): intro de guitarra, estribillo (5,04 s), estrofa 2 (40,25), estribillo 2 (60,6), puente a capela (89,72; el último acorde de Clara cae en «No soy») y último estribillo con la guitarra de vuelta (117,1). |
 | `audio/music/clara_rhythm/verse_voice/verse_hum/verse_guitar.ogg` | Pistas de Sonido: todas empiezan en el mismo sample y suenan a la vez. |
 | `global/ui/rhythm/rhythm_notes.aseprite` | Arte (SpriteFrames, lienzo de 32×32 con todo centrado, dibujado a ×3): `note_<dir>`, `receptor_<dir>`, `receptor_<dir>_pressed`, `hit_big`, `miss_<dir>` (y los antiguos `hit` y `miss`, de respaldo). |
 
@@ -3804,18 +3840,30 @@ nunca con el `delta` de `_process` (salvo en la entrada).
   siguiente acierto. Los fotogramas siguen las duraciones de Aseprite. Si
   faltan esos tags, hay respaldo: `hit` más grande con un anillo dibujado y
   la flecha partida en cuatro con la nube `miss`.
-- Acierto «bien» (±0,15 s, `good_window`) o «vale» (hasta ±0,25 s,
-  `hit_window`): hoy solo cambia el respaldo de `hit`.
+- Acierto «bien» (±0,08 s, `good_window`) o «vale» (hasta ±0,15 s,
+  `hit_window`): hoy solo cambia el respaldo de `hit`. Además la flecha
+  tiene que estar **tocando la marca** (a 39 px como mucho,
+  `touch_distance`): en las más rápidas, el límite baja a ±0,09 s
+  (`_window_of()`).
+- **Mando:** `PressReader` (`press_reader.gd`, también en `FollowAlong`)
+  convierte los eventos en pulsaciones. Una palanca manda un evento por
+  cada pequeño movimiento: aquí una inclinación es una sola pulsación.
+- **Desfase:** el reloj va clavado al audio (±7 ms medidos).
+  `get_mean_offset_ms()` da la media de los aciertos de quien juega, y
+  `rhythm_test` la enseña al final: si alguien regular saca siempre un
+  valor lejos de 0, hay un retraso de sonido o pantalla que corregir.
 
 **Pulsaciones (anti-machaque):** cada pulsación da como mucho un juicio:
-1. la nota más cercana de ese carril a ±0,25 s: acierto;
-2. si está a menos de 0,45 s (`early_window`) pero fuera de la ventana, esa
+1. la nota más cercana de ese carril, dentro de su ventana: acierto;
+2. si está a menos de 0,27 s (`early_window`) pero fuera de la ventana, esa
    nota se gasta como fallo (demasiado pronto);
-3. si no, una nota de otro carril a ±0,25 s: fallo de esa nota (dirección
+3. si no, una nota de otro carril a ±0,15 s: fallo de esa nota (dirección
    equivocada);
 4. si no hay nada cerca: pulsación suelta, un fallo que no gasta nota.
    Una segunda pulsación en el mismo carril hasta 0,15 s después de un
    acierto (`double_tap_grace`) no cuenta: es un doble toque nervioso.
+   Tampoco la que llega justo tarde a una nota ya perdida: sería contar el
+   mismo error dos veces.
 
 Las pulsaciones sueltas tienen el mismo feedback que un fallo. **Precisión
 = aciertos / (notas + pulsaciones sueltas).** Tocar a tiempo da 100 %;
@@ -3829,9 +3877,9 @@ Ningún tramo bloquea un final. La escena guarda la precisión en
 `GameManager.clara_verse_accuracy` y suma el tramo a
 `GameManager.clara_confidence`.
 
-**Exports:** `good_window` (0,15) y `hit_window` (0,25), `guitar_db` (0),
+**Exports:** `good_window` (0,08), `hit_window` (0,15) y `touch_distance` (39), `guitar_db` (0),
 `voice_fade_time`, `streak_share_for_full_space`, `streak_min_for_full_space`, `travel_time` /
-`a_cappella_travel_time` (si el chart no lo dice), `tier_thresholds`, `art`
+`a_cappella_travel_time` (si el chart no lo dice), `travel_blend_time`, `tier_thresholds`, `art`
 (los SpriteFrames de Arte) y el grupo **Feedback** (sfx de acierto y fallo
 con su volumen y pitch, la viñeta y el latido).
 Accesibilidad, ya preparada: `one_key_mode` (cualquier dirección o
@@ -3849,7 +3897,10 @@ suena con la voz firme y da el tramo medio, +1).
     {"role": "guitar", "stream": "res://audio/music/clara_rhythm/verse_guitar.ogg", "at": 0.0},
     {"role": "hum",    "stream": "res://audio/music/clara_rhythm/verse_hum.ogg",    "at": 0.0}
   ],
-  "sections": [{"t": 28.0, "name": "bridge", "travel": 3.4, "a_cappella": true}],
+  "sections": [
+    {"t": 5.04, "name": "chorus", "travel": 3.0, "travel_end": 2.8},
+    {"t": 28.0, "name": "bridge", "travel": 3.4, "a_cappella": true}
+  ],
   "notes":    [{"t": 3.02, "dir": "right"}],
   "lyrics":   [{"t": 0.0, "end": 4.0, "text": "Pero hoy voy a ocupar espacio,"}]
 }
@@ -3861,9 +3912,29 @@ suena con la voz firme y da el tramo medio, +1).
 - `notes.t` es el instante exacto del golpe; `dir` es left, up, down o
   right.
 - `travel`: segundos que tarda una flecha en cruzar el carril; cada
-  sección puede tener el suyo (en el puente, más lento).
+  sección puede tener el suyo (en el puente, más lento). Menos segundos es
+  más rápido.
+- `travel_end` (opcional, por sección): el recorrido al terminarla; entre
+  medias cambia en línea recta. Sin él, la velocidad es constante.
+- **La velocidad nunca salta entre secciones:** en los últimos
+  `travel_blend_time` (3 s) de cada una se pasa poco a poco al `travel` de
+  la siguiente. Cada flecha mantiene la suya todo el recorrido
+  (`_travel_at()`) y ninguna adelanta a otra.
+- Entre dos flechas, al menos 0,5 s: con menos, las ventanas de acierto
+  (±0,15 s, y 0,27 s por delante) se acercan demasiado.
 - `lyrics.text` es la línea en español, sin ♪ (la pieza los añade), y es
   también su clave en `game_text.csv`.
+
+**Dificultad de `el_verso.json`** (sube poco a poco; petición del usuario,
+2026-12-15), 70 notas:
+
+| Sección | Notas | Por 10 s | Recorrido |
+|---|---|---|---|
+| `chorus` | 12 | 3,4 | 3,0 → 2,8 s |
+| `verse_2` | 10 | 4,9 | 2,7 → 2,5 s |
+| `chorus_2` | 18 | 6,2 | 2,5 → 2,3 s |
+| `bridge` (respiro) | 8 | 2,9 | 3,4 s |
+| `last_chorus` | 22 | 6,4 | 2,3 → 2,0 s |
 
 **Letra:** los subtítulos siguen lo que se **canta** en la grabación, que
 no es exactamente la letra del twee (cambian varias líneas del estribillo

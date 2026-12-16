@@ -40,9 +40,6 @@ signal section_started(section_name: String, a_cappella: bool)
 
 ## Lane order, top to bottom.
 const LANES: Array[String] = ["left", "up", "down", "right"]
-const ACTIONS := {
-	"ui_left": "left", "ui_up": "up", "ui_down": "down", "ui_right": "right",
-}
 const SILENT_DB := -80.0
 
 enum NoteState { PENDING, HIT, MISSED }
@@ -59,12 +56,15 @@ enum NoteState { PENDING, HIT, MISSED }
 ## voice steady and the result is the middle tier.
 @export var auto_play: bool = false
 ## Seconds before / after the exact moment that still count as a hit
-## (Sonido: ±0.15 good, ±0.25 ok). A "good" hit gets the bigger flash.
-@export var good_window: float = 0.15
-@export var hit_window: float = 0.25
+## (good / ok). A "good" hit gets the bigger flash.
+@export var good_window: float = 0.08
+@export var hit_window: float = 0.15
+## And the arrow has to be touching its mark: this far from it at most (px,
+## the width of an arrow). The faster it comes, the shorter its window.
+@export var touch_distance: float = 39.0
 ## A press on a lane whose next note is still this close (but outside
 ## hit_window) uses that note up as a miss: pressing too early.
-@export var early_window: float = 0.45
+@export var early_window: float = 0.27
 ## A second press on a lane this soon after a hit on it is ignored (a
 ## nervous double tap), instead of counting as a stray press.
 @export var double_tap_grace: float = 0.15
@@ -104,6 +104,9 @@ enum NoteState { PENDING, HIT, MISSED }
 ## (the chart's "travel", and each section's, win).
 @export var travel_time: float = 2.4
 @export var a_cappella_travel_time: float = 3.4
+## The speed never jumps between sections: over the last seconds of each one
+## it glides to the next one's.
+@export var travel_blend_time: float = 3.0
 ## Accuracy needed for +1 and +2 confidence (below the first: +0).
 @export var tier_thresholds: Vector2 = Vector2(0.5, 0.8)
 ## Arte's SpriteFrames (32x32 canvas, every piece centred, drawn at
@@ -145,7 +148,7 @@ const HUD_FADE_TIME := 0.6
 var _clips: Array[Dictionary] = []
 var _notes: Array[Dictionary] = []
 var _lyrics: Array[Dictionary] = []
-## {start, travel} per section, absolute times.
+## {start, travel, travel_end, name, a_cappella} per section, absolute times.
 var _sections: Array[Dictionary] = []
 var _effects: Array[Dictionary] = []
 var _pressed_at: Dictionary = {}
@@ -169,7 +172,10 @@ var _misses: int = 0
 ## Presses with no note of that lane near (spam, wrong lane with nothing
 ## to use up). Each one counts against the accuracy like a missed note.
 var _strays: int = 0
+var _presses := PressReader.new()
 var _lane_hit_at: Dictionary = {}
+## Lane -> time of its last note missed for lack of a press.
+var _lane_late_at: Dictionary = {}
 
 func _ready() -> void:
 	track.draw.connect(_draw_track)
@@ -207,6 +213,7 @@ func start() -> bool:
 	_misses = 0
 	_strays = 0
 	_lane_hit_at.clear()
+	_lane_late_at.clear()
 	_lyric_index = -1
 	_section_index = 0
 	_effects.clear()
@@ -240,7 +247,7 @@ func get_accuracy() -> float:
 # Chart
 # =========================
 ## Chart format (agreed with Sonido): clips[] {role, stream, at},
-## sections[] {t, name, travel, a_cappella}, notes[] {t, dir} and
+## sections[] {t, name, travel, travel_end, a_cappella}, notes[] {t, dir} and
 ## lyrics[] {t, end, text}; every time in seconds from the start of the
 ## verse. Roles: "voice" (the clear take), "hum" (the same take muffled,
 ## also accepted as "voice_fail") and "guitar".
@@ -258,10 +265,13 @@ func _load_chart(path: String) -> bool:
 	_sections.clear()
 	_default_travel = float(data.get("travel", travel_time))
 	for s in data.get("sections", []):
-		_sections.append({"start": float(s.get("t", 0.0)),
-			"travel": float(s.get("travel",
-				a_cappella_travel_time if s.get("a_cappella", false) else _default_travel)),
+		var travel := float(s.get("travel",
+			a_cappella_travel_time if s.get("a_cappella", false) else _default_travel))
+		_sections.append({"start": float(s.get("t", 0.0)), "travel": travel,
+			"travel_end": float(s.get("travel_end", travel)),
 			"name": String(s.get("name", "")), "a_cappella": bool(s.get("a_cappella", false))})
+	# _travel_at() needs to know where the last section ends.
+	_end_time = float(data.get("end", 0.0))
 	for clip in data.get("clips", []):
 		_add_clip(String(clip.get("role", "voice")), String(clip.get("stream", "")),
 			float(clip.get("at", 0.0)))
@@ -275,7 +285,6 @@ func _load_chart(path: String) -> bool:
 			_notes.append({"t": t, "dir": dir, "state": NoteState.PENDING,
 				"judged_at": 0.0, "travel": _travel_at(t)})
 	_notes.sort_custom(func(a, b): return a.t < b.t)
-	_end_time = float(data.get("end", 0.0))
 	for c in _clips:
 		_end_time = maxf(_end_time, c.at + (c.player as AudioStreamPlayer).stream.get_length())
 	_update_volumes()
@@ -294,12 +303,25 @@ func _add_clip(role: String, stream_path: String, at: float) -> void:
 		role = "hum"
 	_clips.append({"player": player, "role": role, "at": at, "started": false})
 
+## Seconds an arrow judged at `t` takes to cross: from its section's
+## "travel" to its "travel_end" in a straight line, then a glide to the next
+## section's. Each arrow keeps its own speed all the way.
 func _travel_at(t: float) -> float:
-	var travel := _default_travel
-	for s in _sections:
-		if t >= s.start:
-			travel = s.travel
-	return travel
+	var index := -1
+	for i in _sections.size():
+		if t >= _sections[i].start:
+			index = i
+	if index < 0:
+		return _default_travel if _sections.is_empty() else float(_sections[0].travel)
+	var section := _sections[index]
+	if index == _sections.size() - 1:
+		return lerpf(section.travel, section.travel_end,
+			clampf(inverse_lerp(section.start, maxf(_end_time, section.start + 0.1), t), 0.0, 1.0))
+	var next := _sections[index + 1]
+	var glide_at := maxf(next.start - travel_blend_time, (section.start + next.start) / 2.0)
+	if t < glide_at:
+		return lerpf(section.travel, section.travel_end, inverse_lerp(section.start, glide_at, t))
+	return lerpf(section.travel_end, next.travel, inverse_lerp(glide_at, next.start, t))
 
 # =========================
 # Clock and audio
@@ -363,12 +385,9 @@ func _blend_db(from_db: float, to_db: float, k: float) -> float:
 # Input and judging
 # =========================
 func _unhandled_input(event: InputEvent) -> void:
-	if not _running or event.is_echo() or not event.is_pressed():
+	var pressed_dir := _presses.read(event)
+	if not _running or event.is_echo():
 		return
-	var pressed_dir := ""
-	for action in ACTIONS:
-		if event.is_action_pressed(action):
-			pressed_dir = ACTIONS[action]
 	if pressed_dir == "" and one_key_mode and event.is_action_pressed("ui_accept"):
 		pressed_dir = "any"
 	if pressed_dir == "":
@@ -396,13 +415,21 @@ func _handle_press(pressed_dir: String) -> void:
 	if lane != "any":
 		_pressed_at[lane] = _time
 	if not note.is_empty():
-		var on_time: bool = absf(note.t - _time) <= hit_window
+		var on_time: bool = absf(note.t - _time) <= _window_of(note)
 		_judge(note, on_time and (any or note.dir == pressed_dir))
 		return
 	if lane == "any" or _time - float(_lane_hit_at.get(lane, -INF)) < double_tap_grace:
 		return
+	# Just too late: that note is already a miss, this press is not another.
+	if _time - float(_lane_late_at.get(lane, -INF)) < early_window:
+		_lane_late_at.erase(lane)
+		return
 	_strays += 1
 	_on_miss(lane, Vector2(RECEPTOR_X - 44.0, _lane_y(lane)))
+
+## Seconds either side of the note that count as a hit.
+func _window_of(note: Dictionary) -> float:
+	return minf(hit_window, touch_distance * note.travel / (SPAWN_X - RECEPTOR_X))
 
 ## The pending note of `lane` ("" for any lane) closest to now, within
 ## `window` seconds either side.
@@ -422,7 +449,8 @@ func _next_pending_note(lane: String, window: float) -> Dictionary:
 
 func _judge_late_notes() -> void:
 	for n in _notes:
-		if n.state == NoteState.PENDING and _time > n.t + hit_window:
+		if n.state == NoteState.PENDING and _time > n.t + _window_of(n):
+			_lane_late_at[n.dir] = n.t
 			_judge(n, auto_play)
 
 func _judge(note: Dictionary, hit: bool) -> void:
@@ -459,6 +487,17 @@ func _on_miss(dir: String, pos: Vector2) -> void:
 	_play_sfx(miss_sfx, miss_sfx_db)
 	_dim_lyric()
 	space_changed.emit(get_space_level())
+
+## Mean time of the hits against their notes, in ms (+ late, - early). Far
+## from 0 for a steady player, it is a lag of the sound or the screen.
+func get_mean_offset_ms() -> float:
+	var total := 0.0
+	var hits := 0
+	for n in _notes:
+		if n.state == NoteState.HIT:
+			total += n.judged_at - n.t
+			hits += 1
+	return 1000.0 * total / maxi(hits, 1)
 
 ## 0..1 from the streak of hits.
 func get_space_level() -> float:

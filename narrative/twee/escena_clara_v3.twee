@@ -22,15 +22,15 @@ Lo que va sin icono es la caja de diálogo de abajo (Dialogic).
 📌 = nota para Código: movimiento, estado, señales.
 
 QUÉ CAMBIA RESPECTO A LA V2
-1. La apertura. La voz que Alice siguió desde el andén está cantando "Grito en voz baja", su canción, la que casi nadie conoce. Clara se equivoca en una nota y a Alice se le escapa en voz alta: "La tercera es más grave." Su primer paso no es un descuido: le importa tanto la canción que habla sin querer.
+1. La apertura. La voz que Alice siguió desde el andén está cantando "Grito en voz baja", su canción, la que casi nadie conoce. Clara se equivoca en una nota y a Alice se le escapa en voz alta: "La tercera es más grave." Su primer paso no es un descuido: le importa tanto la canción que habla sin querer. La apertura se juega: el jugador sigue la canción con flechas y ve torcerse la nota.
 2. Los auriculares. Al sentarse va a ponérselos, como siempre, y se queda a medias: no suena nada (perdió el teléfono). Se los deja al cuello toda la escena, como en la foto. No se dice nada más; la pregunta de Lía queda de fondo.
 3. "Ya somos dos" ahora lo dice Alice, si elige contar que es su canción favorita.
 4. La corrección de la nota ya no está en "La Canción": allí Clara la recuerda y le pide que la vigile.
 5. El nombre. Clara no dice cómo se llama hasta la despedida ("Por cierto, soy Clara." / "...Alice."). Hasta ahí la caja dice "Chica de la guitarra" y las acotaciones dicen "la chica".
-6. "El Verso" es más largo (unos 2 minutos). Clara le pide solo el estribillo y Alice sigue: estrofa 2, puente a capela y último estribillo. Clara lo recoge en la despedida ("Te pedí solo el estribillo, y casi me la cantas toda.").
+6. "El Verso" es más largo (más de 2 minutos). Clara le pide solo el estribillo y Alice sigue: estrofa 2, estribillo, puente a capela y último estribillo. Solo le falta la estrofa 1. Clara lo recoge en la despedida ("Te pedí solo el estribillo, y casi me la cantas toda.").
 
 SIN CAMBIOS
-La letra del primer estribillo y del puente (la exacta de la grabación de Suno, en audio/music/clara_rhythm/el_verso.json), los vecinos, la foto, la pregunta, la despedida y el final. Recomendación de minijuego de ansiedad igual que en la v2: solo en la confesión ("La Pregunta"); el verso, con menú normal.
+La letra cantada (la exacta de la grabación de Suno, en audio/music/clara_rhythm/el_verso.json), los vecinos, la foto, la pregunta, la despedida y el final. Recomendación de minijuego de ansiedad igual que en la v2: solo en la confesión ("La Pregunta"); el verso, con menú normal.
 
 [[Empezar|Llegada a la Plaza]]
 
@@ -43,25 +43,30 @@ La letra del primer estribillo y del puente (la exacta de la grabación de Suno,
 💭 Es la mía. Nadie se sabe esa canción, Alice. Nadie.
 
 📌 Alice se acerca hasta el borde del grupo, sin meterse. Se queda detrás de todos.
-Alice: (se queda detrás de todos. Sin darse cuenta, mueve los labios con la letra.)
+Alice: (se queda detrás de todos. Sin darse cuenta, empieza a seguir la canción con los labios.)
 
 [[Continuar|La Tercera Nota]]
 
 :: La Tercera Nota
-📌 Clara se equivoca en una nota del arpegio (sonido de nota falsa). Alice lo dice en voz alta antes de pensarlo. El grupo se gira a mirarla. La canción no se interrumpe: Clara falla esa misma nota cada vez que pasa por ahí hasta que el jugador cierra la frase de Alice, y solo después suena bien. Así nunca parece que se corrigió sola.
+📌 Minijuego suave: el jugador sigue la canción con Alice, con flechas en grupos de tres. No puntúa, no se puede fallar y, si no toca nada, la escena avanza igual. Texto de ayuda durante el primer grupo: "Flechas: seguir la canción".
+📌 La tercera flecha de cada grupo es ↓. Después de varios grupos limpios, Clara toca mal esa nota: la flecha llega bien (y si el jugador pulsó ↓, cuenta como acierto) y entonces se quiebra y se tuerce hacia arriba. La que se equivoca es ella, no el jugador.
 
-(La guitarra da una nota que no es.)
+💭 ¿Fui yo? ...No. Fue ella.
+
+📌 Siguen las flechas. La segunda vez que la tercera flecha se tuerce, el minijuego termina ahí: las flechas se van y Alice lo dice en voz alta antes de pensarlo. No hay más grupos. La canción no se interrumpe.
+
 Alice: (sin pensar, en voz alta) La tercera es más grave.
 (Todos se giran. La chica también.)
 💭 ¿Lo dije en voz alta?
 💭 Alice. Lo dijiste en voz alta.
+
+📌 La corrección es solo música, sin flechas. La caja siguiente sale DESPUÉS de que la nota haya sonado bien, para que el jugador la oiga antes de leerla.
 (La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.)
 
-📌 Momento de vergüenza antes de huir: Alice se pone roja y clava la vista en el suelo (sin moverse); luego dos nubes; luego se va a la banca más apartada.
-Alice: (se le sube todo el calor a la cara. Clava los ojos en el suelo.)
-💭 Qué vergüenza, Alice. Qué vergüenza.
-💭 Que se abra el suelo. Ahora. Por favor.
-Alice: (no se abre. Así que da media vuelta y se va a la banca más lejana que encuentra.)
+📌 Alice baja la vista. En cuanto el jugador cierra su caja, da media vuelta y se va. Los dos pensamientos salen mientras camina y el fundido llega con ella todavía en marcha. Sin pausa ni texto sobre el negro: abre directamente en la banca más apartada.
+Alice: (se pone roja.)
+💭 Todos me miran.
+💭 ...Mejor me voy.
 
 [[Continuar|La Banca]]
 
@@ -125,7 +130,7 @@ Alice: (se le escapa un resoplido que casi es una risa)
 
 Clara: Oye, ya que estás. (toca el principio, con la tercera nota bien) ¿Así?
 Alice: ...Así.
-Clara: Te vi mover los labios toda la canción. Te la sabes entera, ¿verdad?
+Clara: Te vi mover los labios mientras cantaba. Te la sabes entera, ¿verdad?
 Alice: (se le encienden las mejillas. No sabía que se le notaba.)
 Clara: (sigue tocando, muy bajito) Te propongo algo. El estribillo. Nada más.
 Clara: Solo un pedacito. Para mí.
@@ -166,7 +171,7 @@ Alice: (no contesta)
 
 :: El Verso
 📌 EL CLÍMAX ÍNTIMO. Alice canta con los ojos cerrados, muy bajito. Clara la acompaña con la guitarra. Mientras canta, los vecinos de la plaza que siguen por ahí se acercan despacio y se quedan a escuchar, sin interrumpir: el chico de los auriculares (se quita uno), la corredora con Toby (Toby se sienta), el heladero (deja de recoger) y los paseantes.
-📌 La letra sale línea a línea, más despacio que el diálogo normal, sincronizada con la grabación final de Suno (letra exacta y tiempos en audio/music/clara_rhythm/el_verso.json). Dura unos 2 minutos: estribillo, estrofa 2, puente a capela (Clara deja de tocar; idea del usuario) y último estribillo con la guitarra de vuelta. La estrofa 2 y el último estribillo están pendientes de que Sonido confirme lo que se canta exactamente. En inglés: voz en español + subtítulos.
+📌 La letra sale línea a línea, más despacio que el diálogo normal, sincronizada con la grabación final de Suno (letra exacta y tiempos en audio/music/clara_rhythm/el_verso.json). Dura más de 2 minutos: estribillo, estrofa 2, estribillo, puente a capela (Clara deja de tocar; idea del usuario) y último estribillo con la guitarra de vuelta. De la canción entera solo falta la estrofa 1. En inglés: voz en español + subtítulos.
 
 Alice: (canta, muy bajito, con los ojos cerrados)
 Alice: ♪ Pero hoy voy a ocupar espacio, ♪
@@ -181,6 +186,14 @@ Alice: ♪ No es que odie a la gente, ¿sabes?, ♪
 Alice: ♪ es que me aterra lo que dirán. ♪
 Alice: ♪ Cuando noto que todos me miran, ♪
 Alice: ♪ siento que voy a reventar. ♪
+
+📌 Segundo estribillo, todavía con la guitarra.
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
 
 📌 Clara levanta la mano de las cuerdas. La guitarra se calla. Alice no se da cuenta y sigue, sola. Es lo más bajito de toda la escena.
 (La guitarra se calla. Alice no se da cuenta. Sigue.)

@@ -6023,12 +6023,12 @@ frames = ExtResource("blonde_frames")
 metadata/_edit_group_ = true
 
 [node name="ListenerMan" parent="MiddleLayer/NPCS/Audience" unique_id=1736100104 instance=ExtResource("base_npc")]
-position = Vector2(740, 421)
+position = Vector2(729, 414)
 column_npc = 20
 metadata/_edit_group_ = true
 
 [node name="ListenerWoman" parent="MiddleLayer/NPCS/Audience" unique_id=1736100105 instance=ExtResource("base_npc")]
-position = Vector2(727, 432)
+position = Vector2(794, 416)
 column_npc = 21
 metadata/_edit_group_ = true
 
@@ -6327,9 +6327,6 @@ position = Vector2(528, 1108)
 
 [node name="CrowdEdge" type="Marker2D" parent="CutscenePoints" unique_id=1736100107]
 position = Vector2(748, 462)
-
-[node name="FleeTurn" type="Marker2D" parent="CutscenePoints" unique_id=1736100108]
-position = Vector2(690, 468)
 
 [node name="ClaraEntry" type="Marker2D" parent="CutscenePoints" unique_id=1736100109]
 position = Vector2(620, 530)
