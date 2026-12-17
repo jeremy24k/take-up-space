@@ -30,6 +30,9 @@ extends CanvasLayer
 
 signal finished(accuracy: float, confidence_gain: int)
 signal note_judged(hit: bool)
+## A lyric line starts (true) or ends with none after it (false): the scene
+## moves the singer's lips with it.
+signal line_sung(is_singing: bool)
 ## 0..1: how much space Alice takes up (her streak of hits). The scene drives
 ## Alice's light with it (see singer_light.gd).
 signal space_changed(level: float)
@@ -37,6 +40,10 @@ signal space_changed(level: float)
 ## the scene can react on screen. `a_cappella`: the guitar is silent in it
 ## (Clara lifts her hand from the strings) until the next section.
 signal section_started(section_name: String, a_cappella: bool)
+
+## The song has stopped before hold_section and waits: for as long as it
+## takes, until continue_song() or stop_here().
+signal held
 
 ## Lane order, top to bottom.
 const LANES: Array[String] = ["left", "up", "down", "right"]
@@ -107,6 +114,10 @@ enum NoteState { PENDING, HIT, MISSED }
 ## The speed never jumps between sections: over the last seconds of each one
 ## it glides to the next one's.
 @export var travel_blend_time: float = 3.0
+## Name of a section the song stops before ("" for none; held). The guitar
+## dies away over the last hold_fade_time seconds.
+@export var hold_section: String = ""
+@export var hold_fade_time: float = 1.2
 ## Accuracy needed for +1 and +2 confidence (below the first: +0).
 @export var tier_thresholds: Vector2 = Vector2(0.5, 0.8)
 ## Arte's SpriteFrames (32x32 canvas, every piece centred, drawn at
@@ -133,6 +144,8 @@ const BEAT_DEPTH := 0.07
 ## before the first arrow appears.
 const HUD_FADE_LEAD := 1.2
 const HUD_FADE_TIME := 0.6
+## The song stops this much before the section, so nothing of it is heard.
+const HOLD_LEAD := 0.12
 
 # =========================
 # Nodes
@@ -176,6 +189,11 @@ var _presses := PressReader.new()
 var _lane_hit_at: Dictionary = {}
 ## Lane -> time of its last note missed for lack of a press.
 var _lane_late_at: Dictionary = {}
+## Song time of the stop (INF: none), and whether it has been passed: until
+## then the arrows after it do not come in.
+var _hold_at: float = INF
+var _hold_passed: bool = false
+var _holding: bool = false
 
 func _ready() -> void:
 	track.draw.connect(_draw_track)
@@ -218,11 +236,14 @@ func start() -> bool:
 	_section_index = 0
 	_effects.clear()
 	_pressed_at.clear()
+	_hold_passed = false
+	_holding = false
 	# The first note needs its whole travel time on screen: if the chart's
 	# lead-in (the guitar intro) is shorter, the clock starts that much
 	# earlier, in silence; if it is longer, the song starts at once.
 	var first_spawn := _first_note_spawn()
-	_time = minf(0.0, first_spawn - 0.5)
+	# Only to be listened to: it sounds at once.
+	_time = minf(0.0, first_spawn - 0.5) if not _notes.is_empty() else 0.0
 	_running = true
 	set_process(true)
 	# Lanes and arrows only show up just before the first arrow comes in:
@@ -232,10 +253,50 @@ func start() -> bool:
 	hud.tween_property(root, "modulate:a", 1.0, HUD_FADE_TIME)
 	return true
 
+## After held: the song goes on from where it stopped. The next arrow still
+## gets its whole way across, so first there is a moment of silence.
+func continue_song() -> void:
+	if not _holding:
+		return
+	_holding = false
+	_hold_passed = true
+	for n in _notes:
+		if n.t >= _hold_at:
+			_time = minf(_hold_at, n.t - n.travel - HUD_FADE_TIME)
+			break
+	for c in _clips:
+		c.started = false
+	_voice_target = 1.0
+	_voice_level = 1.0
+	_running = true
+	_fade_hud(1.0, HUD_FADE_TIME)
+
+## After held: the song ends here. What was sung is the whole result.
+func stop_here() -> void:
+	if _holding:
+		_holding = false
+		_finish()
+
+func _hold() -> void:
+	_running = false
+	_holding = true
+	for c in _clips:
+		(c.player as AudioStreamPlayer).stop()
+	_pressure = 0.0
+	_update_anxiety(0.0)
+	_lyric_index = -1
+	line_sung.emit(false)
+	lyric_label.text = ""
+	_fade_hud(0.0, 0.8)
+	held.emit()
+
+func _fade_hud(alpha: float, time: float) -> void:
+	create_tween().tween_property(root, "modulate:a", alpha, time)
+
 ## Clock time when the first arrow appears at the right edge.
 func _first_note_spawn() -> float:
 	if _notes.is_empty():
-		return -_travel_at(0.0)
+		return 0.0
 	return _notes[0].t - _notes[0].travel
 
 ## 0..1, or -1 when nothing was judged (auto play).
@@ -287,6 +348,12 @@ func _load_chart(path: String) -> bool:
 	_notes.sort_custom(func(a, b): return a.t < b.t)
 	for c in _clips:
 		_end_time = maxf(_end_time, c.at + (c.player as AudioStreamPlayer).stream.get_length())
+	_hold_at = INF
+	for section in _sections:
+		if not hold_section.is_empty() and section.name == hold_section:
+			_hold_at = section.start - HOLD_LEAD
+	# A song only to be listened to has no lanes.
+	track.visible = not _notes.is_empty()
 	_update_volumes()
 	return not _clips.is_empty()
 
@@ -330,6 +397,9 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	_advance_clock(delta)
+	if not _hold_passed and _time >= _hold_at:
+		_hold()
+		return
 	while _section_index < _sections.size() and _time >= _sections[_section_index].start:
 		var section := _sections[_section_index]
 		section_started.emit(section.name, section.a_cappella)
@@ -359,6 +429,8 @@ func _advance_clock(delta: float) -> void:
 
 func _start_due_clips() -> void:
 	for c in _clips:
+		if _hold_passed and _time < _hold_at:
+			return
 		if not c.started and _time >= c.at:
 			c.started = true
 			(c.player as AudioStreamPlayer).play(maxf(0.0, _time - c.at))
@@ -375,7 +447,17 @@ func _update_volumes() -> void:
 			"hum":
 				p.volume_db = _blend_db(hum_miss_db, hum_hit_db, level)
 			"guitar":
-				p.volume_db = guitar_db
+				p.volume_db = guitar_db + _hold_guitar_db()
+
+## Around the stop: the guitar dies away before it, and afterwards it stays
+## silent while the section is a cappella.
+func _hold_guitar_db() -> float:
+	if _hold_at == INF:
+		return 0.0
+	if not _hold_passed:
+		return linear_to_db(clampf((_hold_at - _time) / maxf(hold_fade_time, 0.01), 0.0001, 1.0))
+	var section := _sections[maxi(_section_index - 1, 0)]
+	return SILENT_DB if section.a_cappella or _time < _hold_at + HOLD_LEAD else 0.0
 
 func _blend_db(from_db: float, to_db: float, k: float) -> float:
 	var amp := lerpf(db_to_linear(from_db), db_to_linear(to_db), k)
@@ -542,6 +624,7 @@ func _update_lyric() -> void:
 	if index == _lyric_index:
 		return
 	_lyric_index = index
+	line_sung.emit(index >= 0)
 	var tween := create_tween()
 	tween.tween_property(lyric_label, "modulate:a", 0.0, 0.2)
 	if index >= 0:
@@ -577,7 +660,7 @@ func _draw_track() -> void:
 		var pressed: bool = _pressed_at.has(dir) and _time - float(_pressed_at[dir]) < PRESSED_TIME
 		_draw_frame("receptor_%s%s" % [dir, "_pressed" if pressed else ""], 0, Vector2(RECEPTOR_X, y))
 	for n in _notes:
-		if n.state == NoteState.PENDING:
+		if n.state == NoteState.PENDING and (_hold_passed or n.t < _hold_at):
 			_draw_note(n)
 	_draw_effects()
 

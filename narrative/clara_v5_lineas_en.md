@@ -1,0 +1,553 @@
+# Clara v5: líneas en español e inglés
+
+*Guion, 2026-12-16. La escena está aprobada; el inglés, pendiente de revisión del usuario. Guion no ha tocado el juego ni los CSV. Orden de escena según `narrative/escena_clara_v5_lectura.md`; movimientos, silencios y señales, en `narrative/twee/escena_clara_v5.twee`.*
+
+**Marcas**
+- ✅ El texto no cambia: se conserva el id, o la clave, y su inglés.
+- ✏️ Sustituye a una línea actual. **Lleva id nuevo**; el viejo se retira.
+- 🆕 Línea nueva.
+
+**Por qué no se reutiliza un id cuando cambia el texto:** el inglés va unido al id. Si se cambia el español y se deja el id, la línea nueva puede quedarse con la traducción vieja sin que nada avise.
+
+**Ids nuevos:** de `865` a `8ca`. Hoy no los usa ningún timeline y están dentro del rango reservado para la escena (`800`–`8ff`).
+
+**Nombre:** hasta «Soy Clara.», quien habla es «Chica de la guitarra» / "Girl with the guitar", como ahora. Aquí pone Clara para abreviar.
+
+**Resumen:** 6 ids se conservan, 46 se sustituyen, 56 líneas son nuevas y 44 ids actuales desaparecen sin sustituto.
+
+## 1. La canción
+
+- ✅ `801` se conserva · **Narración**
+  - ES: (La voz viene del otro lado de la plaza. Una chica con una guitarra gastada. Tres o cuatro personas la escuchan de pie.)
+  - EN: (The voice is coming from across the plaza. A girl with a beat-up guitar. Three or four people stand there, listening.)
+- ✅ ya está · **💭 Nube**
+  - ES: Esa canción...
+  - EN: That song...
+- ✅ ya está · **💭 Nube**
+  - ES: No. No puede ser.
+  - EN: No. It can't be.
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Es la que escucho siempre.
+  - EN: It's the one I always listen to.
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Nadie la conoce, Alice. Nadie.
+  - EN: Nobody knows it, Alice. Nobody.
+- ✏️ `865` (retira `863`) · **Alice**
+  - ES: (se queda detrás de todos, siguiendo la melodía con los labios. Sin darse cuenta, empieza a tararear.)
+  - EN: (she stays at the back, following the melody with her lips. Without realizing it, she starts to hum.)
+- ✅ ya está · **💭 Nube**
+  - ES: ¿Fui yo? ...No. Fue ella.
+  - EN: Was that me? ...No. It was her.
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ...Esa soy yo.
+  - EN: ...That's me.
+  - *Sale dos veces, aquí y al ver la foto. Misma clave y mismo inglés: el eco depende de que sea idéntico.*
+- 🆕 `866` · **Clara**
+  - ES: ¿Te sabes esa parte?
+  - EN: You know that part?
+- 🆕 `867` · **Alice**
+  - ES: ¿Eh?
+  - EN: Huh?
+- ✏️ `868` (retira `805`) · **Narración**
+  - ES: (La chica sonríe. Un par de personas del público se giran hacia Alice.)
+  - EN: (The girl smiles. A couple of people in the crowd turn to look at Alice.)
+- 🆕 `869` · **Alice**
+  - ES: Yo... es que...
+  - EN: I... it's just...
+- 🆕 `86a` · **Alice**
+  - ES: (mira a las personas que la observan. Baja la cabeza.) Lo siento.
+  - EN: (looks at the people watching her. Lowers her head.) I'm sorry.
+- 🆕 `86b` · **Clara**
+  - ES: ¿Eh? ¡No, no! Si...
+  - EN: Huh? No, no! That was...
+- 🆕 `86c` · **Narración**
+  - ES: (Pero Alice ya se está alejando.)
+  - EN: (But Alice is already walking away.)
+- ✅ ya está · **💭 Nube**
+  - ES: Todos me miran.
+  - EN: Everyone's looking at me.
+- ✅ ya está · **💭 Nube**
+  - ES: ...Mejor me voy.
+  - EN: ...I should go.
+
+## 2. La banca
+
+- ✏️ `86d` (retira `80a`) · **Alice**
+  - ES: (suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.)
+  - EN: (sighs. Settles her headphones around her neck. They aren't playing anything.)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Qué vergüenza...
+  - EN: So embarrassing...
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ¿Cómo voy a volver a casa ahora?
+  - EN: How am I going to get home now?
+- 🆕 clave nueva · **💭 Nube**
+  - ES: No tengo a dónde ir.
+  - EN: I have nowhere to go.
+- ✏️ `86e` (retira `80d`) · **Clara**
+  - ES: ¿Está ocupado?
+  - EN: Is this taken?
+- 🆕 `86f` · **Alice**
+  - ES: No...
+  - EN: No...
+- 🆕 `870` · **Clara**
+  - ES: ¿Entonces... puedo sentarme?
+  - EN: So... can I sit?
+- 🆕 `871` · **Alice**
+  - ES: Supongo...
+  - EN: I guess...
+- ✏️ `872` (retira `80f`) · **Clara**
+  - ES: Oye... ¿lo de antes?
+  - EN: Hey... about earlier?
+- ✏️ `873` (retira `810`) · **Alice**
+  - ES: (se tensa) Lo siento. No quería...
+  - EN: (tenses up) I'm sorry. I didn't mean to...
+- 🆕 `874` · **Clara**
+  - ES: ¡No, tranquila!
+  - EN: No, it's fine!
+- ✏️ `875` (retira `811`) · **Clara**
+  - ES: (acomoda la guitarra sobre las piernas) En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí.
+  - EN: (settles the guitar on her lap) Actually, it made me laugh. I'd been playing that song for a good while, and I didn't realize I was off-key until I heard you.
+- 🆕 `876` · **Alice**
+  - ES: (la mira un momento) No estabas desafinando...
+  - EN: (looks at her for a moment) You weren't off-key...
+- 🆕 `877` · **Clara**
+  - ES: ¿Ah, no?
+  - EN: I wasn't?
+- 🆕 `878` · **Alice**
+  - ES: Bueno... no mucho.
+  - EN: Well... not much.
+  - *Se repite en la foto: mismo inglés las dos veces.*
+- 🆕 `879` · **Clara**
+  - ES: (se ríe) Fiuuu. Qué alivio. Mi reputación sigue intacta.
+  - EN: (laughs) Phew. What a relief. My reputation's still intact.
+- 🆕 `87a` · **Alice**
+  - ES: (sonríe apenas)
+  - EN: (barely smiles)
+- ✏️ `87b` (retira `812`) · **Clara**
+  - ES: ¿Te gusta esa canción?
+  - EN: Do you like that song?
+
+**Menú: «Es mi favorita.»**
+
+- ✅ `818` se conserva · **🎮 Opción**
+  - ES: «Es mi favorita.»
+  - EN: "It's my favorite."
+- ✏️ `87c` (retira `819`) · **Alice**
+  - ES: Es... mi favorita.
+  - EN: It's... my favorite.
+
+**Menú: «Sí.»**
+
+- ✏️ `87d` (retira `813`) · **🎮 Opción**
+  - ES: «Sí.»
+  - EN: "Yes."
+- ✏️ `87e` (retira `814`) · **Alice**
+  - ES: Sí.
+  - EN: Yes.
+- 🆕 `87f` · **Clara**
+  - ES: ¿Mucho?
+  - EN: A lot?
+- 🆕 `880` · **Alice**
+  - ES: ...Es mi favorita.
+  - EN: ...It's my favorite.
+
+**Menú: asentir**
+
+- ✏️ `881` (retira `81c`) · **🎮 Opción**
+  - ES: Asentir, sin decir nada
+  - EN: Nod, without saying anything
+- ✏️ `882` (retira `81d`) · **Alice**
+  - ES: (asiente)
+  - EN: (nods)
+- 🆕 `883` · **Clara**
+  - ES: ¿Mucho?
+  - EN: A lot?
+- 🆕 `884` · **Alice**
+  - ES: (asiente otra vez, más rápido)
+  - EN: (nods again, faster)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Es mi favorita.
+  - EN: It's my favorite.
+
+**Sigue, común a las tres**
+
+- 🆕 `885` · **Clara**
+  - ES: ¿Dónde la encontraste?
+  - EN: Where did you find it?
+- 🆕 `886` · **Alice**
+  - ES: No me acuerdo.
+  - EN: I don't remember.
+- 🆕 `887` · **Alice**
+  - ES: La puse una noche. Y... la volví a poner.
+  - EN: I put it on one night. And... I put it on again.
+- 🆕 `888` · **Clara**
+  - ES: Entonces espero haber estado a la altura.
+  - EN: Then I hope I did it justice.
+- 🆕 `889` · **Clara**
+  - ES: La aprendí hace bastante tiempo. Así que nunca recuerdo cómo tocarla bien.
+  - EN: I learned it a long time ago. So I never remember how to play it right.
+- 🆕 `88a` · **Alice**
+  - ES: A mí me gusta como la tocas.
+  - EN: I like how you play it.
+- 🆕 `88b` · **Clara**
+  - ES: (levanta una ceja, sorprendida) ¿Sí?
+  - EN: (raises an eyebrow, surprised) Yeah?
+- 🆕 `88c` · **Alice**
+  - ES: Quiero decir... la canción.
+  - EN: I mean... the song.
+- 🆕 `88d` · **Clara**
+  - ES: Sí, sí. No te preocupes. Creo que te entendí.
+  - EN: Sure, sure. Don't worry. I think I know what you meant.
+  - *Clara le toma el pelo: entendió lo que Alice quiso tapar. "Sure, sure" lleva la broma; no cambiarlo por "Yes, yes".*
+
+## 3. Un momento compartido
+
+- 🆕 `88e` · **Alice**
+  - ES: (lo nota, pero no dice nada)
+  - EN: (notices, but doesn't say anything)
+- ✏️ `88f` (retira `825`) · **Clara**
+  - ES: Puedes cantar si quieres.
+  - EN: You can sing, if you want.
+- 🆕 `890` · **Alice**
+  - ES: ¿Yo?
+  - EN: Me?
+- ✏️ `891` (retira `864`) · **Clara**
+  - ES: Bueno, antes parecías saberte la canción.
+  - EN: Well, you seemed to know the song earlier.
+- 🆕 `892` · **Alice**
+  - ES: No, yo no...
+  - EN: No, I don't...
+- 🆕 `893` · **Clara**
+  - ES: Está bien.
+  - EN: That's okay.
+- ✏️ `894` (retira `832`) · **Narración**
+  - ES: (Al principio apenas se escucha un tarareo.)
+  - EN: (At first, it's barely a hum.)
+- 🆕 `895` · **Narración**
+  - ES: (La chica lo nota, pero no la mira. Solo la acompaña.)
+  - EN: (The girl notices, but doesn't look at her. She just plays along.)
+- ✏️ `896` (retira `833`) · **Alice**
+  - ES: (cierra los ojos)
+  - EN: (closes her eyes)
+
+## 4. El segundo hueco
+
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ...No suena la guitarra.
+  - EN: ...The guitar stopped.
+- ✏️ `897` (retira `835`) · **Narración**
+  - ES: (Alice abre los ojos. La chica la está mirando. Tiene la mano quieta sobre las cuerdas.)
+  - EN: (Alice opens her eyes. The girl is looking at her. Her hand rests on the strings, not moving.)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Me está esperando.
+  - EN: She's waiting for me.
+
+**Menú: «Seguir cantando»**
+
+- ✏️ `898` (retira `839`) · **🎮 Opción**
+  - ES: Seguir cantando
+  - EN: Keep singing
+- ✏️ `899` (retira `83a`) · **Alice**
+  - ES: (toma aire. No cierra los ojos.)
+  - EN: (takes a breath. Doesn't close her eyes.)
+
+**Menú: «No me sale la voz...»**
+
+- ✏️ `89a` (retira `83c`) · **🎮 Opción**
+  - ES: No me sale la voz...
+  - EN: My voice won't come out...
+- ✏️ `89b` (retira `83d`) · **Alice**
+  - ES: (abre la boca. No sale nada.)
+  - EN: (opens her mouth. Nothing comes out.)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: Puedo irme.
+  - EN: I could leave.
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ...No quiero.
+  - EN: ...I don't want to.
+- 🆕 `89c` · **Narración**
+  - ES: (Alice la sigue con los labios, hasta el final. Esta vez no baja la cabeza.)
+  - EN: (Alice follows along with her lips, all the way to the end. This time, she doesn't lower her head.)
+
+**Después, en las dos**
+
+- 🆕 `89d` · **Alice**
+  - ES: Yo... lo siento. No sé por qué...
+  - EN: I... I'm sorry. I don't know why...
+- 🆕 `89e` · **Clara**
+  - ES: Me gustó escucharte.
+  - EN: I liked listening to you.
+- 🆕 `89f` · **Alice**
+  - ES: Pero apenas...
+  - EN: But I barely...
+- 🆕 `8a0` · **Clara**
+  - ES: (sonríe) Ya lo sé.
+  - EN: (smiles) I know.
+- 🆕 `8a1` · **Clara**
+  - ES: Aun así, me gustó.
+  - EN: I still liked it.
+- 🆕 `8a2` · **Narración**
+  - ES: (Alice baja la mirada, pero esta vez no se marcha.)
+  - EN: (Alice looks down, but this time she doesn't leave.)
+
+**Vecinos (bloque quitable)**
+
+- ✏️ `8a3` (retira `836`) · **Narración**
+  - ES: (Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.)
+  - EN: (Across the plaza, a guy has one earbud in his hand. Farther off, a runner has stopped with her dog.)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ¿Desde cuándo están ahí?
+  - EN: How long have they been there?
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ...Y yo sigo aquí.
+  - EN: ...And I'm still here.
+
+## 5. La fotografía
+
+- 🆕 `8a4` · **Clara**
+  - ES: Oye. Esta vez no desafiné, ¿verdad?
+  - EN: Hey. I wasn't off-key this time, was I?
+- 🆕 `8a5` · **Alice**
+  - ES: Bueno... no mucho.
+  - EN: Well... not much.
+- 🆕 `8a6` · **Narración**
+  - ES: (La chica se ríe. Alice también, sin darse cuenta.)
+  - EN: (The girl laughs. So does Alice, without realizing it.)
+- ✅ `840` se conserva · **Narración**
+  - ES: (Clic.)
+  - EN: (Click.)
+- ✏️ `8a7` (retira `841`) · **Alice**
+  - ES: (parpadea) ¿Una foto?
+  - EN: (blinks) A photo?
+- ✏️ `8a8` (retira `842`) · **Clara**
+  - ES: No todos los días encuentro a alguien que se sepa esta canción mejor que yo.
+  - EN: It's not every day I meet someone who knows this song better than I do.
+- 🆕 `8a9` · **Clara**
+  - ES: (agita la foto y la mira) Mira, no salió nada mal.
+  - EN: (shakes the photo and looks at it) Look, it didn't come out bad at all.
+- ✏️ `8aa` (retira `843`) · **Narración**
+  - ES: (No es una sonrisa forzada ni una pose. En la foto, Alice parece estar realmente tranquila.)
+  - EN: (It isn't a forced smile, or a pose. In the photo, Alice looks truly at ease.)
+- 🆕 clave nueva · **💭 Nube**
+  - ES: ...Esa soy yo.
+  - EN: ...That's me.
+- ✏️ `8ab` (retira `845`) · **Alice**
+  - ES: ¿Me... me la puedo quedar?
+  - EN: Can I... can I keep it?
+- ✏️ `8ac` (retira `844`) · **Clara**
+  - ES: Claro. Guárdala. Así tendrás pruebas de que una noche saliste de casa y pasaron cosas interesantes.
+  - EN: Of course. Keep it safe. That way you'll have proof that one night you left the house and interesting things happened.
+- 🆕 `8ad` · **Alice**
+  - ES: (se ríe suavemente)
+  - EN: (laughs softly)
+
+## 6. El Refugio
+
+- ✏️ `8ae` (retira `846`) · **Clara**
+  - ES: ¿Te queda lejos tu casa?
+  - EN: Is home far from here?
+
+**Minijuego: "truth"**
+
+- ✏️ `8af` (retira `847`) · **Alice**
+  - ES: No sé cómo volver.
+  - EN: I don't know how to get home.
+- ✏️ `8b0` (retira `848`) · **Alice**
+  - ES: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
+  - EN: I fell asleep on the metro. Lost my phone. And... missed the last train.
+- ✅ `84a` se conserva · **Clara**
+  - ES: (silba bajito) ¿Todo eso hoy?
+  - EN: (whistles softly) All that, today?
+- ✅ `84b` se conserva · **Alice**
+  - ES: (asiente)
+  - EN: (nods)
+- ✅ `84c` se conserva · **Clara**
+  - ES: Y yo aquí, quejándome de que hoy nadie me echó monedas.
+  - EN: And here I am, complaining that nobody tossed me a coin today.
+- ✏️ `8b1` (retira `84d`) · **Alice**
+  - ES: (se le escapa una risa corta)
+  - EN: (a short laugh slips out)
+
+**Minijuego: "basic"**
+
+- ✏️ `8b2` (retira `84e`) · **Alice**
+  - ES: No sé. Me... me perdí.
+  - EN: I don't know. I... I got lost.
+- ✏️ `8b3` (retira `84f`) · **Clara**
+  - ES: Le pasa a cualquiera.
+  - EN: Could happen to anyone.
+
+**Minijuego: silencio**
+
+- ✏️ `8b4` (retira `850`) · **Alice**
+  - ES: (no contesta. Mira la foto.)
+  - EN: (doesn't answer. Looks at the photo.)
+- 🆕 `8b5` · **Alice**
+  - ES: ...No sé volver.
+  - EN: ...I don't know the way back.
+- ✏️ `8b6` (retira `851`) · **Clara**
+  - ES: (asiente. No pregunta más.)
+  - EN: (nods. Doesn't ask anything else.)
+
+**Sigue, común a las tres**
+
+- ✏️ `8b7` (retira `854`) · **Clara**
+  - ES: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.
+  - EN: There's a pretty nice café near here. It's open late tonight.
+- 🆕 `8b8` · **Clara**
+  - ES: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.
+  - EN: It's called El Refugio. Rosa owns it. She makes really good coffee, and she doesn't usually complain if you stay too long.
+- 🆕 `8b9` · **Alice**
+  - ES: ¿De verdad?
+  - EN: Really?
+- 🆕 `8ba` · **Clara**
+  - ES: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.
+  - EN: Well... she's complained about me before, but I think it's because I always leave crumbs everywhere.
+- ✏️ `8bb` (retira `855`) · **Narración**
+  - ES: (La chica le pide la foto un momento y escribe una dirección por detrás.)
+  - EN: (The girl asks for the photo for a moment and writes an address on the back.)
+- 🆕 `8bc` · **Clara**
+  - ES: Dile que vas de mi parte.
+  - EN: Tell her I sent you.
+- 🆕 `8bd` · **Narración**
+  - ES: (Va a devolverle la foto. Se detiene. Escribe algo más.)
+  - EN: (She goes to hand the photo back. Stops. Writes something else.)
+- ✏️ `8be` (retira `856`) · **Clara**
+  - ES: También te dejo mi número.
+  - EN: I'm leaving you my number, too.
+- 🆕 `8bf` · **Clara**
+  - ES: Por si algún día tienes ganas de volver a escuchar música.
+  - EN: In case you ever feel like listening to music again.
+- 🆕 `8c0` · **Alice**
+  - ES: (mira lo que escribió) Gracias.
+  - EN: (looks at what she wrote) Thank you.
+
+## 7. Antes de despedirse
+
+- ✏️ `8c1` (retira `858`) · **Clara**
+  - ES: (se cuelga la guitarra al hombro) Bueno, creo que ya es hora de irme. Fue agradable conocerte.
+  - EN: (slings the guitar over her shoulder) Well, I think it's time I got going. It was nice meeting you.
+- 🆕 clave nueva · **💭 Nube**
+  - ES: De parte de... ¿quién?
+  - EN: Tell her... who sent me?
+  - *Tiene que enlazar con "Tell her I sent you."*
+- 🆕 `8c2` · **Alice**
+  - ES: ¡Espera!
+  - EN: Wait!
+- 🆕 `8c3` · **Clara**
+  - ES: (se gira) ¿Sí?
+  - EN: (turns around) Yeah?
+- 🆕 `8c4` · **Alice**
+  - ES: No sé cómo te llamas...
+  - EN: I don't know your name...
+- ✏️ `8c5` (retira `85c`) · **Clara**
+  - ES: ¡Ah! Es verdad. Soy Clara.
+  - EN: Oh! Right. I'm Clara.
+- ✏️ `8c6` (retira `85d`) · **Alice**
+  - ES: Alice.
+  - EN: Alice.
+- ✏️ `8c7` (retira `85e`) · **Clara**
+  - ES: Mucho gusto, Alice.
+  - EN: Nice to meet you, Alice.
+- ✏️ `8c8` (retira `85f`) · **Narración**
+  - ES: (Clara se marcha silbando la melodía de antes.)
+  - EN: (Clara walks off, whistling the melody from before.)
+
+**Cierre, sin nube**
+
+- ✏️ `8c9` (retira `860`) · **Alice**
+  - ES: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)
+  - EN: (carefully tucks the photo into her inside pocket, next to Lía's drawing and Leo's number.)
+  - *Solo si tiene `leo_number`.*
+- ✏️ `8ca` (retira `861`) · **Alice**
+  - ES: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía.)
+  - EN: (carefully tucks the photo into her inside pocket, next to Lía's drawing.)
+  - *Si no tiene `leo_number`. Variante nueva: la v5 solo la describe en una nota.*
+
+---
+
+## Minijuego de ansiedad (`clara_why_here`)
+
+Se mantienen las claves `truth` y `basic`, el tiempo, la penalización y las palabras sobrantes. Cambian las respuestas.
+
+|  | ES | EN |
+|---|---|---|
+| Pregunta (no cambia) | ¿Se lo cuento todo, Alice? ¿O solo lo básico? | Do I tell her everything, Alice? Or just the basics? |
+| `truth` | `"No", "sé cómo", "volver."` | `"I don't", "know how", "to get", "home."` |
+| `basic` | `"No sé.", "Me", "perdí."` | `"I don't know.", "I", "got lost."` |
+| Sobrantes (no cambian) | `"perdón", "Wilson", "sola"` | `"sorry", "Wilson", "alone"` |
+
+Las dos respuestas empiezan parecido, así que las corté para que la primera pieza sea distinta: «No» y «No sé.». Si al jugar confunde, la alternativa es que `basic` sea solo «Me» + «perdí.» / "I" + "got lost.".
+
+La confianza cambia: el silencio ya no resta (antes −1), porque Alice acaba admitiendo que está perdida. `truth` sigue en +1 y `basic` en +0.
+
+## La canción: «Grito en voz baja» / "Quietly Loud"
+
+La voz sigue en español, con subtítulos. Las 16 líneas que canta Alice **no cambian** y ya están traducidas en `game_text.csv`.
+
+Solo hay dos claves nuevas, para la rama «No me sale la voz...», donde la línea «solo soy yo, aquí estoy.» se parte en dos:
+
+| Quién | ES | EN |
+|---|---|---|
+| Clara | solo soy yo... | I'm just me... |
+| Alice | ...aquí estoy. | ...here I am. |
+
+El resto de lo que canta Clara en esa rama usa las claves que ya existen. Si estas líneas salen en la caja de diálogo y no como subtítulo, necesitan id: usar los siguientes a `8ca`.
+
+La acotación «(con los ojos abiertos, muy bajito)» del twee es para la animación, no texto en pantalla.
+
+## El vagón del prólogo
+
+Dos nubes nuevas en `game_text.csv`. Van en `metro_train_interior.gd`, en `_fall_asleep()`, después de ponerle los auriculares y antes de `sleepy_delay`.
+
+| ES | EN |
+|---|---|
+| Otra vez esta. | This one again. |
+| ...Siempre esta. | ...Always this one. |
+
+"Always this one" prepara "It's the one I always listen to", al oír a Clara.
+
+## «Cafetería de Rosa» → El Refugio
+
+En inglés también es **El Refugio**, sin traducir: es un nombre propio y se entiende.
+
+Dónde aparece hoy el nombre viejo, en texto que ve el jugador:
+
+| Dónde | Línea | Qué pasa en la v5 |
+|---|---|---|
+| `dialogic/timeline/plaza_night/clara_goodbye.dtl:5` | `854` «...una cafetería. La de Rosa...» | Se sustituye |
+| `dialogic/timeline/plaza_night/clara_goodbye.dtl:8` | `857` «Cafetería de Rosa — Calle de los Árboles» | Desaparece: ya no se lee lo que pone detrás de la foto |
+| `translations/dialogic_timeline_translations.csv` | Filas `854` y `857` (ES y EN) | Se retiran con sus ids |
+
+No hay más. En el código solo sale en comentarios y nombres internos (`plaza_night.gd`, `demo_end.gd`, `ToRosaCafe`), que siguen valiendo: la cafetería es de Rosa. «Se busca personal para cafetería» (`154`, tablón del metro) no la nombra.
+
+## Qué se retira
+
+**Ids que desaparecen sin sustituto (44):** `804`, `806`, `807`, `809`, `80b`, `80c`, `80e`, `815`, `816`, `817`, `81a`, `81b`, `81e`, `81f`, `820`, `821`, `822`, `824`, `826`, `827`, `828`, `829`, `82a`, `82b`, `82c`, `82d`, `82e`, `82f`, `830`, `831`, `834`, `837`, `838`, `83b`, `83e`, `83f`, `849`, `852`, `853`, `857`, `859`, `85a`, `85b`, `862`
+
+**Nubes que deja de usar esta escena** (antes de borrar la fila del CSV, comprobar que nadie más la use):
+- Es la mía. Nadie se sabe esa canción, Alice. Nadie.
+- ¿Lo dije en voz alta?
+- Alice. Lo dijiste en voz alta.
+- ...¿Para qué, Alice? Si no suena nada.
+- No. No, no, no.
+- ...Pero ya no queda nadie. Solo ella.
+- ¿De dónde salió eso?
+- ...Me engañó.
+- Dos veces en una noche, Alice.
+- Bueno. Ya empecé.
+- Me están mirando.
+- Me están mirando todos.
+- Me escucharon.
+- Y no pasó nada malo.
+
+**Nubes que se conservan:** «Esa canción...», «No. No puede ser.», «¿Fui yo? ...No. Fue ella.», «Todos me miran.», «...Mejor me voy.»
+
+## El texto sobre negro: se quita
+
+Aprobado el 2026-12-16. Las tres líneas de `CLOSING_LINES` (en `plaza_night.gd`) ya no salen después de la escena:
+
+1. Alice cruza la plaza hacia la luz de la esquina.
+2. Todavía no sabe cómo va a volver a casa. Wilson sigue esperando.
+3. Pero esta noche, alguien la escuchó.

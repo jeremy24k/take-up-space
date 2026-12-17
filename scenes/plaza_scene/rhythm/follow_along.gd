@@ -38,6 +38,8 @@ const LANES: Array[String] = ["left", "up", "down", "right"]
 @export var hit_window: float = 0.15
 ## At least this long between the two mistakes: Alice thinks in between.
 @export var min_between_mistakes: float = 5.0
+## Seconds from the only mistake to the gap, at best (follow_to_gap()).
+@export var mistake_to_gap: float = 10.0
 ## The wrong arrow stays as it was this long, so the hit is seen first: the
 ## first frame of note_turn.
 @export var break_delay: float = 0.22
@@ -101,6 +103,30 @@ func follow() -> void:
 		_add_group(groups[i], i == mistakes.x or i == mistakes.y)
 	_hint_until = _third(groups[0]) + 0.5
 
+## One mistake and then the gap: a few clean groups, the wrong note (broke,
+## once), some more of the song, and Clara stops. The arrows go on without
+## her, with Alice's hum. False if the song has no gap to leave.
+func follow_to_gap() -> bool:
+	_break_count = 0
+	var now := _song.song_clock()
+	var groups := _song.upcoming_groups(MIN_NOTICE, 60)
+	_show_at = maxf(now, groups[0].notes[0].t - travel_time - FADE_TIME)
+	for gap in _song.upcoming_gaps(MIN_NOTICE):
+		var mistake := _pick_mistake_before(gap, groups)
+		if mistake < 0:
+			continue
+		for i in groups.size():
+			# A group the gap would cut in two stays out.
+			if _third(groups[i]) < gap.at - 0.3:
+				_add_group(groups[i], i == mistake)
+		for note in gap.notes:
+			_notes.append({"t": note.t, "dir": note.dir, "state": State.PENDING,
+				"fails": false, "broken": false})
+		_song.leave_gap(gap)
+		_hint_until = _third(groups[0]) + 0.5
+		return true
+	return false
+
 ## Alice is talking: from now on the keys are not for the song.
 func stop_listening() -> void:
 	_listening = false
@@ -133,6 +159,26 @@ func _pick_mistakes(groups: Array[Dictionary]) -> Vector2i:
 			if cost < lowest:
 				lowest = cost
 				pick = Vector2i(i, j)
+	return pick
+
+## The wrong note comes "some phrases" before the gap: never so close that
+## Alice has no time to think about it. A gap can name its own ("fail_at",
+## the time of that wrong note). -1 if no group will do.
+func _pick_mistake_before(gap: Dictionary, groups: Array[Dictionary]) -> int:
+	var pick := -1
+	var lowest := INF
+	for i in range(clean_groups, groups.size()):
+		var between: float = gap.at - _third(groups[i])
+		if gap.fail_at >= 0.0:
+			if groups[i].can_fail and absf(_third(groups[i]) - gap.fail_at) < 0.1:
+				return i
+			continue
+		if not groups[i].can_fail or between < min_between_mistakes:
+			continue
+		var cost := absf(between - mistake_to_gap) - (1.5 if groups[i].best else 0.0)
+		if cost < lowest:
+			lowest = cost
+			pick = i
 	return pick
 
 func _third(group: Dictionary) -> float:

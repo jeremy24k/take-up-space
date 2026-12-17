@@ -1,0 +1,377 @@
+:: StoryTitle
+Escena Clara v5
+
+:: StoryData
+{
+  "ifid": "8B0E6C1D-4A57-4F0B-9D3E-2C71A5F6E905",
+  "format": "Harlowe",
+  "format-version": "3.3.9",
+  "start": "Leeme"
+}
+
+:: Leeme
+ESCENA DE CLARA — VERSIÓN 5 (aprobada por el usuario el 2026-12-16)
+
+Parte del borrador del usuario (narrative/clara_borrador_usuario_2026-12-16.md). Las versiones 3 y 4 siguen intactas.
+
+Arco: Clara deja un hueco en la canción dos veces. La primera, Alice lo llena sin querer, la miran y huye. La segunda, se da cuenta, abre los ojos y elige.
+
+CÓMO LEER LAS MARCAS
+Sin icono = caja de diálogo de abajo (Dialogic).
+💭 = pensamiento en la nube de arriba (ThoughtBox).
+🎮 = se juega.
+⏸ = silencio: ni texto ni nube, solo la plaza.
+📌 = nota para Código.
+
+QUÉ SE JUEGA
+1. Las flechas de la apertura, con el hueco.
+2. Menú: «¿Te gusta esa canción?».
+3. El minijuego del verso.
+4. Menú: seguir cantando o no. Es la decisión de la escena.
+5. Minijuego de ansiedad: admitir que está perdida.
+
+[[Empezar|La Cancion]]
+
+:: La Cancion
+📌 Plaza de noche. Alice sube del andén siguiendo la voz. Clara canta y toca para tres o cuatro personas. Llegada como ahora en el juego; cambian los dos últimos pensamientos.
+
+(La voz viene del otro lado de la plaza. Una chica con una guitarra gastada. Tres o cuatro personas la escuchan de pie.)
+💭 Esa canción...
+💭 No. No puede ser.
+💭 Es la que escucho siempre.
+💭 Nadie la conoce, Alice. Nadie.
+
+📌 Alice se acerca y se queda a cierta distancia, detrás de todos.
+Alice: (se queda detrás de todos, siguiendo la melodía con los labios. Sin darse cuenta, empieza a tararear.)
+
+[[Continuar|El Hueco]]
+
+:: El Hueco
+🎮 Flechas en grupos de tres, sin puntos y sin fallo posible, como ahora. Desde el principio se intuye, muy bajito y apagado, el tarareo de Alice (su voz cantando, filtrada).
+📌 Después de varios grupos limpios, Clara falla una nota: la flecha se tuerce. Una sola vez.
+💭 ¿Fui yo? ...No. Fue ella.
+
+📌 Siguen las flechas. Unas frases después, en una parecida, Clara deja de cantar y de tocar. LAS FLECHAS SIGUEN. Solo queda el tarareo de Alice, bajito y poco definido, pero afinado. Si el jugador no pulsa nada, Alice tararea igual. Ningún texto avisa de lo que pasa: el jugador tiene que notarlo. Al acabar la frase, las flechas se van.
+⏸ Un instante.
+💭 ...Esa soy yo.
+
+[[Continuar|La Huida]]
+
+:: La Huida
+📌 La canción no se reanuda: Clara se quedó esperando, con la mano en las cuerdas.
+Clara: ¿Te sabes esa parte?
+Alice: ¿Eh?
+(La chica sonríe. Un par de personas del público se giran hacia Alice.)
+Alice: Yo... es que...
+Alice: (mira a las personas que la observan. Baja la cabeza.) Lo siento.
+
+📌 Alice da media vuelta en cuanto se cierra su caja. La línea de Clara sale con Alice ya de espaldas.
+Clara: ¿Eh? ¡No, no! Si...
+(Pero Alice ya se está alejando.)
+💭 Todos me miran.
+💭 ...Mejor me voy.
+📌 Fundido a negro con ella todavía caminando, como ahora. Clara la sigue con la mirada, algo desconcertada, y empieza a recoger sus cosas (sin texto).
+
+[[Continuar|La Banca]]
+
+:: La Banca
+📌 Alice, sentada en la banca apartada. Los auriculares, al cuello el resto de la escena.
+Alice: (suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.)
+💭 Qué vergüenza...
+⏸ Alice mira el suelo. La plaza se vacía y las voces se apagan poco a poco.
+💭 ¿Cómo voy a volver a casa ahora?
+💭 No tengo a dónde ir.
+⏸ Largo. Sin texto.
+
+📌 Clara llega hasta la banca y se queda de pie, con la guitarra en la mano.
+Clara: ¿Está ocupado?
+Alice: No...
+Clara: ¿Entonces... puedo sentarme?
+Alice: Supongo...
+📌 Clara se sienta en la otra punta.
+⏸ Unos segundos. Ninguna dice nada.
+
+Clara: Oye... ¿lo de antes?
+Alice: (se tensa) Lo siento. No quería...
+Clara: ¡No, tranquila!
+Clara: (acomoda la guitarra sobre las piernas) En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí.
+Alice: (la mira un momento) No estabas desafinando...
+Clara: ¿Ah, no?
+Alice: Bueno... no mucho.
+Clara: (se ríe) Fiuuu. Qué alivio. Mi reputación sigue intacta.
+Alice: (sonríe apenas)
+⏸ Corto.
+
+Clara: ¿Te gusta esa canción?
+🎮 Menú.
+[[«Es mi favorita.»|Es Mi Favorita]]
+[[«Sí.»|Solo Si]]
+[[Asentir, sin decir nada|Solo Asentir]]
+
+:: Es Mi Favorita
+Alice: Es... mi favorita.
+📌 confidence +1
+
+[[Continuar|Como La Tocas]]
+
+:: Solo Si
+Alice: Sí.
+Clara: ¿Mucho?
+Alice: ...Es mi favorita.
+📌 confidence +0
+
+[[Continuar|Como La Tocas]]
+
+:: Solo Asentir
+Alice: (asiente)
+Clara: ¿Mucho?
+Alice: (asiente otra vez, más rápido)
+💭 Es mi favorita.
+📌 confidence +0
+
+[[Continuar|Como La Tocas]]
+
+:: Como La Tocas
+📌 Común a las tres respuestas del menú.
+Clara: ¿Dónde la encontraste?
+Alice: No me acuerdo.
+⏸ Corto.
+Alice: La puse una noche. Y... la volví a poner.
+Clara: Entonces espero haber estado a la altura.
+📌 Clara prueba un par de acordes. Dejarlos sonar antes de la línea siguiente.
+Clara: La aprendí hace bastante tiempo. Así que nunca recuerdo cómo tocarla bien.
+Alice: A mí me gusta como la tocas.
+Clara: (levanta una ceja, sorprendida) ¿Sí?
+Alice: Quiero decir... la canción.
+Clara: Sí, sí. No te preocupes. Creo que te entendí.
+
+[[Continuar|Un Momento Compartido]]
+
+:: Un Momento Compartido
+📌 Clara vuelve a tocar la canción, más despacio.
+Alice: (lo nota, pero no dice nada)
+⏸ Unos compases de guitarra, sin texto.
+Clara: Puedes cantar si quieres.
+Alice: ¿Yo?
+Clara: Bueno, antes parecías saberte la canción.
+Alice: No, yo no...
+Clara: Está bien.
+📌 Clara no insiste. Sigue tocando y no la mira.
+⏸ Otros compases. Alice baja la mirada y mueve los labios.
+(Al principio apenas se escucha un tarareo.)
+(La chica lo nota, pero no la mira. Solo la acompaña.)
+Alice: (cierra los ojos)
+
+[[Cantar|El Verso]]
+
+:: El Verso
+🎮 Minijuego del verso, con la grabación actual. La plaza se oscurece, como ahora. El tarareo se convierte en una voz tenue.
+
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
+
+Alice: ♪ No es que odie a la gente, ¿sabes?, ♪
+Alice: ♪ es que me aterra lo que dirán. ♪
+Alice: ♪ Cuando noto que todos me miran, ♪
+Alice: ♪ siento que voy a reventar. ♪
+
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
+
+📌 AQUÍ SE DETIENE, justo antes del puente. Clara deja de tocar y el último acorde se apaga solo. Las flechas se van.
+
+[[Continuar|El Segundo Hueco]]
+
+:: El Segundo Hueco
+⏸ Silencio completo, más largo de lo cómodo.
+💭 ...No suena la guitarra.
+📌 Alice abre los ojos. La plaza sigue a oscuras: solo se las ve a ellas dos.
+(Alice abre los ojos. La chica la está mirando. Tiene la mano quieta sobre las cuerdas.)
+📌 Clara no habla, no hace gestos y no la anima. Es el mismo hueco del principio.
+💭 Me está esperando.
+
+🎮 LA DECISIÓN DE LA ESCENA. Menú sin límite de tiempo y sin opción marcada como «buena».
+[[Seguir cantando|Seguir Cantando]]
+[[No me sale la voz...|No Me Sale]]
+
+:: Seguir Cantando
+Alice: (toma aire. No cierra los ojos.)
+🎮 Vuelven las flechas, con el puente. Alice canta sola, sin guitarra y con los ojos abiertos.
+Alice: ♪ No soy un fantasma, ♪
+Alice: ♪ no soy un error, ♪
+Alice: ♪ solo soy yo, aquí estoy. ♪
+Alice: ♪ Y si ocupo un poquito de este aire, ♪
+Alice: ♪ quizás yo también pueda respirar. ♪
+Alice: ♪ Y aunque me aterra, lo intento... lo intento. ♪
+
+📌 La guitarra vuelve para el último estribillo, como en la grabación. Alice ya no cierra los ojos.
+Alice: ♪ Pero hoy voy a ocupar espacio, ♪
+Alice: ♪ un poquito, solo un poco, nada más. ♪
+Alice: ♪ No es que grite, no es que gane, no es que baile: ♪
+Alice: ♪ es que el mundo no me ha dado mi lugar. ♪
+Alice: ♪ Y cuando el ruido me obliga a esconderme, ♪
+Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
+📌 confidence +2
+
+[[Continuar|Despues de la Cancion]]
+
+:: No Me Sale
+📌 Alice quiere, pero la voz no le sale. La canción termina también en esta rama.
+Alice: (abre la boca. No sale nada.)
+⏸ Clara espera con ella.
+💭 Puedo irme.
+💭 ...No quiero.
+
+📌 Clara hace el hueco más pequeño. Canta ella, sin guitarra, mirando las cuerdas. Canta con su voz normal, no en susurro.
+Clara: ♪ No soy un fantasma, ♪
+Clara: ♪ no soy un error, ♪
+Clara: ♪ solo soy yo... ♪
+⏸ Clara se calla justo ahí y mira a Alice. La espera es libre: no hay prisa.
+🎮 Un solo grupo de flechas, sin prisa y sin fallo posible: el jugador llena el hueco.
+📌 Cantado, no dicho: es su voz de la grabación.
+Alice: (con los ojos abiertos, muy bajito) ♪ ...aquí estoy. ♪
+
+📌 La guitarra vuelve cuando Alice termina la frase, no antes. Clara canta el último estribillo con su guitarra. Sin flechas: ella sostiene la canción. Alice no canta.
+Clara: ♪ Pero hoy voy a ocupar espacio, ♪
+Clara: ♪ un poquito, solo un poco, nada más... ♪
+(Alice la sigue con los labios, hasta el final. Esta vez no baja la cabeza.)
+📌 confidence +1
+
+[[Continuar|Despues de la Cancion]]
+
+:: Despues de la Cancion
+⏸ Corto. Todavía a oscuras.
+Alice: Yo... lo siento. No sé por qué...
+Clara: Me gustó escucharte.
+Alice: Pero apenas...
+Clara: (sonríe) Ya lo sé.
+Clara: Aun así, me gustó.
+(Alice baja la mirada, pero esta vez no se marcha.)
+📌 La luz de la plaza vuelve poco a poco.
+
+📌 El paso siguiente, "Vecinos", se puede quitar entero: este enlace iría directo a "La Fotografia".
+[[Continuar|Vecinos]]
+
+:: Vecinos
+📌 BLOQUE QUITABLE. Nada de antes ni de después lo menciona. Dos personas como máximo, lejos y sin acercarse: el chico de los auriculares y la corredora con Toby. Sin aplausos.
+
+(Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.)
+💭 ¿Desde cuándo están ahí?
+⏸ El chico se vuelve a poner el auricular y sigue su camino. La corredora también.
+💭 ...Y yo sigo aquí.
+
+[[Continuar|La Fotografia]]
+
+:: La Fotografia
+📌 La foto es espontánea: Clara no avisa ni pide permiso. Alice decide después: pide quedársela.
+Clara: Oye. Esta vez no desafiné, ¿verdad?
+Alice: Bueno... no mucho.
+(La chica se ríe. Alice también, sin darse cuenta.)
+
+📌 Destello y sonido de la Polaroid, justo en esa sonrisa. Que no se vea venir: Clara ya tenía la cámara en la mano, entre sus cosas.
+(Clic.)
+Alice: (parpadea) ¿Una foto?
+Clara: No todos los días encuentro a alguien que se sepa esta canción mejor que yo.
+Clara: (agita la foto y la mira) Mira, no salió nada mal.
+(No es una sonrisa forzada ni una pose. En la foto, Alice parece estar realmente tranquila.)
+⏸ Corto. Alice mira la foto.
+📌 La misma frase que en el primer hueco. Allí era un susto.
+💭 ...Esa soy yo.
+
+📌 Sin menú: nadie se lo ofrece. Es Alice quien lo pide.
+Alice: ¿Me... me la puedo quedar?
+Clara: Claro. Guárdala. Así tendrás pruebas de que una noche saliste de casa y pasaron cosas interesantes.
+Alice: (se ríe suavemente)
+📌 inventory: foto_clara
+
+[[Continuar|Tu Casa]]
+
+:: Tu Casa
+📌 Clara empieza a guardar sus cosas.
+Clara: ¿Te queda lejos tu casa?
+
+🎮 Minijuego de ansiedad (ahora es clara_why_here; cambian la pregunta y las respuestas). "truth" = «No sé cómo volver.»; "basic" = «No sé. Me perdí.»; silencio = no contesta. En las tres, Alice acaba admitiendo que está perdida.
+[[Contarle todo|Perdida Todo]]
+[[Solo lo básico|Perdida Basico]]
+[[No contestar|Perdida Silencio]]
+
+:: Perdida Todo
+Alice: No sé cómo volver.
+Alice: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
+Clara: (silba bajito) ¿Todo eso hoy?
+Alice: (asiente)
+Clara: Y yo aquí, quejándome de que hoy nadie me echó monedas.
+Alice: (se le escapa una risa corta)
+📌 confidence +1
+
+[[Continuar|El Refugio]]
+
+:: Perdida Basico
+Alice: No sé. Me... me perdí.
+Clara: Le pasa a cualquiera.
+📌 confidence +0
+
+[[Continuar|El Refugio]]
+
+:: Perdida Silencio
+Alice: (no contesta. Mira la foto.)
+⏸ Clara sigue guardando sus cosas, sin prisa.
+Alice: ...No sé volver.
+Clara: (asiente. No pregunta más.)
+📌 confidence +0
+
+[[Continuar|El Refugio]]
+
+:: El Refugio
+Clara: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.
+Clara: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.
+Alice: ¿De verdad?
+Clara: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.
+(La chica le pide la foto un momento y escribe una dirección por detrás.)
+Clara: Dile que vas de mi parte.
+📌 Una sola vacilación: Clara va a devolverle la foto y se detiene. Que se vea el gesto antes de la caja.
+(Va a devolverle la foto. Se detiene. Escribe algo más.)
+Clara: También te dejo mi número.
+⏸ Corto. Clara todavía no suelta la foto.
+Clara: Por si algún día tienes ganas de volver a escuchar música.
+📌 Ahora sí se la da.
+Alice: (mira lo que escribió) Gracias.
+📌 inventory: numero_clara
+
+[[Continuar|Antes de Despedirse]]
+
+:: Antes de Despedirse
+Clara: (se cuelga la guitarra al hombro) Bueno, creo que ya es hora de irme. Fue agradable conocerte.
+📌 Clara se aleja y no se gira.
+⏸ Alice la observa durante unos segundos.
+💭 De parte de... ¿quién?
+📌 Alice se pone de pie. Sin menú: nadie se lo pide.
+Alice: ¡Espera!
+Clara: (se gira) ¿Sí?
+Alice: No sé cómo te llamas...
+📌 Desde la línea siguiente, la caja dice «Clara» en lugar de «Chica de la guitarra».
+Clara: ¡Ah! Es verdad. Soy Clara.
+Alice: Alice.
+Clara: Mucho gusto, Alice.
+(Clara se marcha silbando la melodía de antes.)
+
+[[Continuar|Cierre]]
+
+:: Cierre
+📌 Sin nube, sin voz y sin explicar nada.
+📌 El silbido de Clara se aleja con ella hasta apagarse.
+📌 "y el número de Leo", solo si lo tiene (leo_number), como ahora.
+Alice: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)
+📌 Alice se pone los auriculares (headphones_on).
+⏸ Se queda así un momento.
+📌 Se los baja al cuello (headphones_off) y echa a andar hacia El Refugio. Fundido a negro con ella caminando. Después no sale ninguna frase sobre negro.
+
+(Siguiente escena: Rosa)

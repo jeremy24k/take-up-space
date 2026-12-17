@@ -1,0 +1,6 @@
+clara: ¿Dónde la encontraste? #id:885
+join alice (neutral) leftmost
+alice: No me acuerdo. #id:886
+[wait time="1.2"]
+alice: La puse una noche. Y... la volví a poner. #id:887
+clara: Entonces espero haber estado a la altura. #id:888

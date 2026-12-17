@@ -322,10 +322,16 @@ del metro.
 player.lock_control()                       # bloquea movimiento E interacción
 player.unlock_control()
 player.play_animation("sit_down", "idle_front")   # el 2º es fallback si no existe
+player.hold_animation("sit_eyes_closed", "sit_down", 0)   # quieta en ese fotograma
 ```
 
 `lock_control()` sobrevive a un diálogo que ocurra dentro de la cutscene: al
 terminar el diálogo, Alice sigue bloqueada hasta que llames `unlock_control()`.
+
+`hold_animation()` (2026-12-16) deja a Alice quieta en un fotograma, con sus
+capas; `play_animation()` la pone otra vez en marcha desde ahí. Si la animación
+no existe, la de reserva se reproduce normal, sin congelarse. Como las demás,
+úsala con Alice bloqueada: si no, su movimiento pisa la pose.
 
 **Silueta** (2026-11-15): con `xray_silhouette` (export, activado) el Player
 crea un `CharacterXray` (sección 5) al empezar cada escena. En todo el juego,
@@ -1317,8 +1323,10 @@ _setup_boarding_mode()      tren en marcha, pasajeros, asientos activos,
         │
    se sienta → SeatInteractable emite player_sat_down
         │
-_fall_asleep()              pensamiento → sit_sleepy → sit_asleep →
-                            oscurece + para el traqueteo + baja el audio
+_fall_asleep()              pensamiento → auriculares puestos + su canción
+                            («Otra vez esta.» / «...Siempre esta.») →
+                            sit_sleepy → sit_asleep → oscurece + para el
+                            traqueteo + baja el audio (tren y canción)
         │
 _setup_awakening_mode()     (con la pantalla a oscuras) vacía el vagón,
                             apaga luces, saca al trabajador y abre la puerta
@@ -1365,6 +1373,21 @@ sin ese filtro un evento de OTRO diálogo activaría esto por error.
 
 Todo se ajusta desde el inspector del nodo raíz: grupos **Falling Asleep** y
 **Awakening**.
+
+**La canción de los auriculares** (2026-12-16): al ponérselos suena un trozo de
+la canción que Clara toca después en la plaza (guitarra con la melodía del
+estribillo, sin voz), para que el jugador la reconozca allí. `_listen_to_song()` lanza el nodo `HeadphonesSong`
+(`metro_headphones_song.ogg`, bus Music, −20 dB: flojo a propósito, son unos
+auriculares con el tren alrededor) y luego muestra `song_thoughts`, una nube
+por línea. Tiempos desde que se pone los auriculares: pensamientos en ~1,8 y
+~4,8 s, cabeceo en ~7,5, fundido de 8,5 a 12 s junto con la pantalla y el tren,
+y `stop()`. El fundido no debe empezar antes de 6,1 s, donde acaba la melodía de
+«Pero hoy voy a ocupar espacio». Se ajusta en el grupo **Headphones Song**; el volumen,
+en el nodo. Sin stream en el nodo se salta todo el momento.
+
+Usa un reproductor propio de la escena, no `SoundManager.set_music()`: ese
+fundiría la entrada (1,5 s) y taparía el principio, y además seguiría sonando
+al cambiar de escena.
 
 **Cabecear y dormirse:** después de `sleepy_delay`, Alice hace `sit_sleepy`
 durante `sleepy_loops` vueltas completas (1 en la escena; el script trae 2 por defecto) y recién ahí pasa a
@@ -2420,7 +2443,7 @@ cortarse.
 | Selección de idioma (menú) | — | `theme` (−6 dB) |
 | Apartamento | `apartment` (salón, tráfico lejano; −2 dB) | `apartment` (−8 dB, debajo de los diálogos) |
 | Andén | `metro_platform` (andén + gente) | — (falta la del metro) |
-| Vagón | (su `TrainAmbience` propio, `train_ride`, que se apaga al dormirse) | — |
+| Vagón | (su `TrainAmbience` propio, `train_ride`, que se apaga al dormirse) | — (`HeadphonesSong` propio mientras se duerme, sección 8) |
 | Estación desconocida | `unknown_station` (andén vacío, apagado) | — |
 | Calle | `street` | `street` (−12 dB, casi de fondo) |
 | Plaza | `street` | `street` (−12 dB); `lia` (−10 dB) desde `lia_grabs_sleeve` hasta que Lía se va con su madre (`plaza.gd`, `LIA_MUSIC`) |
@@ -3773,6 +3796,96 @@ es corto (alrededor de 1 s) y sin texto; al abrir ya está sentada en la banca.
   pararse.
 - La línea 808 y el timeline `clara_flee` se retiraron.
 
+### Versión 5 (2026-12-16, en construcción)
+
+**Todo lo anterior de esta sección describe la v3, que sigue siendo la que se
+juega.** La v5 (guion: `narrative/escena_clara_v5_lectura.md`) está montada
+aparte, en `plaza_night_v5.tscn` + `.gd`, y se juega entera lanzando esa
+escena. Al sustituir a la v3, su script ocupa el lugar de `plaza_night.gd` y
+esta parte reemplaza a la anterior.
+
+- **Escena heredada** de `plaza_night.tscn`: solo cambia el script y añade
+  marcadores. **Ojo:** al cambiar el script, Godot conserva los valores de
+  los exports con el mismo nombre. Si un export común cambia de valor por
+  defecto en la v5, hay que ponerlo en `plaza_night_v5.tscn` (así está
+  `opening_data`).
+- **Diálogo:** `dialogic/timeline/plaza_night_v5/<tramo>.dtl`, uno por tramo
+  entre dos silencios o pensamientos; `_talk()` los arranca por ruta.
+  `_meet_clara()` es la lista de la escena en orden.
+- **Primer hueco** (`_follow_the_song()`, `FollowAlong.follow_to_gap()`):
+  un solo fallo de Clara y, después, deja de cantar y tocar; las flechas
+  siguen y queda el tarareo de Alice. Las pistas siguen corriendo mudas
+  porque son el reloj; al acabar el tarareo la canción se para y no vuelve.
+  Todo sale de los datos (`opening_data`), para cualquier número de huecos:
+  - `gaps`: `at` (Clara calla), `end`, `hum` (clip de Alice) y `hum_at`
+    (cuándo entra, ya sola), `notes` (flechas, sobre sus sílabas) y
+    `fail_at`, opcional: la nota mala de ese hueco, que debe ser la tercera
+    de un grupo `can_fail`. Sin él se elige un grupo unos `mistake_to_gap`
+    segundos antes.
+  - `guitar_at`: cuándo empieza a apagarse la guitarra (`at` si falta), y
+    `tail` / `tail_at`: un clip con su guitarra apagándose debajo de Alice, al
+    volumen de la canción. Dura lo que quiera: sigue aunque acabe el hueco.
+  - `voice_fade` y `guitar_fade`, en segundos: lo que tardan en callar la voz
+    y la guitarra (0,5 si faltan). Cortos donde Clara vuelve a cantar justo
+    después de `at`.
+  - `start_at`: segundo de la canción que suena al cargar la plaza (con
+    fundido de entrada), para que la llegada normal caiga cerca de un hueco.
+    Está en 81: las flechas salen unos 43 s después de cargar la plaza yendo
+    directo y leyendo a ritmo normal. Si llegan entre 28 y 46 s, el hueco
+    tarda 31 s como máximo (media, 24).
+  - Se usa el primer hueco que deje `clean_groups` grupos limpios antes del
+    fallo.
+- **La huida:** Alice echa a andar tras «Lo siento.», con dos cajas aún por
+  leer. Va despacio (`flee_slow_speed`) sin gastar los últimos
+  `flee_reserve` px, y aprieta el paso con los pensamientos.
+- **La banca:** la cámara mira `bench_camera_drop` px por debajo, para que
+  los menús no tapen las caras. Clara pregunta de pie y solo se sienta
+  cuando Alice contesta. Los silencios son exports (`plaza_empties_time`,
+  `nowhere_time`, `sitting_time`, `chords_time`, `bars_time`).
+- **Tarareo en la banca** (`_hum_on_the_bench()`): `bench_hum` solo encaja
+  con los acordes desde el segundo `bench_hum_at` del bucle de la guitarra,
+  así que espera a que llegue (una vuelta como mucho). El verso no empieza
+  hasta que termina.
+- **Poses de Alice sentada:** `sit_eyes_closed` (el tarareo y el verso),
+  `sit_look` (vuelta hacia Clara, desde que abre los ojos) y `sit_sing`. La
+  boca sigue la letra con la señal `line_sung` de `RhythmGame`
+  (`_alice_mouth()`); con los ojos cerrados y sin cantar usa
+  `sit_eyes_closed_still` (boca cerrada).
+- **Poses de Clara** (todas en `clara.aseprite`): de pie lleva la guitarra en
+  la mano al llegar (tags `hand_*`) y al hombro al irse (`shoulder_*`).
+  `_build_clara_frames()` copia esos tags sin prefijo a un `SpriteFrames` por
+  juego y `_clara_carries()` lo pone en `clara.frames`, porque `WalkingNPC`
+  pide `idle_*`/`walk_*`. No hay vista de espaldas: usa la de lado. Sentada:
+  `sit_hold_look` (mano quieta, mira a Alice), `play_sit` y las `photo_*_sit`,
+  que se cambian con `[signal arg="clara_pose:<animación>"]`. Las de
+  `CLARA_ONE_SHOTS` no se repiten.
+- **Segundo hueco** (`_the_verse()`, `_the_second_gap()`): el verso se para
+  antes de `bridge` (ver §18, `hold_section`), sin límite de tiempo y a
+  oscuras. «Seguir cantando» reanuda el minijuego (+2). «No me sale la
+  voz...» (`_voice_fails()`, +1): tres flechas sin prisa (`WaitingArrows`)
+  entran mientras Clara canta el puente (`bridge_arrow_times`); las dos
+  primeras van con ella y la última, sola, es de Alice. Al pulsarla suena
+  «...aquí estoy.» al momento y Clara sigue con el último estribillo, en un
+  solo reloj (`alice_and_chorus`). El silencio ya no resta confianza.
+- **La luz** vuelve en `night_back_time` (6 s) con la señal `night_returns`,
+  tras «Aun así, me gustó.», sin fundido a negro.
+- **Los vecinos** (`_the_neighbours()`): solo `HeadphonesGuy` y `Runner` con
+  `Toby`, lejos (`CutscenePoints/FarSpots`). El bloque se quita con
+  `neighbours_listen`.
+- **Rompecabezas** `clara_lost` (`puzzles/clara_lost.tres` + `_en`): en sus
+  tres finales Alice admite que está perdida.
+- **Despedida:** Clara se aleja sin girarse (`clara_leaving_speed`); Alice se
+  levanta y «¡Espera!» la detiene (`clara_stops`, `clara_turns`). El silbido
+  (`whistle_away_sfx`) se aleja solo y sigue cuando ella ya no se ve.
+- **Cierre** (`_the_closing()`): el silbido se apaga, Alice guarda la foto, se
+  pone los auriculares un momento y se los baja al cuello
+  (`_headphones_on_and_off()`, con `GameManager.set_headphones_on_head()`;
+  se quita con `headphones_gesture`), echa a andar y funde;
+  `closing_silence_time` en negro antes de `demo_end`. Sin voz ni texto:
+  `closing_hum` (vacío) recupera un tarareo suyo.
+- **Audio:** el de Sonido, en `audio/music/clara_v5/`.
+  `clara_v5_provisional/` ya no se usa.
+
 ## 18. Minijuego de ritmo: «El verso» (`scenes/plaza_scene/rhythm/`)
 
 **Estado (2026-12-14):** jugable con el audio definitivo de Sonido y el
@@ -3808,6 +3921,12 @@ la escena asigna `GameManager.clara_verse_accuracy = accuracy` y **suma**
 `confidence_gain` a `GameManager.clara_confidence`. Sincroniza con el reloj de audio: posición del clip que
 suena + `AudioServer.get_time_since_last_mix()` − `get_output_latency()`,
 nunca con el `delta` de `_process` (salvo en la entrada).
+
+`hold_section` (v5; vacío = canción seguida) para la canción justo antes de
+esa sección del chart y emite `held`; `continue_song()` la reanuda con las
+flechas cruzando el carril entero, y `stop_here()` la termina con lo cantado
+hasta ahí. Un chart sin `notes` solo se escucha, con su letra,
+y suena en el acto. `line_sung(is_singing)` avisa de cada línea de la letra.
 
 **Acierto y fallo** (cada nota responde al momento, sin medias):
 - **Audio:** un acierto deja la voz clara de Alice a 0 dB y el tarareo

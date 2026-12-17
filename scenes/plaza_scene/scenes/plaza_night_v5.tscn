@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/plaza_scene/scenes/plaza_night.tscn" id="1_night"]
+[ext_resource type="Script" path="res://scenes/plaza_scene/scenes/plaza_night_v5.gd" id="2_script"]
+
+[node name="PlazaNight" instance=ExtResource("1_night")]
+script = ExtResource("2_script")
+opening_data = "res://audio/music/clara_v5/opening.json"
+verse_chart = "res://audio/music/clara_v5/el_verso_v5.json"
+
+[node name="CrowdLeavesFrom" type="Marker2D" parent="CutscenePoints"]
+position = Vector2(525, 430)
+
+[node name="CrowdLeavesTo" type="Marker2D" parent="CutscenePoints"]
+position = Vector2(515, 760)
+
+[node name="ClaraGone" type="Marker2D" parent="CutscenePoints"]
+position = Vector2(690, 530)
+
+[node name="FarSpots" type="Node2D" parent="CutscenePoints"]
+
+[node name="HeadphonesGuy" type="Marker2D" parent="CutscenePoints/FarSpots"]
+position = Vector2(568, 590)
+
+[node name="Runner" type="Marker2D" parent="CutscenePoints/FarSpots"]
+position = Vector2(585, 668)
+
+[node name="Toby" type="Marker2D" parent="CutscenePoints/FarSpots"]
+position = Vector2(604, 672)
+
+[node name="RunnerLeavesTo" type="Marker2D" parent="CutscenePoints/FarSpots"]
+position = Vector2(760, 720)

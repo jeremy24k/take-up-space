@@ -1,0 +1,10 @@
+clara: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde. #id:8b7
+clara: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo. #id:8b8
+join alice (neutral) leftmost
+alice: ¿De verdad? #id:8b9
+clara: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes. #id:8ba
+leave alice
+[signal arg="clara_pose:photo_write_sit"]
+(La chica le pide la foto un momento y escribe una dirección por detrás.) #id:8bb
+[signal arg="clara_pose:photo_hold_sit"]
+clara: Dile que vas de mi parte. #id:8bc

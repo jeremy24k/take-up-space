@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AnxietyPuzzleData" format=3]
+
+[ext_resource type="Script" uid="uid://bx3wq21hnovh" path="res://global/anxiety_puzzle/anxiety_puzzle_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://scenes/plaza_scene/puzzles/clara_lost_en.tres" id="2_en"]
+
+[resource]
+script = ExtResource("1_data")
+phrases = {
+"basic": PackedStringArray("No sé.", "Me", "perdí."),
+"truth": PackedStringArray("No", "sé cómo", "volver.")
+}
+extra_words = PackedStringArray("perdón", "Wilson", "sola")
+prompt = "¿Se lo cuento todo, Alice? ¿O solo lo básico?"
+time_limit = 16.0
+mistake_penalty = 2.0
+translations = {
+"en": ExtResource("2_en")
+}

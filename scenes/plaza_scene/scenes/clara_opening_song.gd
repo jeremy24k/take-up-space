@@ -19,7 +19,19 @@ extends AudioStreamPlayer
 ## After get_it_right(): the same note has just sounded, right. Every time.
 signal right_note_sounded
 
+## A gap: Clara has stopped singing and playing, and only Alice's hum goes on.
+signal gap_started
+## The hum is over, and the song with it.
+signal gap_ended
+
 const SILENT_DB := -80.0
+## How fast her voice and guitar go when she stops, unless the gap says
+## otherwise ("voice_fade", "guitar_fade").
+const GAP_FADE_TIME := 0.5
+## Starting in the middle ("start_at" in the data) the song fades in.
+const START_FADE_TIME := 2.0
+## Alice's hum, alone once Clara has stopped.
+const HUM_ALONE_DB := -3.0
 ## Swap of guitars, in amplitude (both are identical there).
 const SWAP_TIME := 0.04
 ## The swap happens this much before the bar line.
@@ -38,6 +50,16 @@ var _groups: Array[Dictionary] = []
 var _fail_at: Array[float] = []
 ## Times the song has started again, and the last position, to notice it.
 var _loops: int = 0
+## The gaps she may leave (opening.json): {at, end, hum, hum_at, notes}, and
+## the one she will (leave_gap()), in song_clock() time.
+var _gaps: Array[Dictionary] = []
+var _gap: Dictionary = {}
+var _in_gap: bool = false
+var _hum: AudioStreamPlayer
+var _tail: AudioStreamPlayer
+## Her voice and her guitar, 1 to 0 in the gap.
+var _voice_level: float = 1.0
+var _guitar_level: float = 1.0
 var _last_position: float = 0.0
 var _tracks: AudioStreamSynchronized
 var _getting_it_wrong: bool = false
@@ -83,10 +105,25 @@ func start(data_path: String) -> bool:
 		_groups.append({"notes": notes, "can_fail": bool(group.get("can_fail", false)),
 			"best": bool(group.get("best", false))})
 	_groups.sort_custom(func(a, b): return a.notes[0].t < b.notes[0].t)
-	_apply_guitars()
+	_gaps.clear()
+	for gap in data.get("gaps", []):
+		var notes: Array[Dictionary] = []
+		for note in gap.notes:
+			notes.append({"t": float(note.t), "dir": String(note.dir)})
+		_gaps.append({"at": float(gap.at), "end": float(gap.end), "hum": String(gap.get("hum", "")),
+			"hum_at": float(gap.get("hum_at", gap.at)), "fail_at": float(gap.get("fail_at", -1.0)),
+			"voice_fade": float(gap.get("voice_fade", GAP_FADE_TIME)),
+			"guitar_at": float(gap.get("guitar_at", gap.at)),
+			"guitar_fade": float(gap.get("guitar_fade", GAP_FADE_TIME)),
+			"tail": String(gap.get("tail", "")), "tail_at": float(gap.get("tail_at", gap.at)),
+			"notes": notes})
+	_gaps.sort_custom(func(a, b): return a.at < b.at)
+	var start_at := float(data.get("start_at", 0.0))
+	_set_clara_level(0.0 if start_at > 0.0 else 1.0, 0.0 if start_at > 0.0 else 1.0)
 	stream = _tracks
 	bus = &"Music"
-	play()
+	play(start_at)
+	_last_position = start_at
 	return true
 
 # =========================
@@ -141,6 +178,42 @@ func upcoming_groups(after: float, count: int) -> Array[Dictionary]:
 		turn += 1
 	return found
 
+## The gaps that start within the next turn of the song, at least `after`
+## seconds away, soonest first, in song_clock() time.
+func upcoming_gaps(after: float) -> Array[Dictionary]:
+	var from := song_clock() + after
+	var found: Array[Dictionary] = []
+	for gap in _gaps:
+		var shift := ceilf((from - gap.at) / _length()) * _length()
+		var notes: Array[Dictionary] = []
+		for note in gap.notes:
+			notes.append({"t": note.t + shift, "dir": note.dir})
+		found.append({"at": gap.at + shift, "end": gap.end + shift, "hum": gap.hum,
+			"hum_at": gap.hum_at + shift,
+			"fail_at": gap.fail_at + shift if gap.fail_at >= 0.0 else -1.0,
+			"voice_fade": gap.voice_fade, "guitar_at": gap.guitar_at + shift,
+			"guitar_fade": gap.guitar_fade, "tail": gap.tail, "tail_at": gap.tail_at + shift,
+			"notes": notes})
+	found.sort_custom(func(a, b): return a.at < b.at)
+	return found
+
+## Clara will stop in this gap (one of upcoming_gaps()). The song does not
+## come back after it.
+func leave_gap(gap: Dictionary) -> void:
+	_gap = gap
+	for old: AudioStreamPlayer in [_hum, _tail]:
+		if old:
+			old.queue_free()
+	_hum = _gap_player(gap.hum)
+	_tail = _gap_player(gap.tail)
+
+func _gap_player(path: String) -> AudioStreamPlayer:
+	var clip := AudioStreamPlayer.new()
+	clip.stream = load(path) as AudioStream if ResourceLoader.exists(path) else null
+	clip.bus = bus
+	add_child(clip)
+	return clip
+
 func has_groups() -> bool:
 	return has_bars() and not _groups.is_empty()
 
@@ -173,12 +246,53 @@ func fade_to(db: float, time: float) -> void:
 func _process(delta: float) -> void:
 	if not playing:
 		return
-	song_clock()
+	_follow_gap(song_clock(), delta)
+	if not playing:
+		return
 	_follow_bars(get_playback_position())
 	var target := 1.0 if _wrong_on else 0.0
 	if _wrong_level != target:
 		_wrong_level = move_toward(_wrong_level, target, delta / SWAP_TIME)
 		_apply_guitars()
+
+## The tracks keep running, silent, in the gap: they are the clock.
+func _follow_gap(now: float, delta: float) -> void:
+	if not _in_gap and _voice_level < 1.0:
+		var level := move_toward(_voice_level, 1.0, delta / START_FADE_TIME)
+		_set_clara_level(level, level)
+	if _gap.is_empty():
+		return
+	_play_once(_hum, _gap.hum_at, HUM_ALONE_DB, now)
+	# Her guitar dying away, as loud as the song. Of any length: it has its own
+	# player, so it goes on under Alice and after the gap ends.
+	_play_once(_tail, _gap.tail_at, volume_db, now)
+	if now < _gap.at:
+		return
+	if not _in_gap:
+		_in_gap = true
+		gap_started.emit()
+	if _voice_level > 0.0 or _guitar_level > 0.0:
+		_set_clara_level(move_toward(_voice_level, 0.0, delta / maxf(_gap.voice_fade, 0.01)),
+			move_toward(_guitar_level, 0.0, delta / maxf(_gap.guitar_fade, 0.01))
+				if now >= _gap.guitar_at else _guitar_level)
+	if now >= _gap.end:
+		_gap = {}
+		stop()
+		gap_ended.emit()
+
+## A clip of the gap, from its time on. Catches up if a frame came late.
+func _play_once(clip: AudioStreamPlayer, at: float, db: float, now: float) -> void:
+	if clip.stream == null or clip.has_meta(&"played") or now < at:
+		return
+	clip.set_meta(&"played", true)
+	clip.volume_db = db
+	clip.play(clampf(now - at, 0.0, clip.stream.get_length()))
+
+func _set_clara_level(voice: float, guitar: float) -> void:
+	_voice_level = voice
+	_guitar_level = guitar
+	_tracks.set_sync_stream_volume(VOICE, _to_db(voice))
+	_apply_guitars()
 
 func _follow_bars(pos: float) -> void:
 	var now := _bar_at(pos)
@@ -217,8 +331,8 @@ func _bar_at(pos: float) -> int:
 	return -1
 
 func _apply_guitars() -> void:
-	_tracks.set_sync_stream_volume(GUITAR, _to_db(1.0 - _wrong_level))
-	_tracks.set_sync_stream_volume(GUITAR_WRONG, _to_db(_wrong_level))
+	_tracks.set_sync_stream_volume(GUITAR, _to_db((1.0 - _wrong_level) * _guitar_level))
+	_tracks.set_sync_stream_volume(GUITAR_WRONG, _to_db(_wrong_level * _guitar_level))
 
 ## AudioStreamSynchronized takes -60..12 dB; below it the track is silent.
 func _to_db(amplitude: float) -> float:
