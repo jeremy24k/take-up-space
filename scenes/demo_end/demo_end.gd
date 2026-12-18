@@ -23,6 +23,8 @@ const COVER_ALPHA: float = 0.3
 @onready var to_be_continued: Label = $Center/Box/ToBeContinued
 @onready var thanks: Label = $Center/Box/Thanks
 @onready var comment: Label = $Center/Box/Comment
+## Title of the song that plays here (Alice's, whole), small in the corner.
+@onready var song_title: Label = $SongTitle
 @onready var options_box: VBoxContainer = $Center/Box/Options
 ## In the order they are listed. Their Spanish text is set in the scene; the
 ## label shows it translated.
@@ -35,10 +37,12 @@ var _accepting: bool = false
 # =========================
 # Lifecycle
 # =========================
-## Black screen after Leo's store. Alice's reflection already played on the
-## way here (FadeTransition interlude from leo_store.gd), so this shows
-## "Continuará..." (Lía's scene is next and does not exist yet) over the
+## Black screen after Clara's scene. Its closing lines already played on the
+## way here (FadeTransition interlude from plaza_night.gd), so this shows
+## "Continuará..." (Rosa's scene is next and does not exist yet) over the
 ## dimmed cover, then the thanks, then two options: play again or close.
+## Alice's song plays once, whole (SceneAudio, no loop), then silence. The
+## screen never closes by itself, so nothing cuts it but the player.
 func _ready() -> void:
 	# In a browser the game cannot close its own tab: no "Salir" there.
 	if OS.has_feature("web"):
@@ -46,7 +50,7 @@ func _ready() -> void:
 		options.erase($Center/Box/Options/Quit)
 	for label in options:
 		_option_names.append(label.text)
-	for node: CanvasItem in [to_be_continued, thanks, comment, options_box]:
+	for node: CanvasItem in [to_be_continued, thanks, comment, options_box, song_title]:
 		node.modulate.a = 0.0
 	_refresh()
 	await get_tree().create_timer(START_DELAY).timeout
@@ -56,6 +60,7 @@ func _ready() -> void:
 	tween.tween_interval(THANKS_DELAY)
 	tween.tween_property(thanks, "modulate:a", 1.0, THANKS_FADE)
 	tween.parallel().tween_property(comment, "modulate:a", 1.0, THANKS_FADE)
+	tween.parallel().tween_property(song_title, "modulate:a", 1.0, THANKS_FADE)
 	tween.tween_property(options_box, "modulate:a", 1.0, OPTIONS_FADE)
 	await tween.finished
 	_accepting = true
@@ -78,13 +83,16 @@ func _move(step: int) -> void:
 	SoundManager.play_sfx(MOVE_SOUND)
 	_refresh()
 
+## Either way the song fades out together with the screen.
 func _choose() -> void:
 	_accepting = false
+	SoundManager.set_music(null)
 	if options[_selected] == $Center/Box/Options/Restart:
 		GameManager.reset()
 		Dialogic.VAR.reset()
 		FadeTransition.transition_to_scene(RESTART_SCENE)
 	else:
+		await FadeTransition.fade_out()
 		AppExit.quit_game()
 
 ## The selected option is white and framed by arrows; the other is dim.

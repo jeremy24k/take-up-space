@@ -1,0 +1,31 @@
+clara: Oye... ¿lo de antes? #id:872
+join alice (scared) leftmost
+alice: (se tensa) Lo siento. No quería... #id:873
+clara: ¡No, tranquila! #id:874
+clara: (acomoda la guitarra sobre las piernas) En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí. #id:875
+update alice (nervous)
+alice: (la mira un momento) No estabas desafinando... #id:876
+clara: ¿Ah, no? #id:877
+update alice (neutral)
+alice: Bueno... no mucho. #id:878
+clara: (se ríe) Fiuuu. Qué alivio. Mi reputación sigue intacta. #id:879
+update alice (relaxed)
+alice: (sonríe apenas) #id:87a
+[wait time="1.2"]
+clara: ¿Te gusta esa canción? #id:87b
+- «Es mi favorita.» #id:818
+	update alice (nervous)
+	alice: Es... mi favorita. #id:87c
+	[signal arg="clara_confidence:1"]
+- «Sí.» #id:87d
+	update alice (neutral)
+	alice: Sí. #id:87e
+	clara: ¿Mucho? #id:87f
+	update alice (nervous)
+	alice: ...Es mi favorita. #id:880
+- Asentir, sin decir nada #id:881
+	update alice (neutral)
+	alice: (asiente) #id:882
+	clara: ¿Mucho? #id:883
+	alice: (asiente otra vez, más rápido) #id:884
+	[signal arg="clara_think:favorite"]

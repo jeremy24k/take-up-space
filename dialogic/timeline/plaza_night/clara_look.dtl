@@ -1,0 +1,29 @@
+clara: (bajito, sin dejar de mirarla) Mira. No están aquí para juzgarte. #id:837
+[signal arg="neighbours_cheer"]
+(El chico asiente una vez, como quien dice "estuvo bien". Toby mueve la cola. El heladero aplaude dos veces, despacito, como para no romper nada.) #id:838
+join alice (nervous) leftmost
+- Sostenerles la mirada un segundo #id:839
+	alice: (no baja la vista. Un segundo. Dos.) #id:83a
+	update alice (relaxed)
+	alice: (y entonces, sin pedirle permiso, le sale una sonrisa.) #id:83b
+	[signal arg="clara_confidence:1"]
+- Bajar la vista al suelo #id:83c
+	update alice (worried)
+	alice: (baja la vista al suelo. Le arde la cara.) #id:83d
+	[signal arg="toby_comes"]
+	(Toby se acerca y le apoya el hocico en la rodilla. Pesa. Está caliente. Como esta tarde.) #id:83e
+	update alice (relaxed)
+	alice: (y aunque no quiere, se le escapa una sonrisa. Pequeña. Pero se le escapa.) #id:83f
+leave alice
+[signal arg="clara_photo"]
+(Clic.) #id:840
+join alice (shocked) leftmost
+alice: (parpadea) ¿Q-qué...? #id:841
+clara: (agita la foto mientras se revela) Perdona. Tenía que guardar esa cara. #id:842
+[signal arg="neighbours_leave"]
+(En la foto, Alice sonríe con los auriculares en el cuello. Detrás, borroso, se ve a un perro moviendo la cola.) #id:843
+clara: (se la da) Mírala cuando vuelvas a pensar que no puedes hacer cosas difíciles. #id:844
+update alice (nervous)
+alice: (la toma con las dos manos. No sabe qué decir.) ...Gracias. #id:845
+[signal arg="clara_gives_photo"]
+leave alice

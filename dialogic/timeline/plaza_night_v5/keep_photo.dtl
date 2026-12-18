@@ -1,0 +1,6 @@
+join alice (nervous) leftmost
+alice: ¿Me... me la puedo quedar? #id:8ab
+clara: Claro. Guárdala. Así tendrás pruebas de que una noche saliste de casa y pasaron cosas interesantes. #id:8ac
+[signal arg="clara_gives_photo"]
+update alice (relaxed)
+alice: (se ríe suavemente) #id:8ad

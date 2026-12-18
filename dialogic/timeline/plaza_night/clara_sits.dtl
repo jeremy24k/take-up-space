@@ -1,0 +1,32 @@
+(Alguien se sienta en la otra punta de la banca. Deja una funda de guitarra en el suelo, con cuidado.) #id:80c
+clara: Perdona. ¿Te importa si me siento? Es la única banca sin palomas. #id:80d
+join alice (nervous) leftmost
+alice: (niega con la cabeza. No la mira.) #id:80e
+clara: Tú eres la de la tercera nota. #id:80f
+update alice (scared)
+alice: P-perdón. No quería... se me salió. #id:810
+clara: ¿Perdón por qué? Tenías razón. Llevo un mes tocándola mal y nadie se había dado cuenta. #id:811
+update alice (shocked)
+clara: (la mira con curiosidad) ¿Te la sabes? Esa canción no la conoce nadie. #id:812
+- «Un poco...» #id:813
+	update alice (nervous)
+	alice: Un poco... #id:814
+	clara: ¿Un poco? Sabías qué nota iba sin ver la guitarra. #id:815
+	alice: Eso... eso no es saberla. #id:816
+	clara: Para mí, sí. #id:817
+- «Es mi favorita.» #id:818
+	update alice (nervous)
+	alice: Es... es mi favorita. #id:819
+	clara: (abre mucho los ojos) ¿En serio? La mía también. Pensé que era la única en el mundo. #id:81a
+	update alice (relaxed)
+	alice: (casi sonríe) ...Ya somos dos. #id:81b
+	[signal arg="clara_confidence:1"]
+	[signal arg="clara_think:favorite"]
+- Quedarse callada, mirando las manos #id:81c
+	update alice (worried)
+	alice: (no dice nada. Se mira las manos.) #id:81d
+	(La chica no insiste. Se recuesta en la banca y mira el cielo un rato, como si tuvieran todo el tiempo del mundo.) #id:81e
+	clara: No te preocupes. Yo tampoco hablaba con extraños. Luego me volví una extraña que canta en la calle, imagínate. #id:81f
+	update alice (relaxed)
+	alice: (se le escapa un resoplido que casi es una risa) #id:820
+	[signal arg="clara_confidence:-1"]

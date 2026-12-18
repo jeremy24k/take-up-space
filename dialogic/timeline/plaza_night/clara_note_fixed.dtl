@@ -1,0 +1,5 @@
+(La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.) #id:806
+[signal arg="alice_looks_down"]
+join alice (nervous) leftmost
+alice: (se pone roja.) #id:807
+[signal arg="alice_flees"]

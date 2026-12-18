@@ -1,0 +1,7 @@
+clara: La aprendí hace bastante tiempo. Así que nunca recuerdo cómo tocarla bien. #id:889
+join alice (neutral) leftmost
+alice: A mí me gusta como la tocas. #id:88a
+clara: (levanta una ceja, sorprendida) ¿Sí? #id:88b
+update alice (shocked)
+alice: Quiero decir... la canción. #id:88c
+clara: Sí, sí. No te preocupes. Creo que te entendí. #id:88d

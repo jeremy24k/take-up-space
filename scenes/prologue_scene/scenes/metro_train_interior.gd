@@ -27,6 +27,22 @@ extends Node2D
 @export var ambience_silence_db: float = -40.0
 
 # =========================
+# Headphones song configuration
+# =========================
+@export_group("Headphones Song")
+## What Alice thinks while her song plays, one cloud per line. It is the song
+## Clara plays later in the plaza: the player should know it by then.
+@export var song_thoughts: Array[String] = ["Otra vez esta.", "...Siempre esta."]
+## How long the song plays alone before the first thought.
+@export var song_lead_time: float = 1.5
+## Pause between one thought and the next.
+@export var song_thought_gap: float = 0.6
+## Base reading time of each thought (plus a little per character).
+@export var song_thought_hold: float = 1.5
+## Volume the song fades down to, with the picture, before stopping.
+@export var song_silence_db: float = -60.0
+
+# =========================
 # Awakening configuration
 # =========================
 @export_group("Awakening")
@@ -62,6 +78,9 @@ signal player_woke_up
 @onready var dark_filter: CanvasModulate = $LightsContainer/DarkFilter
 @onready var exit_light: PointLight2D = $LightsContainer/ExitLight
 @onready var train_ambience: AudioStreamPlayer = $TrainAmbience
+## Its stream, bus and volume are set on the node. Without a stream the whole
+## song moment is skipped.
+@onready var headphones_song: AudioStreamPlayer = $HeadphonesSong
 @onready var npcs: Node2D = $Train/NPCS
 @onready var worker_npc: WalkingNPC = $Train/NPCS/WorkerNPC
 @onready var worker_collision: CollisionShape2D = $Train/NPCS/WorkerNPC/CollisionShape2D
@@ -121,6 +140,7 @@ func _fall_asleep(seated_player: Player) -> void:
 	# go from her neck to her head: she shuts the world out and dozes off.
 	await seat_thought_trigger.show_thought(seated_player)
 	GameManager.set_headphones_on_head(true)
+	await _listen_to_song()
 
 	# 2. Alice starts to nod off.
 	await get_tree().create_timer(sleepy_delay).timeout
@@ -136,6 +156,8 @@ func _fall_asleep(seated_player: Player) -> void:
 	tween.tween_property(self, "shake_intensity", 0.0, darkening_duration)
 	if train_ambience.stream:
 		tween.tween_property(train_ambience, "volume_db", ambience_silence_db, darkening_duration)
+	if headphones_song.playing:
+		tween.tween_property(headphones_song, "volume_db", song_silence_db, darkening_duration)
 	lights_container.fade_out_lights(darkening_duration)
 
 	await tween.finished
@@ -143,6 +165,7 @@ func _fall_asleep(seated_player: Player) -> void:
 	# The sudden silence is what sells the cut.
 	if train_ambience.playing:
 		train_ambience.stop()
+	headphones_song.stop()
 
 	player_fell_asleep.emit()
 
@@ -150,6 +173,23 @@ func _fall_asleep(seated_player: Player) -> void:
 	_setup_awakening_mode()
 	await _wake_up(seated_player)
 
+# =========================
+# Headphones song
+# =========================
+## Her song comes in through the headphones and she recognises it. No fade-in:
+## the tune starts almost at once. It keeps playing when this returns, and
+## fades out with the picture. The thoughts set how long she stays awake: the
+## fade must not start before the chorus's best known line ends (6.1 s).
+func _listen_to_song() -> void:
+	if headphones_song.stream == null:
+		return
+	headphones_song.play()
+
+	await get_tree().create_timer(song_lead_time).timeout
+	for i in song_thoughts.size():
+		if i > 0:
+			await get_tree().create_timer(song_thought_gap).timeout
+		await ThoughtBox.say([song_thoughts[i]] as Array[String], false, song_thought_hold)
 
 # =========================
 # Awakening sequence

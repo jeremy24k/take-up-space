@@ -1,9 +1,10 @@
 {
 	"title": "El verso",
-	"comment": "Sonido: stems of 'Ocupar espacio (Edit)', chorus 43.15-71.5 s + bridge 154.5-186.5 s of the master, joined at 28.35 s. All clips start at 0 and last 60.35 s. Notes sit on accented sung syllables (onset analysis of the voice); the performance is slightly rubato, so they follow the voice, not a fixed grid. Lyrics are what is actually sung in the recording.",
+	"comment": "Sonido: stems of 'Ocupar espacio (Edit)'. Master ranges: 38.11-139.25 s straight through at 0 (guitar lead-in, chorus 1, verse 2, chorus 2 and the first half of the bridge); 154.25-169.45 s at 101.96 (the instrumental between them is left out: the only join, two bars from 'estoy' to 'Y si ocupo', as the beat asks, with her breath kept); last chorus 171.90-200.95 s, same offset. Clara's last chord falls on 'No soy' (89.85) and rings out by itself. The last chorus is sung in the take but its guitar barely plays there, so the guitar is chorus 1's own (40.42-71.75 s), slowed 2.8 % to follow the voice; it comes back one bar before she sings. The very last guitar stop rings out with an added tail. Lyrics and word times were checked with a transcription of the isolated voice. Notes sit on sung syllables (onsets of the voice), not on a fixed grid; the three in the guitar interlude sit on its attacks. Difficulty climbs: chorus 1 teaches (sparse, directions come in repeats), verse 2 is denser and never repeats a direction, chorus 2 is denser still and goes there and back between lanes (no quick pairs), the bridge rests, and the last chorus tightens phrase by phrase to two quick pairs (0.51 s, two different lanes; never under 0.5, where the hit windows would overlap) and one clear last note. Voice and hum are silent in the lead-in.",
 	"bpm": 101.7,
 	"travel": 2.4,
-	"end": 60.35,
+	"end": 151.66,
+	"intro_offset": 5.04,
 	"clips": [
 		{
 			"role": "voice",
@@ -23,142 +24,458 @@
 	],
 	"sections": [
 		{
-			"t": 28.0,
+			"t": 5.04,
+			"name": "chorus",
+			"travel": 3.0,
+			"travel_end": 2.8
+		},
+		{
+			"t": 40.25,
+			"name": "verse_2",
+			"travel": 2.7,
+			"travel_end": 2.5
+		},
+		{
+			"t": 60.6,
+			"name": "chorus_2",
+			"travel": 2.5,
+			"travel_end": 2.3
+		},
+		{
+			"t": 89.72,
 			"name": "bridge",
 			"travel": 3.4,
 			"a_cappella": true
+		},
+		{
+			"t": 117.1,
+			"name": "last_chorus",
+			"travel": 2.3,
+			"travel_end": 2.0
 		}
 	],
 	"notes": [
 		{
-			"t": 3.02,
+			"t": 8.08,
 			"dir": "right"
 		},
 		{
-			"t": 4.58,
+			"t": 10.82,
+			"dir": "right"
+		},
+		{
+			"t": 13.14,
 			"dir": "up"
 		},
 		{
-			"t": 6.21,
+			"t": 16.77,
+			"dir": "up"
+		},
+		{
+			"t": 19.34,
+			"dir": "right"
+		},
+		{
+			"t": 21.42,
+			"dir": "right"
+		},
+		{
+			"t": 24.56,
+			"dir": "up"
+		},
+		{
+			"t": 27.2,
+			"dir": "up"
+		},
+		{
+			"t": 30.53,
 			"dir": "down"
 		},
 		{
-			"t": 9.68,
-			"dir": "up"
+			"t": 33.36,
+			"dir": "down"
 		},
 		{
-			"t": 11.42,
-			"dir": "right"
-		},
-		{
-			"t": 14.29,
-			"dir": "up"
-		},
-		{
-			"t": 16.37,
+			"t": 35.98,
 			"dir": "left"
 		},
 		{
-			"t": 19.45,
-			"dir": "down"
-		},
-		{
-			"t": 21.61,
-			"dir": "right"
-		},
-		{
-			"t": 23.58,
-			"dir": "down"
-		},
-		{
-			"t": 25.48,
-			"dir": "right"
-		},
-		{
-			"t": 30.14,
-			"dir": "up"
-		},
-		{
-			"t": 33.83,
+			"t": 38.32,
 			"dir": "left"
 		},
 		{
-			"t": 40.99,
-			"dir": "down"
-		},
-		{
-			"t": 48.88,
+			"t": 42.54,
 			"dir": "up"
 		},
 		{
-			"t": 51.78,
+			"t": 44.14,
+			"dir": "right"
+		},
+		{
+			"t": 46.82,
 			"dir": "down"
 		},
 		{
-			"t": 56.0,
+			"t": 48.47,
 			"dir": "left"
+		},
+		{
+			"t": 50.71,
+			"dir": "up"
+		},
+		{
+			"t": 52.42,
+			"dir": "right"
+		},
+		{
+			"t": 53.61,
+			"dir": "left"
+		},
+		{
+			"t": 54.76,
+			"dir": "down"
+		},
+		{
+			"t": 56.5,
+			"dir": "up"
+		},
+		{
+			"t": 57.59,
+			"dir": "right"
+		},
+		{
+			"t": 60.85,
+			"dir": "left"
+		},
+		{
+			"t": 62.89,
+			"dir": "right"
+		},
+		{
+			"t": 64.28,
+			"dir": "left"
+		},
+		{
+			"t": 66.43,
+			"dir": "up"
+		},
+		{
+			"t": 67.76,
+			"dir": "down"
+		},
+		{
+			"t": 68.82,
+			"dir": "up"
+		},
+		{
+			"t": 70.93,
+			"dir": "right"
+		},
+		{
+			"t": 72.49,
+			"dir": "left"
+		},
+		{
+			"t": 73.58,
+			"dir": "right"
+		},
+		{
+			"t": 74.98,
+			"dir": "down"
+		},
+		{
+			"t": 77.09,
+			"dir": "up"
+		},
+		{
+			"t": 79.3,
+			"dir": "left"
+		},
+		{
+			"t": 80.29,
+			"dir": "up"
+		},
+		{
+			"t": 81.53,
+			"dir": "right"
+		},
+		{
+			"t": 82.86,
+			"dir": "down"
+		},
+		{
+			"t": 84.28,
+			"dir": "left"
+		},
+		{
+			"t": 85.44,
+			"dir": "down"
+		},
+		{
+			"t": 86.7,
+			"dir": "right"
+		},
+		{
+			"t": 91.03,
+			"dir": "down"
+		},
+		{
+			"t": 93.25,
+			"dir": "up"
+		},
+		{
+			"t": 97.93,
+			"dir": "right"
+		},
+		{
+			"t": 104.01,
+			"dir": "left"
+		},
+		{
+			"t": 105.57,
+			"dir": "up"
+		},
+		{
+			"t": 110.46,
+			"dir": "right"
+		},
+		{
+			"t": 113.64,
+			"dir": "down"
+		},
+		{
+			"t": 116.13,
+			"dir": "left"
+		},
+		{
+			"t": 122.28,
+			"dir": "right"
+		},
+		{
+			"t": 123.63,
+			"dir": "up"
+		},
+		{
+			"t": 125.8,
+			"dir": "right"
+		},
+		{
+			"t": 127.22,
+			"dir": "down"
+		},
+		{
+			"t": 129.88,
+			"dir": "left"
+		},
+		{
+			"t": 130.5,
+			"dir": "up"
+		},
+		{
+			"t": 132.02,
+			"dir": "right"
+		},
+		{
+			"t": 133.31,
+			"dir": "down"
+		},
+		{
+			"t": 134.59,
+			"dir": "left"
+		},
+		{
+			"t": 135.63,
+			"dir": "up"
+		},
+		{
+			"t": 136.78,
+			"dir": "right"
+		},
+		{
+			"t": 137.73,
+			"dir": "down"
+		},
+		{
+			"t": 139.07,
+			"dir": "up"
+		},
+		{
+			"t": 139.97,
+			"dir": "left"
+		},
+		{
+			"t": 141.25,
+			"dir": "right"
+		},
+		{
+			"t": 141.76,
+			"dir": "down"
+		},
+		{
+			"t": 142.69,
+			"dir": "up"
+		},
+		{
+			"t": 143.56,
+			"dir": "left"
+		},
+		{
+			"t": 144.81,
+			"dir": "right"
+		},
+		{
+			"t": 145.31,
+			"dir": "down"
+		},
+		{
+			"t": 146.1,
+			"dir": "left"
+		},
+		{
+			"t": 146.97,
+			"dir": "up"
 		}
 	],
 	"lyrics": [
 		{
-			"t": 0.0,
-			"end": 4.0,
+			"t": 5.04,
+			"end": 9.04,
 			"text": "Pero hoy voy a ocupar espacio,"
 		},
 		{
-			"t": 4.6,
-			"end": 8.45,
+			"t": 9.64,
+			"end": 13.49,
 			"text": "un poquito, solo un poco, nada más."
 		},
 		{
-			"t": 9.45,
-			"end": 13.55,
+			"t": 14.49,
+			"end": 18.59,
 			"text": "No es que grite, no es que gane, no es que baile:"
 		},
 		{
-			"t": 14.1,
-			"end": 18.55,
+			"t": 19.14,
+			"end": 23.59,
 			"text": "es que el mundo no me ha dado mi lugar."
 		},
 		{
-			"t": 18.65,
-			"end": 22.8,
+			"t": 23.69,
+			"end": 27.84,
 			"text": "Y cuando el ruido me obliga a esconderme,"
 		},
 		{
-			"t": 22.85,
-			"end": 26.6,
+			"t": 27.89,
+			"end": 31.64,
 			"text": "yo me quedo en blanco sin poder hablar."
 		},
 		{
-			"t": 28.85,
-			"end": 32.05,
+			"t": 41.77,
+			"end": 44.64,
+			"text": "No es que odie a la gente, ¿sabes?,"
+		},
+		{
+			"t": 46.03,
+			"end": 49.06,
+			"text": "es que me aterra lo que dirán."
+		},
+		{
+			"t": 50.63,
+			"end": 54.28,
+			"text": "Cuando noto que todos me miran,"
+		},
+		{
+			"t": 54.61,
+			"end": 60.75,
+			"text": "siento que voy a reventar."
+		},
+		{
+			"t": 60.77,
+			"end": 65.0,
+			"text": "Pero hoy voy a ocupar espacio,"
+		},
+		{
+			"t": 65.43,
+			"end": 69.45,
+			"text": "un poquito, solo un poco, nada más."
+		},
+		{
+			"t": 70.03,
+			"end": 74.32,
+			"text": "No es que grite, no es que gane, no es que baile:"
+		},
+		{
+			"t": 74.67,
+			"end": 79.05,
+			"text": "es que el mundo no me ha dado mi lugar."
+		},
+		{
+			"t": 79.07,
+			"end": 83.6,
+			"text": "Y cuando el ruido me obliga a esconderme,"
+		},
+		{
+			"t": 83.67,
+			"end": 89.6,
+			"text": "yo me quedo en blanco sin poder hablar."
+		},
+		{
+			"t": 89.68,
+			"end": 91.65,
 			"text": "No soy un fantasma,"
 		},
 		{
-			"t": 33.85,
-			"end": 37.15,
+			"t": 91.93,
+			"end": 93.72,
 			"text": "no soy un error,"
 		},
 		{
-			"t": 38.85,
-			"end": 42.9,
+			"t": 93.75,
+			"end": 99.0,
 			"text": "solo soy yo, aquí estoy."
 		},
 		{
-			"t": 46.3,
-			"end": 50.1,
+			"t": 102.54,
+			"end": 106.11,
 			"text": "Y si ocupo un poquito de este aire,"
 		},
 		{
-			"t": 51.0,
-			"end": 54.75,
+			"t": 107.64,
+			"end": 111.22,
 			"text": "quizás yo también pueda respirar."
 		},
 		{
-			"t": 55.75,
-			"end": 59.95,
+			"t": 112.56,
+			"end": 117.17,
 			"text": "Y aunque me aterra, lo intento... lo intento."
+		},
+		{
+			"t": 120.0,
+			"end": 124.32,
+			"text": "Pero hoy voy a ocupar espacio,"
+		},
+		{
+			"t": 124.78,
+			"end": 128.85,
+			"text": "un poquito, solo un poco, nada más."
+		},
+		{
+			"t": 129.52,
+			"end": 133.95,
+			"text": "No es que grite, no es que gane, no es que baile:"
+		},
+		{
+			"t": 134.28,
+			"end": 138.78,
+			"text": "es que el mundo no me ha dado mi lugar."
+		},
+		{
+			"t": 138.81,
+			"end": 143.45,
+			"text": "Y cuando el ruido me obliga a esconderme,"
+		},
+		{
+			"t": 143.5,
+			"end": 148.76,
+			"text": "yo me quedo en blanco sin poder hablar."
 		}
 	]
 }

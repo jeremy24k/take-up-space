@@ -1,0 +1,21 @@
+{
+	"title": "Alice fills the gap and Clara holds the song",
+	"comment": "alice_aqui_estoy and last_chorus_clara on one clock, so the guitar comes in on the beat after Alice. Start it on the last arrow. Sections: alice, clara (turn the light to Clara there).",
+	"clips": [
+		{"role": "guitar", "stream": "res://audio/music/clara_v5/alice_aqui_estoy.ogg", "at": 0.0},
+		{"role": "guitar", "stream": "res://audio/music/clara_v5/last_chorus_clara.ogg", "at": 4.29}
+	],
+	"sections": [
+		{"t": 0.0, "name": "alice"},
+		{"t": 4.29, "name": "clara"}
+	],
+	"lyrics": [
+		{"t": 0.0, "end": 4.0, "text": "...aquí estoy."},
+		{"t": 8.01, "end": 14.76, "text": "Pero hoy voy a ocupar espacio,"},
+		{"t": 15.21, "end": 19.66, "text": "un poquito, solo un poco, nada más."},
+		{"t": 19.81, "end": 23.56, "text": "No es que grite, no es que gane, no es que baile:"},
+		{"t": 23.66, "end": 27.56, "text": "es que el mundo no me ha dado mi lugar."},
+		{"t": 27.71, "end": 32.16, "text": "Y cuando el ruido me obliga a esconderme,"},
+		{"t": 32.26, "end": 35.86, "text": "yo me quedo en blanco sin poder hablar."}
+	]
+}

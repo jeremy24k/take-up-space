@@ -17,14 +17,21 @@
 [ext_resource type="Texture2D" uid="uid://cd0cj73bhbbf7" path="res://scenes/street_scenes/assets/vehicles.aseprite" id="16_gmla7"]
 [ext_resource type="Texture2D" uid="uid://bwk5rfy862mec" path="res://global/character_shadow.aseprite" id="18_ia8eo"]
 [ext_resource type="PackedScene" path="res://scenes/plaza_scene/scenes/animated_fountain.tscn" id="animated_fountain"]
+[ext_resource type="PackedScene" uid="uid://lyy266imbjlm" path="res://global/npcs/scenes/base_npc.tscn" id="base_npc"]
+[ext_resource type="SpriteFrames" uid="uid://dq3sddgd3xjnu" path="res://global/npcs/assets/pedestrian_blonde.aseprite" id="blonde_frames"]
 [ext_resource type="PackedScene" path="res://global/boundary_area.tscn" id="boundary"]
+[ext_resource type="SpriteFrames" uid="uid://dwrka3qhnp3n7" path="res://global/npcs/assets/clara.aseprite" id="clara_frames"]
+[ext_resource type="Script" uid="uid://ce1gq8ulk0b1v" path="res://global/cutscene_nav.gd" id="cutscene_nav"]
+[ext_resource type="SpriteFrames" uid="uid://h2un0q7k8ctb" path="res://global/npcs/assets/dog.aseprite" id="dog_frames"]
 [ext_resource type="Texture2D" uid="uid://ce3f22m4k30bk" path="res://scenes/street_scenes/assets/ice_cream_van.aseprite" id="ice_cream_van"]
-[ext_resource type="AudioStream" uid="uid://ceorx60otlpee" path="res://audio/music/clara_guitar_loop.ogg" id="night_music"]
 [ext_resource type="Script" uid="uid://ocymv5l17c4o" path="res://scenes/plaza_scene/scenes/plaza_night.gd" id="night_script"]
+[ext_resource type="SpriteFrames" uid="uid://dum8sljyaxier" path="res://global/npcs/assets/pedestrian_red_cap.aseprite" id="red_cap_frames"]
 [ext_resource type="AudioStream" uid="uid://dhsjekmtaqff3" path="res://audio/ambience/plaza_night.ogg" id="sa_ambience"]
 [ext_resource type="Script" uid="uid://bhjya0xxq40ab" path="res://global/scene_audio.gd" id="sa_script"]
 [ext_resource type="Script" uid="uid://jlujeredis18" path="res://global/spawn_point.gd" id="spawn_point"]
+[ext_resource type="SpriteFrames" uid="uid://dd4rrauffdfq0" path="res://global/npcs/assets/sporty_girl.aseprite" id="sporty_girl_frames"]
 [ext_resource type="PackedScene" path="res://global/lights/street_lamp.tscn" id="street_lamp"]
+[ext_resource type="PackedScene" uid="uid://cx8j2wfhq5n3t" path="res://global/npcs/scenes/walking_npc.tscn" id="walking_npc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4frjd"]
 texture = ExtResource("1_axu3w")
@@ -6002,6 +6009,64 @@ region_rect = Rect2(17, 14, 71, 58)
 [node name="NPCS" type="Node2D" parent="MiddleLayer" unique_id=1736100001]
 y_sort_enabled = true
 
+[node name="Clara" parent="MiddleLayer/NPCS" unique_id=1736100101 instance=ExtResource("walking_npc")]
+position = Vector2(762, 404)
+frames = ExtResource("clara_frames")
+metadata/_edit_group_ = true
+
+[node name="Audience" type="Node2D" parent="MiddleLayer/NPCS" unique_id=1736100102]
+y_sort_enabled = true
+
+[node name="ListenerBlonde" parent="MiddleLayer/NPCS/Audience" unique_id=1736100103 instance=ExtResource("walking_npc")]
+position = Vector2(774, 436)
+frames = ExtResource("blonde_frames")
+metadata/_edit_group_ = true
+
+[node name="ListenerMan" parent="MiddleLayer/NPCS/Audience" unique_id=1736100104 instance=ExtResource("base_npc")]
+position = Vector2(729, 414)
+column_npc = 20
+metadata/_edit_group_ = true
+
+[node name="ListenerWoman" parent="MiddleLayer/NPCS/Audience" unique_id=1736100105 instance=ExtResource("base_npc")]
+position = Vector2(794, 416)
+column_npc = 21
+metadata/_edit_group_ = true
+
+[node name="Neighbours" type="Node2D" parent="MiddleLayer/NPCS" unique_id=1736100120]
+y_sort_enabled = true
+
+[node name="HeadphonesGuy" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100121 instance=ExtResource("base_npc")]
+position = Vector2(333, 502)
+column_npc = 4
+metadata/_edit_group_ = true
+
+[node name="IceCreamMan" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100122 instance=ExtResource("base_npc")]
+position = Vector2(1057, 905)
+column_npc = 22
+metadata/_edit_group_ = true
+
+[node name="Runner" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100123 instance=ExtResource("walking_npc")]
+position = Vector2(122, 162)
+frames = ExtResource("sporty_girl_frames")
+move_animation = "run"
+metadata/_edit_group_ = true
+
+[node name="Toby" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100124 instance=ExtResource("walking_npc")]
+position = Vector2(140, 170)
+frames = ExtResource("dog_frames")
+move_animation = "run"
+metadata/_edit_group_ = true
+
+[node name="StrollerCap" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100125 instance=ExtResource("walking_npc")]
+position = Vector2(198, 890)
+frames = ExtResource("red_cap_frames")
+metadata/_edit_group_ = true
+
+[node name="StrollerBlonde" parent="MiddleLayer/NPCS/Neighbours" unique_id=1736100126 instance=ExtResource("walking_npc")]
+position = Vector2(60, 584)
+frames = ExtResource("blonde_frames")
+metadata/_edit_group_ = true
+
 [node name="SuperiorLayer" type="Node2D" parent="." unique_id=1405832917]
 z_index = 2
 
@@ -6208,8 +6273,6 @@ shape = SubResource("RectangleShape2D_u5wad")
 [node name="SceneAudio" type="Node" parent="." unique_id=1689936149]
 script = ExtResource("sa_script")
 ambience = ExtResource("sa_ambience")
-music = ExtResource("night_music")
-music_volume_db = -12.0
 
 [node name="SubwayEntranceBody" type="StaticBody2D" parent="." unique_id=1356122243]
 position = Vector2(1200, 1207.5)
@@ -6217,10 +6280,15 @@ position = Vector2(1200, 1207.5)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SubwayEntranceBody" unique_id=2030902181]
 shape = SubResource("RectangleShape2D_subway_body")
 
+[node name="CutsceneNav" type="Node2D" parent="." unique_id=1736100106]
+script = ExtResource("cutscene_nav")
+bounds = Rect2(-64, 0, 1536, 1500)
+agent_radius = 8.0
+
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=1736100003]
 
 [node name="FromMetro" type="Marker2D" parent="SpawnPoints" unique_id=1736100004]
-position = Vector2(1200, 1112)
+position = Vector2(1125, 1112)
 script = ExtResource("spawn_point")
 walk_in = true
 direction = 0
@@ -6228,13 +6296,13 @@ direction = 0
 [node name="CutscenePoints" type="Node2D" parent="." unique_id=1736100010]
 
 [node name="AliceBench" type="Marker2D" parent="CutscenePoints" unique_id=1736100011]
-position = Vector2(88, 662)
+position = Vector2(324, 512)
 
 [node name="ClaraBenchSeat" type="Marker2D" parent="CutscenePoints" unique_id=1736100012]
-position = Vector2(88, 690)
+position = Vector2(345, 512)
 
 [node name="ClaraSingSpot" type="Marker2D" parent="CutscenePoints" unique_id=1736100013]
-position = Vector2(820, 380)
+position = Vector2(762, 404)
 
 [node name="HeadphonesGuy" type="Marker2D" parent="CutscenePoints" unique_id=1736100014]
 position = Vector2(333, 502)
@@ -6256,6 +6324,41 @@ position = Vector2(60, 584)
 
 [node name="ToRosaCafe" type="Marker2D" parent="CutscenePoints" unique_id=1736100020]
 position = Vector2(528, 1108)
+
+[node name="CrowdEdge" type="Marker2D" parent="CutscenePoints" unique_id=1736100107]
+position = Vector2(748, 462)
+
+[node name="ClaraEntry" type="Marker2D" parent="CutscenePoints" unique_id=1736100109]
+position = Vector2(620, 530)
+
+[node name="ClaraBenchFront" type="Marker2D" parent="CutscenePoints" unique_id=1736100150]
+position = Vector2(345, 530)
+
+[node name="ClaraTurnsBack" type="Marker2D" parent="CutscenePoints" unique_id=1736100151]
+position = Vector2(420, 530)
+
+[node name="ListenSpots" type="Node2D" parent="CutscenePoints" unique_id=1736100140]
+
+[node name="HeadphonesGuy" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100141]
+position = Vector2(312, 482)
+
+[node name="IceCreamMan" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100142]
+position = Vector2(336, 480)
+
+[node name="Runner" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100143]
+position = Vector2(360, 482)
+
+[node name="Toby" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100144]
+position = Vector2(358, 528)
+
+[node name="StrollerCap" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100145]
+position = Vector2(380, 520)
+
+[node name="StrollerBlonde" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100146]
+position = Vector2(292, 522)
+
+[node name="TobyAtKnee" type="Marker2D" parent="CutscenePoints/ListenSpots" unique_id=1736100147]
+position = Vector2(334, 523)
 
 [editable path="MiddleLayer/Player"]
 [editable path="MapBoundaries/BoundaryLeft"]

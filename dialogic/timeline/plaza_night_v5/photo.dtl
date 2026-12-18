@@ -1,0 +1,13 @@
+clara: Oye. Esta vez no desafiné, ¿verdad? #id:8a4
+join alice (relaxed) leftmost
+alice: Bueno... no mucho. #id:8a5
+leave alice
+(La chica se ríe. Alice también, sin darse cuenta.) #id:8a6
+[signal arg="clara_photo"]
+(Clic.) #id:840
+join alice (shocked) leftmost
+alice: (parpadea) ¿Una foto? #id:8a7
+clara: No todos los días encuentro a alguien que se sepa esta canción mejor que yo. #id:8a8
+clara: (agita la foto y la mira) Mira, no salió nada mal. #id:8a9
+leave alice
+(No es una sonrisa forzada ni una pose. En la foto, Alice parece estar realmente tranquila.) #id:8aa

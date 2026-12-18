@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://global/npcs/scenes/ambient_thought.tscn" id="ambient_thought"]
 [ext_resource type="Script" path="res://global/scene_audio.gd" id="sa_script"]
 [ext_resource type="AudioStream" path="res://audio/ambience/train_ride.ogg" id="sa_train"]
+[ext_resource type="AudioStream" uid="uid://bk15uwrjx3c5r" path="res://audio/music/metro_headphones_song.ogg" id="headphones_song"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8w0r3"]
 size = Vector2(31, 18)
@@ -628,6 +629,11 @@ texture = SubResource("GradientTexture2D_fvjbq")
 [node name="TrainAmbience" type="AudioStreamPlayer" parent="." unique_id=2072911592]
 stream = ExtResource("sa_train")
 bus = &"Ambience"
+
+[node name="HeadphonesSong" type="AudioStreamPlayer" parent="." unique_id=1764209351]
+stream = ExtResource("headphones_song")
+volume_db = -20.0
+bus = &"Music"
 
 [node name="ExitDoorArea" parent="." unique_id=2072911596 instance=ExtResource("10_interact")]
 position = Vector2(268, 16)
