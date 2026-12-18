@@ -44,7 +44,7 @@ extends Node2D
 ## coordinates: the room is going to be redesigned.
 
 ## Up the stairs, after the nightfall interlude: Clara's scene.
-const PLAZA_NIGHT_SCENE := "res://scenes/plaza_scene/scenes/plaza_night.tscn"
+const PLAZA_NIGHT_SCENE := "res://scenes/plaza_scene/scenes/plaza_night_v5.tscn"
 ## The Marker2D under plaza_night's SpawnPoints where she comes up.
 const PLAZA_NIGHT_SPAWN := "FromMetro"
 

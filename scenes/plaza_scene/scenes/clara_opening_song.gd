@@ -207,6 +207,14 @@ func leave_gap(gap: Dictionary) -> void:
 	_hum = _gap_player(gap.hum)
 	_tail = _gap_player(gap.tail)
 
+## The gap Clara will stop in (as leave_gap() got it), {} before and after.
+func current_gap() -> Dictionary:
+	return _gap
+
+## Seconds of one turn of the song.
+func song_length() -> float:
+	return _length()
+
 func _gap_player(path: String) -> AudioStreamPlayer:
 	var clip := AudioStreamPlayer.new()
 	clip.stream = load(path) as AudioStream if ResourceLoader.exists(path) else null

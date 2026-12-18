@@ -14,16 +14,23 @@ extends Node2D
 ## eyes and chooses.
 ##
 ## Flow:
-##   1. La cancion: Alice comes up from the metro and, when Clara comes into
-##      view, joins the back of the crowd (CutscenePoints/CrowdEdge).
-##   2. El hueco: she follows the song with the arrows, Clara stops, and what
-##      is left is her hum. They look at her and she runs off.
+##   1. La cancion: Alice comes up from the metro and the player walks her
+##      towards the music (two thoughts on the way); when Clara comes into
+##      view she joins the back of the crowd (CutscenePoints/CrowdEdge).
+##   2. El hueco: she follows the song with the arrows (with subtitles,
+##      SongSubtitles), Clara stops, and the line that goes on is Alice's.
+##      They look at her; she hurries off and the player takes her, away
+##      from everyone, to the bench at the far end (the only bench that
+##      answers, and only here).
 ##   3. La banca: the plaza empties; Clara asks if she can sit down.
 ##   4. Un momento compartido: Clara plays and Alice ends up singing.
 ##   5. El segundo hueco: the verse stops before the bridge. The choice.
-##   6. La fotografia, El Refugio: the photo and the anxiety puzzle.
+##   6. La moneda, la fotografia, El Refugio: a passer-by drops a coin, the
+##      photo, Clara packing up and the anxiety puzzle.
 ##   7. La despedida: "¡Espera!", and only then Clara's name.
-##   8. Cierre: the whistle dies away, Alice walks off; demo_end.
+##   8. Cierre: the whistle dies away; Alice turns to where Clara went
+##      ("Clara.") and the player walks her out of the plaza, west along the
+##      street, towards El Refugio; demo_end.
 ## Every place comes from a Marker2D of the scene, never from fixed
 ## coordinates.
 
@@ -38,7 +45,7 @@ const BENCH_PAUSE_TIME: float = 0.35
 ## A little before Clara is at the edge of the screen, the cutscene starts.
 const CLARA_SEEN_MARGIN := Vector2(40, 30)
 ## They end on their last frame.
-const CLARA_ONE_SHOTS: Array[String] = ["photo_give_sit", "photo_hesitate_sit"]
+const CLARA_ONE_SHOTS: Array[String] = ["photo_give_sit", "photo_hesitate_sit", "pack_sit"]
 const DEMO_END_SCENE := "res://scenes/demo_end/demo_end.tscn"
 ## Clara's name in the dialogue box: clara.dch shows {ClaraName}. Until she
 ## introduces herself (Despedida) it is "Chica de la guitarra".
@@ -60,9 +67,6 @@ const ARRIVAL_THOUGHTS: Array[String] = [
 ## the flight.
 const THOUGHT_BASE_TIME := 2.55
 const THOUGHT_CHAR_TIME := 0.03
-## The flight goes dark this long before her last thought is over.
-const FLEE_DARK_LEAD := 1.3
-const FLEE_FADE_TIME := 0.8
 ## The section of the chart Clara stops before, to leave Alice the gap.
 const GAP_SECTION := "bridge"
 const GAP_THOUGHTS: Array[String] = ["...No suena la guitarra."]
@@ -74,14 +78,34 @@ const SING_CONFIDENCE := 2
 const NO_VOICE_CONFIDENCE := 1
 ## The play-along: after the first wrong note.
 const FIRST_BREAK_THOUGHTS: Array[String] = ["¿Fui yo? ...No. Fue ella."]
+## On the way from the metro: as soon as she is up, and halfway
+## (CutscenePoints/MelodyThought, a band across the street she has to cross).
+const MUSIC_THOUGHTS: Array[String] = ["¿Música? ¿A estas horas?"]
+const MELODY_THOUGHTS: Array[String] = ["Yo conozco esa melodía..."]
 ## The first gap: the voice that is left is hers.
-const FIRST_GAP_THOUGHTS: Array[String] = ["...Esa soy yo."]
+const FIRST_GAP_THOUGHTS: Array[String] = ["Esa voz...", "...Esa soy yo."]
 const FLEE_THOUGHTS: Array[String] = ["Todos me miran.", "...Mejor me voy."]
-const SHAME_THOUGHTS: Array[String] = ["Qué vergüenza..."]
-const NOWHERE_THOUGHTS: Array[String] = ["¿Cómo voy a volver a casa ahora?", "No tengo a dónde ir."]
-const NEIGHBOURS_THOUGHTS: Array[String] = ["¿Desde cuándo están ahí?"]
-const STILL_HERE_THOUGHTS: Array[String] = ["...Y yo sigo aquí."]
+## The player takes her to the bench: when they get her back, while she
+## walks, if she goes back towards Clara, and once she is there.
+const AWAY_THOUGHTS: Array[String] = ["Lejos. Donde no me vea nadie."]
+const HEARD_THOUGHTS: Array[String] = ["Me oyeron."]
+const NOT_THAT_WAY_LINE := "No. Por ahí no."
+## A turn back says its line again only this long after the last one.
+const TURN_BACK_QUIET := 4.0
+const HIDDEN_THOUGHTS: Array[String] = ["Aquí no me ve nadie."]
+## On the bench: before the sigh, after it, and after the long silence.
+const SECRET_THOUGHTS: Array[String] = ["Nadie tenía que saber que me la sé."]
+const SHAME_THOUGHTS: Array[String] = ["Qué vergüenza, Alice..."]
+const NOWHERE_THOUGHTS: Array[String] = [
+	"Y encima, ni siquiera sé cómo volver a casa.", "No tengo a dónde ir."]
+## After the coin and what Clara says about it.
+const NOTHING_BAD_THOUGHTS: Array[String] = ["...Y no pasó nada malo."]
 const PHOTO_THOUGHTS: Array[String] = ["...Esa soy yo."]
+## Clara packing up, before "¿Te queda lejos tu casa?".
+const SHE_LEAVES_THOUGHTS: Array[String] = ["Se va.", "...Y yo, ¿qué hago ahora, Alice?"]
+## The closing: turned to where Clara went. "Clara." (with the full stop) is
+## not the same key as "Clara", her name in the dialogue box.
+const HER_NAME_THOUGHTS: Array[String] = ["Clara."]
 const WHO_THOUGHTS: Array[String] = ["De parte de... ¿quién?"]
 ## Thoughts at the end of a menu branch: the timeline asks for them with
 ## [signal arg="clara_think:<key>"] and they play once it has ended.
@@ -92,11 +116,17 @@ const BRANCH_THOUGHTS := {
 # =========================
 # Map edges
 # =========================
-## Every second time Alice walks into a map edge (any of them) she thinks
-## this instead of that edge's own line, so the edges don't repeat the same
-## thought. Only valid before she sits with Clara: after that the edges will
-## need other lines (she knows where Rosa's cafe is).
+## What Alice thinks at a map edge depends on when (_edge_lines()). On her
+## way to the music the edges take turns with EDGE_SECOND_LINE, so the same
+## thought is not repeated.
+const ARRIVAL_EDGE_LINE := "¿Y si voy a ver quién canta? Solo a ver."
 const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien canta."
+const FLEE_EDGE_LINE := "¿Y a dónde voy, si no sé volver?"
+## On her way to El Refugio: towards the metro (BoundaryEntry or its mouth,
+## CutscenePoints/MetroMouth), and anywhere else; the latter also when she
+## has been walking round a while.
+const METRO_CLOSED_LINE := "El metro ya cerró, Alice."
+const NEAR_LINE := "Clara dijo que estaba cerca..."
 
 # =========================
 # Audio
@@ -108,33 +138,58 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 @export_file("*.json") var opening_data: String = "res://audio/music/clara_v5/opening.json"
 ## After the hum, before Alice knows it was hers.
 @export var first_gap_beat: float = 1.2
+## While her voice is the one left in the first gap: notes rising from her
+## head (Arte, animation "rise"; the fading is in the pixels). The bottom of
+## the art goes this far from her feet (her crown, a little to one side).
+@export var singing_notes: SpriteFrames = preload("res://global/effects/singing_notes.aseprite")
+@export var singing_notes_offset: Vector2 = Vector2(5, -28)
 ## The voice gets louder as Alice gets closer to Clara.
 @export var opening_far_db: float = -18.0
 @export var opening_near_db: float = 0.0
 @export var opening_far_distance: float = 900.0
 @export var opening_near_distance: float = 200.0
-## The way she hurries off from the crowd: round the fountain (straight there
-## is too short to hurry) to the farthest bench.
-@export var flee_path: PackedVector2Array = [
-	Vector2(722, 630), Vector2(650, 770), Vector2(500, 690), Vector2(345, 535)]
+## The band across the street of CutscenePoints/MelodyThought (centred on
+## it): every way up from the metro crosses it.
+@export var melody_thought_size: Vector2 = Vector2(1400, 40)
+
+@export_group("The flight")
+## The first steps away from the crowd, before the player has her: west
+## along the walk, away from Clara and towards the far bench.
+@export var flee_path: PackedVector2Array = [Vector2(600, 540)]
 ## She walks this slowly while the player reads Clara calling her back, and
 ## never goes so far that less than `flee_reserve` px of the way are left for
-## the two thoughts.
+## the two thoughts (she walks those at the pace that ends the way with them).
 @export var flee_slow_speed: float = 32.0
-@export var flee_reserve: float = 430.0
+@export var flee_reserve: float = 80.0
+## Nearer than this to Clara she turns back ("No. Por ahí no."), to the last
+## place she was clear of it, in turn_back_time.
+@export var flee_back_radius: float = 170.0
+@export var turn_back_time: float = 0.4
+## This near the front of the far bench (AliceBench, a step down), she sits.
+@export var bench_reach: float = 34.0
+## If she has not found it in this long, the camera shows it for a moment
+## (and again every time this long goes by).
+@export var flee_hint_time: float = 20.0
+@export var hint_look_time: float = 1.2
 
 @export_group("On the bench")
-## Clara playing the opening, very softly, while she talks.
+## Clara playing the opening, softly, while she talks.
 @export var soft_guitar: AudioStream = preload("res://audio/music/clara_guitar_loop.ogg")
-@export var soft_guitar_db: float = -10.0
-## Alice's first hum on the bench, over Clara's guitar. It fits the chords
-## only from this second of soft_guitar's loop, so it waits for it, after at
-## least bench_hum_wait.
+@export var soft_guitar_db: float = -5.0
+## Alice's first hum on the bench, over Clara's guitar: one turn of
+## soft_guitar's loop long (Sonido), from this second of the loop on, so it
+## waits for it, after at least bench_hum_wait. bench_hum_db is lower than
+## the guitar because it goes through the SFX bus (0 dB) and the guitar
+## through Music (-2 dB): she is 1 dB over it.
 @export var bench_hum: AudioStream = preload("res://audio/music/clara_v5/bench_hum.ogg")
-@export var bench_hum_db: float = -10.0
-## A little before 1.1, where it fits: the position comes in steps.
-@export var bench_hum_at: float = 1.04
+@export var bench_hum_db: float = -7.0
+## Her voice starts 0.06 s into the clip and fits the chord at 1.10 (Sonido):
+## 0.96 lands it there, give or take a frame (the position comes in steps).
+@export var bench_hum_at: float = 0.96
 @export var bench_hum_wait: float = 1.5
+## The hum starts again on every turn of the loop, on that same chord, until
+## the player moves on; then it fades out in this long.
+@export var bench_hum_out_time: float = 1.5
 ## The camera looks this far below the bench, so the menus (middle of the
 ## screen) do not cover their faces.
 @export var bench_camera_drop: float = 48.0
@@ -151,7 +206,7 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 
 @export_group("The verse")
 @export var rhythm_scene: PackedScene = preload("res://scenes/plaza_scene/rhythm/rhythm_game.tscn")
-@export var singer_light_scene: PackedScene = preload("res://scenes/plaza_scene/rhythm/singer_light.tscn")
+@export var bench_light_scene: PackedScene = preload("res://scenes/plaza_scene/rhythm/bench_light.tscn")
 @export_file("*.json") var verse_chart: String = "res://audio/music/clara_v5/el_verso_v5.json"
 ## The silence after the guitar stops, and the look between the two thoughts.
 @export var gap_silence_time: float = 3.0
@@ -178,27 +233,35 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 ## The bench guitar fades out this long before the verse starts on its own
 ## guitar lead-in.
 @export var soft_guitar_out_time: float = 1.0
-## Smallest radius of her light while singing: in the dark she must show
-## even with no streak.
-@export var verse_light_min_radius: float = 30.0
-
-## Alice opens her eyes and sees Clara waiting: a soft light of her own
-## (radius, energy, seconds to grow), brighter when the guitar comes back.
-@export var clara_light_radius: float = 58.0
-@export var clara_light_energy: float = 0.7
-@export var clara_light_time: float = 2.0
+## One light for the two of them (BenchLight): on Alice while she sings with
+## her eyes closed; when she opens them and sees Clara waiting, it moves this
+## far towards holding both (1: all the way), and all the way when the guitar
+## comes back.
+## "...aquí estoy": the light goes back to Alice alone, this big (0..1).
+@export_range(0.0, 1.0) var alone_answer_level: float = 0.45
 @export_range(0.0, 1.0) var clara_waiting_level: float = 0.6
 
-@export_group("Neighbours")
-## The two people who heard them from far away. Nothing before or after
-## mentions them: off, the scene goes straight to the photo.
-@export var neighbours_listen: bool = true
-## Where the camera goes to show them, from its place over the bench.
-@export var neighbours_camera_shift: Vector2 = Vector2(95, 45)
-@export var neighbours_leave_time: float = 3.0
+@export_group("The coin")
+## A passer-by (Neighbours/StrollerCap) walks past in front of the bench,
+## from CutscenePoints/PasserbyFrom to PasserbyTo, without stopping, and
+## tosses a coin into Clara's gig bag (CoinSpot) on the way.
+## The soft bag (Arte), open on the ground at CoinSpot while she is on the
+## bench: "open" there, then gone when she picks it up (pack_sit).
+@export var gig_bag_frames: SpriteFrames = preload("res://global/npcs/assets/clara_gig_bag.aseprite")
+## Where in the bag the coin lands (the red lining, below the open flap).
+@export var coin_in_bag_shift: Vector2 = Vector2(3, 0)
+@export var coin_sfx: AudioStream = preload("res://audio/sfx/coin_in_guitar_case.ogg")
+@export var coin_db: float = -13.0
+@export var passerby_speed: float = 50.0
+@export var coin_toss_time: float = 0.35
+## From the coin to Clara's line, the passer-by still walking away.
+@export var after_coin_time: float = 1.2
 
 ## Clara about to give the photo back, stopping, and the beat after it.
 @export var hesitate_time: float = 2.0
+## Clara packing up before "¿Te queda lejos tu casa?": a silence, with Alice
+## looking at her while Clara zips the guitar into the bag (pack_sit).
+@export var packing_time: float = 2.5
 
 @export_group("The goodbye")
 ## Clara whistling as she leaves (Sonido): it moves away and dies out by
@@ -220,17 +283,33 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 
 @export_group("The closing")
 ## Before she walks off, Alice puts her headphones on for a moment and takes
-## them down again. Off: she just stays closing_stay_time.
-@export var headphones_gesture: bool = true
+## them down again. Off (the user's choice, 2026-12-17: it may read as a bug):
+## she just stays closing_stay_time.
+@export var headphones_gesture: bool = false
 ## The beat before it, how long they stay on, and the beat after it (the
 ## change itself is instant).
 @export var headphones_before_time: float = 1.5
 @export var headphones_on_time: float = 2.0
 @export var headphones_after_time: float = 1.0
 @export var closing_stay_time: float = 2.0
-@export var closing_steps_time: float = 3.0
+## The beat before "Clara.", turned to where she went.
+@export var turn_to_her_time: float = 0.8
+## The way out to El Refugio: CutscenePoints/RefugioExit, a box this big on
+## the sidewalk of the street that leaves the plaza to the west. Once in it
+## she walks on, out of the plaza, walk_off_distance px.
+@export var exit_size: Vector2 = Vector2(36, 60)
+@export var walk_off_distance: float = 60.0
+## This near the metro (CutscenePoints/MetroMouth, in front of its mouth and
+## where she came up) she turns back.
+@export var metro_radius: float = 70.0
+## After this long walking round: NEAR_LINE and the camera shows the way out
+## for a moment (again every time this long goes by), this far into the
+## plaza from it, so the camera does not look past the edge of the map.
+@export var wander_hint_time: float = 30.0
+@export var exit_look_shift: Vector2 = Vector2(140, -10)
+@export var closing_steps_time: float = 1.5
 @export var closing_walk_speed: float = 42.0
-@export var closing_dark_time: float = 3.5
+@export var closing_dark_time: float = 2.5
 ## Off for now (the user's choice): a hum of hers while she walks, the last
 ## thing to fade. To bring it back, set the clip here.
 @export var closing_hum: AudioStream
@@ -240,7 +319,12 @@ const EDGE_SECOND_LINE := "Afuera solo hay frío. Allá, por lo menos, alguien c
 @export var closing_silence_time: float = 2.0
 @export_group("")
 
-enum Stage { WAITING, MEETING, VERSE, QUESTION, GOODBYE, ENDING }
+## FLEEING and LEAVING: the player has Alice (to the bench, out of the plaza).
+enum Stage { WAITING, MEETING, FLEEING, VERSE, QUESTION, GOODBYE, ENDING, LEAVING }
+
+## She sat down on the far bench; she reached the way out to El Refugio.
+signal bench_reached
+signal plaza_left
 
 var _stage: Stage = Stage.WAITING
 var _edge_touches: int = 0
@@ -258,11 +342,22 @@ var _opening: ClaraOpeningSong
 ## Night tint and lamp energies, to bring them back after the verse.
 var _night_color: Color
 var _lamp_energy: Dictionary = {}
-## Clara's own light in the last chorus (null until then).
-var _clara_light: SingerLight
-var _alice_light: SingerLight
+var _light: BenchLight
+## Alice's hum on the bench goes round while this is on.
+var _humming: bool = false
 ## The choice of the second gap.
 var _keeps_singing: bool = false
+## While the player has her: the last place she was clear of where she must
+## not go (she is walked back there), how near Clara she may go, and when
+## the camera next shows her the way.
+var _last_safe: Vector2
+var _back_radius: float = 0.0
+var _hint_at: float = INF
+var _quiet_until: float = 0.0
+var _melody_trigger: ThoughtTrigger
+## The passer-by's coin, at Clara's feet until she gets up.
+var _coin: Sprite2D
+var _gig_bag: AnimatedSprite2D
 ## Alice's eyes are closed (the hum and the first part of the verse).
 var _eyes_closed: bool = false
 ## SpriteFrames by how she carries the guitar (_clara_carries()).
@@ -280,9 +375,10 @@ var _whistle_away: AudioStreamPlayer
 @onready var clara: WalkingNPC = $MiddleLayer/NPCS/Clara
 @onready var audience: Node2D = $MiddleLayer/NPCS/Audience
 @onready var listener_blonde: WalkingNPC = $MiddleLayer/NPCS/Audience/ListenerBlonde
+## The people of the day plaza: all of them hidden, except StrollerCap, who
+## comes by with the coin.
 @onready var neighbours: Node2D = $MiddleLayer/NPCS/Neighbours
-@onready var toby: WalkingNPC = $MiddleLayer/NPCS/Neighbours/Toby
-@onready var far_spots: Node2D = $CutscenePoints/FarSpots
+@onready var passerby: WalkingNPC = $MiddleLayer/NPCS/Neighbours/StrollerCap
 @onready var night_filter: CanvasModulate = $LightsContainer/NightFilter
 @onready var street_lamps: Node2D = $LightsContainer/StreetLamps
 
@@ -299,22 +395,37 @@ func _ready() -> void:
 			GameManager.add_item(item_id)
 	# She lost her phone: the headphones stay around her neck until the closing.
 	GameManager.set_headphones_on_head(false)
-	_place_at_spawn_point()
 	_setup_map_edges()
 	_set_the_stage()
 	_hide_neighbours()
+	_add_melody_thought()
 	_start_opening_song()
+	_arrive()
 
 ## Alice arrives at the Marker2D under SpawnPoints that the previous scene
 ## asked for (GameManager.take_spawn_point()); by default FromMetro, where
-## she walks up out of the metro entrance (SpawnPoint.walk_in).
-func _place_at_spawn_point() -> void:
+## she walks up out of the metro entrance (SpawnPoint.walk_in). Once she is
+## up, she hears the music.
+func _arrive() -> void:
 	var point_name := GameManager.take_spawn_point()
 	if point_name.is_empty():
 		point_name = "FromMetro"
 	var point := get_node_or_null("SpawnPoints/" + point_name) as Marker2D
 	if point:
-		SpawnPoint.arrive(player, point, Vector2.UP)
+		await SpawnPoint.arrive(player, point, Vector2.UP)
+	if _stage == Stage.WAITING:
+		ThoughtBox.say(MUSIC_THOUGHTS)
+
+## Halfway to the music. It waits for "¿Música?" if that is still up.
+func _add_melody_thought() -> void:
+	_melody_trigger = preload("res://global/thought_trigger.tscn").instantiate()
+	_melody_trigger.thought_lines.assign(MELODY_THOUGHTS)
+	_melody_trigger.wait_for_current = true
+	var band := RectangleShape2D.new()
+	band.size = melody_thought_size
+	(_melody_trigger.get_node("CollisionShape2D") as CollisionShape2D).shape = band
+	add_child(_melody_trigger)
+	_melody_trigger.global_position = _point("MelodyThought")
 
 ## Clara plays standing, facing the plaza; the crowd looks at her.
 func _set_the_stage() -> void:
@@ -336,21 +447,25 @@ func _point(point_name: String) -> Vector2:
 # =========================
 # Map edges
 # =========================
-## Each BoundaryArea keeps its own line (set in the scene); on every second
-## touch it says EDGE_SECOND_LINE instead. "interacted" fires before the
+## The lines set on the BoundaryAreas in plaza_night.tscn are v3's: here
+## each touch gets its line from _edge_lines(). "interacted" fires before the
 ## edge reads thought_lines, so swapping them here is in time.
 func _setup_map_edges() -> void:
 	for edge in map_boundaries.get_children():
 		if edge is BoundaryArea:
-			var own_lines: Array[String] = edge.thought_lines.duplicate()
-			edge.interacted.connect(_on_edge_touched.bind(edge, own_lines))
+			edge.interacted.connect(_on_edge_touched.bind(edge))
 
-func _on_edge_touched(edge: BoundaryArea, own_lines: Array[String]) -> void:
+func _on_edge_touched(edge: BoundaryArea) -> void:
 	_edge_touches += 1
-	if _edge_touches % 2 == 0:
-		edge.thought_lines.assign([EDGE_SECOND_LINE])
-	else:
-		edge.thought_lines.assign(own_lines)
+	edge.thought_lines.assign([_edge_line(edge)])
+
+func _edge_line(edge: BoundaryArea) -> String:
+	match _stage:
+		Stage.FLEEING:
+			return FLEE_EDGE_LINE
+		Stage.LEAVING:
+			return METRO_CLOSED_LINE if edge.name == "BoundaryEntry" else NEAR_LINE
+	return EDGE_SECOND_LINE if _edge_touches % 2 == 0 else ARRIVAL_EDGE_LINE
 
 # =========================
 # Opening song
@@ -372,9 +487,10 @@ func _update_opening_volume() -> void:
 	var k := inverse_lerp(opening_far_distance, opening_near_distance, distance)
 	_opening.volume_db = lerpf(opening_far_db, opening_near_db, clampf(k, 0.0, 1.0))
 
-## Alice follows the song and the player with the arrows. Clara gets one note
-## wrong; some phrases later she stops, singing and playing, and the arrows
-## go on: what is left is Alice's hum. Nothing warns the player. If they do
+## Alice follows the song and the player with the arrows, with the lyrics
+## below (SongSubtitles). Clara gets one note wrong; some phrases later she
+## stops, singing and playing, and the arrows go on: what is left is Alice's
+## voice, and the subtitle turns hers. Nothing warns the player. If they do
 ## nothing, everything goes on just the same.
 func _follow_the_song() -> void:
 	var follow := FollowAlong.new()
@@ -386,17 +502,38 @@ func _follow_the_song() -> void:
 		_opening.fade_to(ClaraOpeningSong.SILENT_DB, 1.0)
 		_clara_hand_still("play_stand")
 		return
+	var subtitles := SongSubtitles.new()
+	add_child(subtitles)
+	subtitles.setup(_opening, opening_data)
 	await follow.broke
 	await get_tree().create_timer(follow.break_time).timeout
 	_think(FIRST_BREAK_THOUGHTS)
 	await _opening.gap_started
+	# Clara stops: the camera goes to Alice, whose voice goes on.
 	_clara_hand_still("play_stand")
+	_look_back_at_alice()
+	var notes := _notes_over_alice()
 	await _opening.gap_ended
+	if notes:
+		notes.queue_free()
 	follow.leave()
 	get_tree().create_timer(1.0).timeout.connect(follow.queue_free)
-	_look_back_at_alice()
 	await get_tree().create_timer(first_gap_beat).timeout
 	await _think(FIRST_GAP_THOUGHTS)
+
+## On the player (it moves with her), over her own sprite.
+func _notes_over_alice() -> AnimatedSprite2D:
+	if singing_notes == null or not singing_notes.has_animation(&"rise"):
+		return null
+	var notes := AnimatedSprite2D.new()
+	notes.sprite_frames = singing_notes
+	notes.centered = false
+	var size := singing_notes.get_frame_texture(&"rise", 0).get_size()
+	notes.position = singing_notes_offset - Vector2(size.x * 0.5, size.y)
+	notes.z_index = 1
+	player.add_child(notes)
+	notes.play(&"rise")
+	return notes
 
 func _look_at_clara(time: float) -> void:
 	_camera_moving = true
@@ -413,8 +550,16 @@ func _look_back_at_alice() -> void:
 # 1. Llegada a la plaza
 # =========================
 func _physics_process(_delta: float) -> void:
-	if _stage == Stage.WAITING and not player.is_control_locked and _clara_on_screen():
-		_meet_clara()
+	if player.is_control_locked:
+		return
+	match _stage:
+		Stage.WAITING:
+			if _clara_on_screen():
+				_meet_clara()
+		Stage.FLEEING:
+			_watch_the_flight()
+		Stage.LEAVING:
+			_watch_the_way_out()
 
 func _clara_on_screen() -> bool:
 	var on_screen := get_viewport().get_canvas_transform() * clara.global_position
@@ -426,6 +571,7 @@ func _clara_on_screen() -> bool:
 func _meet_clara() -> void:
 	_stage = Stage.MEETING
 	player.lock_control()
+	_melody_trigger.set_deferred("monitoring", false)
 	_opening.fade_to(opening_near_db, 1.2)
 	await player.pan_camera_to(clara.global_position + Vector2(0, 30), 1.2)
 	await _talk("arrival")
@@ -443,8 +589,7 @@ func _meet_clara() -> void:
 	await _a_shared_moment()
 	await _the_verse()
 	await _after_the_song()
-	if neighbours_listen:
-		await _the_neighbours()
+	await _the_coin()
 	await _the_photo()
 	await _the_way_home()
 	await _the_goodbye()
@@ -472,37 +617,116 @@ func _flee_speed(left: float) -> float:
 		return flee_slow_speed * clampf((left - flee_reserve) / 40.0, 0.0, 1.0)
 	return _flee_hurry_speed
 
-## Seconds from the first of these thoughts until the screen starts to go dark.
-func _flee_dark_at() -> float:
-	var time := -FLEE_DARK_LEAD
-	for line in FLEE_THOUGHTS:
+## Seconds these thoughts are up, one after the other (ThoughtBox.say).
+func _thoughts_time(lines: Array[String]) -> float:
+	var time := 0.0
+	for line in lines:
 		time += THOUGHT_BASE_TIME + tr(line).length() * THOUGHT_CHAR_TIME
 	return time
 
-## She thinks it while she walks, and the screen goes dark with her still
-## walking, near the end of the last thought. A short black, and she is
-## already sitting on the farthest bench.
+## She thinks it while she walks the rest of flee_path; then the player has
+## her and takes her to the far bench (_watch_the_flight()).
 func _flee_to_bench() -> void:
-	_think(FLEE_THOUGHTS)
-	_flee_hurry_speed = _stroll_left / (_flee_dark_at() + FLEE_FADE_TIME + 0.4)
-	await get_tree().create_timer(_flee_dark_at()).timeout
-	await FadeTransition.fade_out(FLEE_FADE_TIME)
-	await _thoughts_gone()
+	_flee_hurry_speed = maxf(_stroll_left / _thoughts_time(FLEE_THOUGHTS), flee_slow_speed)
+	await _think(FLEE_THOUGHTS)
 	_strolling = false
 	await get_tree().process_frame
+	_last_safe = player.global_position
+	# Never so near that she would have to turn back where she stands.
+	_back_radius = minf(flee_back_radius,
+		player.global_position.distance_to(clara.global_position) - 24.0)
+	_hint_at = _now() + flee_hint_time
+	_stage = Stage.FLEEING
+	player.unlock_control()
+	_flight_thoughts()
+	await bench_reached
+
+func _flight_thoughts() -> void:
+	await _think(AWAY_THOUGHTS)
+	await _pause(0.6)
+	await _thoughts_gone()
+	if _stage == Stage.FLEEING:
+		await _think(HEARD_THOUGHTS)
+
+## Every physics frame while the player has her on the way to the bench.
+func _watch_the_flight() -> void:
+	var at := player.global_position
+	if at.distance_to(_bench_front()) <= bench_reach:
+		_sit_down_alone()
+		return
+	var from_clara := at.distance_to(clara.global_position)
+	if from_clara < _back_radius:
+		_turn_back(NOT_THAT_WAY_LINE)
+		return
+	if from_clara > _back_radius + 16.0:
+		_last_safe = at
+	if _now() >= _hint_at:
+		_hint_at = _now() + flee_hint_time
+		_show_the_way(_bench_front())
+
+## In front of the far bench, on the paving, a step down from the seat.
+func _bench_front() -> Vector2:
+	return Vector2(_point("AliceBench").x, _point("ClaraBenchFront").y)
+
+## "Aquí no me ve nadie." She steps back onto the seat (as Clara does) and
+## sits. The plaza, behind her, off screen: Clara and her listeners go.
+func _sit_down_alone() -> void:
+	_stage = Stage.MEETING
+	player.lock_control()
+	await _walk_player(_bench_front())
+	await _thoughts_gone()
+	_think(HIDDEN_THOUGHTS)
+	_seat_on_bench(player, true)
+	player.face_direction(Vector2.DOWN)
+	player.play_animation_backwards("walk_front", "idle_front")
+	var step := create_tween()
+	step.tween_property(player, "global_position", _point("AliceBench"), BENCH_STEP_TIME)
+	await step.finished
+	# Facing right first: the seated poses are drawn turned to Clara.
+	player.face_direction(Vector2.RIGHT)
+	player.play_animation("sit_down", "idle_front")
+	await _look_at_bench(1.2)
+	await _thoughts_gone()
 	_opening.stop()
 	_set_npc_active(clara, false)
 	for listener in audience.get_children():
 		if listener != listener_blonde:
 			_set_npc_active(listener, false)
-	player.global_position = _point("AliceBench")
-	# Facing right first: the seated poses are drawn turned to Clara.
-	player.face_direction(Vector2.RIGHT)
-	player.play_animation("sit_down", "idle_front")
-	_seat_on_bench(player, true)
-	await get_tree().create_timer(0.6).timeout
-	await _look_at_bench(0.05)
-	await FadeTransition.fade_in(0.8)
+	bench_reached.emit()
+
+## Where she must not go: walked back to the last place she was clear of it,
+## thinking `line` on the way (not again if she keeps trying: only after
+## TURN_BACK_QUIET seconds).
+func _turn_back(line: String) -> void:
+	var stage := _stage
+	player.lock_control()
+	if _now() >= _quiet_until:
+		ThoughtBox.say([line])
+	_quiet_until = _now() + TURN_BACK_QUIET
+	var back := _last_safe - player.global_position
+	if back.length() > 0.5:
+		var suffix := player.get_direction_suffix(back)
+		player.play_animation("walk_" + suffix, "idle_" + suffix)
+		var tween := create_tween()
+		tween.tween_property(player, "global_position", _last_safe, turn_back_time)
+		await tween.finished
+		player.face_direction(back)
+	player.update_interaction_detector_position()
+	if _stage == stage:
+		player.unlock_control()
+
+## The camera goes to `place` for a moment and back: where she was looking for.
+func _show_the_way(place: Vector2) -> void:
+	var stage := _stage
+	player.lock_control()
+	await player.pan_camera_to(place, hint_look_time)
+	await _pause(hint_look_time)
+	await player.reset_camera(hint_look_time)
+	if _stage == stage:
+		player.unlock_control()
+
+func _now() -> float:
+	return Time.get_ticks_msec() / 1000.0
 
 # =========================
 # 3. La banca
@@ -515,6 +739,7 @@ func _pause(time: float) -> void:
 	await get_tree().create_timer(time).timeout
 
 func _alone_on_the_bench() -> void:
+	await _think(SECRET_THOUGHTS)
 	await _talk("bench")
 	await _think(SHAME_THOUGHTS)
 	_last_listener_leaves()
@@ -596,29 +821,62 @@ func _a_shared_moment() -> void:
 	await _talk("notices")
 	await _pause(bars_time)
 	await _talk("you_can_sing")
-	var hum := await _hum_on_the_bench()
-	await _talk("hum")
-	_alice_eyes_closed(false)
-	while is_instance_valid(hum):
-		await get_tree().process_frame
-
-## With her mouth closed, when Clara's loop comes round to the right chord.
-func _hum_on_the_bench() -> AudioStreamPlayer:
 	if bench_hum == null:
 		await _pause(bars_time)
-		return null
+		await _talk("hum")
+		_alice_eyes_closed(false)
+		return
 	await _pause(bench_hum_wait)
+	var hums: Array[AudioStreamPlayer] = []
+	_hum_on_the_bench(hums)
+	while hums.is_empty():
+		await get_tree().process_frame
+	await _talk("hum")
+	_alice_eyes_closed(false)
+	_humming = false
+	await _fade_out_all(hums, bench_hum_out_time)
+
+## With her mouth closed, when Clara's loop comes round to the right chord,
+## and again on every turn after that while _humming. Each turn is a new
+## one-shot, so the hum never drifts off the guitar and a tail overlaps the
+## next start instead of being cut. `hums` gets every player that sounds.
+func _hum_on_the_bench(hums: Array[AudioStreamPlayer]) -> void:
+	_humming = true
+	# Each turn plays it once: a clip imported with Loop on is copied without it.
+	var once := bench_hum
+	if once.get("loop"):
+		once = bench_hum.duplicate()
+		once.set("loop", false)
 	var guitar := _bench_guitar()
-	if guitar:
-		var last := guitar.get_playback_position()
-		while guitar.playing:
-			await get_tree().process_frame
-			var now := guitar.get_playback_position()
-			# now < last: the loop has started again.
-			if now >= bench_hum_at and (last < bench_hum_at or now < last):
+	if guitar == null:
+		hums.append(SoundManager.play_sfx(once, bench_hum_db))
+		return
+	var last := guitar.get_playback_position()
+	while _humming and is_instance_valid(guitar) and guitar.playing:
+		await get_tree().process_frame
+		var now := guitar.get_playback_position()
+		# now < last: the loop has started again.
+		if now >= bench_hum_at and (last < bench_hum_at or now < last):
+			if not _humming:
 				break
-			last = now
-	return SoundManager.play_sfx(bench_hum, bench_hum_db)
+			hums.append(SoundManager.play_sfx(once, bench_hum_db))
+		last = now
+
+func _fade_out_all(sounds: Array[AudioStreamPlayer], time: float) -> void:
+	var fade := create_tween().set_parallel()
+	var any := false
+	for sound in sounds:
+		if is_instance_valid(sound):
+			any = true
+			fade.tween_property(sound, "volume_db", -60.0, time)
+	if not any:
+		fade.kill()
+		return
+	await fade.finished
+	for sound in sounds:
+		if is_instance_valid(sound):
+			sound.stop()
+			sound.queue_free()
 
 ## The player SoundManager is using for the bench guitar.
 func _bench_guitar() -> AudioStreamPlayer:
@@ -639,15 +897,14 @@ func _the_verse() -> void:
 	SoundManager.set_music(null)
 	_darken_for_verse()
 	await get_tree().create_timer(soft_guitar_out_time).timeout
-	_alice_light = singer_light_scene.instantiate()
-	_alice_light.min_radius = verse_light_min_radius
-	add_child(_alice_light)
-	_alice_light.global_position = player.global_position
+	_light = bench_light_scene.instantiate()
+	add_child(_light)
+	_light.setup(player.global_position, clara.global_position)
 	var rhythm: RhythmGame = rhythm_scene.instantiate()
 	rhythm.chart_path = verse_chart
 	rhythm.hold_section = GAP_SECTION
 	add_child(rhythm)
-	rhythm.space_changed.connect(_alice_light.set_level)
+	rhythm.space_changed.connect(_light.set_level)
 	rhythm.section_started.connect(_on_verse_section)
 	rhythm.line_sung.connect(_alice_mouth.bind("sit_sing"))
 	clara.sprite.play("play_sit")
@@ -678,7 +935,7 @@ func _the_verse() -> void:
 func _the_second_gap() -> void:
 	await get_tree().create_timer(gap_silence_time).timeout
 	await _think(GAP_THOUGHTS)
-	_light_clara(clara_waiting_level)
+	_light.hold_both(clara_waiting_level)
 	_alice_opens_eyes()
 	await _talk("opens_eyes")
 	await get_tree().create_timer(gap_look_time).timeout
@@ -701,7 +958,8 @@ func _voice_fails() -> void:
 	await arrows.filled
 	bridge.hide()
 	get_tree().create_timer(2.0).timeout.connect(bridge.queue_free)
-	_alice_light.set_level(1.0)
+	# "...aquí estoy": hers alone.
+	_light.focus_alice(alone_answer_level)
 	await _listen(alice_and_chorus)
 	ready_clips.clear()
 	player.play_animation("sit_look", "sit_down")
@@ -709,7 +967,7 @@ func _voice_fails() -> void:
 
 func _clara_takes_over() -> void:
 	clara.sprite.play("play_sit")
-	_light_clara(1.0)
+	_light.hold_both()
 
 ## A stretch of the song with its lyrics and no arrows. Alice's lips follow
 ## the words.
@@ -761,7 +1019,7 @@ func _alice_opens_eyes() -> void:
 	_eyes_closed = false
 	player.play_animation("sit_look", "sit_down")
 
-## Only Alice and her light: the night tint goes almost black and the
+## Only the two of them and their light: the night tint goes almost black and the
 ## street lamps (their lights, cones and halos) go out.
 func _darken_for_verse() -> void:
 	_night_color = night_filter.color
@@ -772,7 +1030,7 @@ func _darken_for_verse() -> void:
 		_lamp_energy[light] = light.energy
 		tween.tween_property(light, "energy", 0.0, verse_dark_time)
 
-## The night as it was, little by little, while the two lights go out in it.
+## The night as it was, little by little, while their light goes out in it.
 func _restore_night(time: float) -> void:
 	var tween := create_tween().set_parallel()
 	tween.tween_property(night_filter, "color", _night_color, maxf(time, 0.01))
@@ -780,37 +1038,17 @@ func _restore_night(time: float) -> void:
 	for light in _lamp_energy:
 		if is_instance_valid(light):
 			tween.tween_property(light, "energy", _lamp_energy[light], maxf(time, 0.01))
-	var lights: Array[SingerLight] = []
-	for light: SingerLight in [_alice_light, _clara_light]:
-		if light:
-			lights.append(light)
-			tween.tween_property(light, "energy", 0.0, time)
-	_alice_light = null
-	_clara_light = null
+	if _light:
+		_light.fade_away(time)
+		_light = null
 	await tween.finished
-	for light in lights:
-		light.queue_free()
 
 ## When the guitar comes back for the last chorus, Clara plays again and the
-## light reaches her.
+## light holds the two of them.
 func _on_verse_section(_section_name: String, a_cappella: bool) -> void:
 	if not a_cappella and clara.sprite.animation != &"play_sit":
 		clara.sprite.play("play_sit")
-		_light_clara(1.0)
-
-func _light_clara(level: float) -> void:
-	if _clara_light:
-		_clara_light.set_level(level)
-		return
-	_clara_light = singer_light_scene.instantiate()
-	_clara_light.min_radius = clara_light_radius * 0.5
-	_clara_light.max_radius = clara_light_radius
-	_clara_light.min_energy = 0.0
-	_clara_light.max_energy = clara_light_energy
-	_clara_light.grow_time = clara_light_time
-	add_child(_clara_light)
-	_clara_light.global_position = clara.global_position
-	_clara_light.set_level(level)
+		_light.hold_both()
 
 # =========================
 # 6. Después de la canción / La fotografía
@@ -819,52 +1057,55 @@ func _light_clara(level: float) -> void:
 ## she liked it ([signal arg="night_returns"]).
 func _after_the_song() -> void:
 	await _pause(after_song_time)
-	if neighbours_listen:
-		_place_neighbours()
 	await _talk("after_song")
 
-## In the dark, far away: nobody is seen coming over.
-func _place_neighbours() -> void:
-	for neighbour in _listeners():
-		_set_npc_active(neighbour, true)
-		neighbour.global_position = (far_spots.get_node(NodePath(neighbour.name)) as Marker2D).global_position
-		_face(neighbour, player.global_position)
-
-func _listeners() -> Array[Node2D]:
-	var found: Array[Node2D] = []
-	for neighbour in neighbours.get_children():
-		if far_spots.has_node(NodePath(neighbour.name)):
-			found.append(neighbour)
-	return found
-
-## Two people heard them, from far away, and go on with their night.
-func _the_neighbours() -> void:
+## Someone walks past and tosses Clara a coin, without stopping. What Clara
+## says depends on the choice: Alice sang (coin_yours) or her voice failed
+## (coin_half).
+func _the_coin() -> void:
 	await _pause(night_back_time * 0.5)
-	var bench := (_point("AliceBench") + _point("ClaraBenchSeat")) * 0.5
-	await player.pan_camera_to(bench + Vector2(0, bench_camera_drop) + neighbours_camera_shift, 1.5)
-	await _talk("neighbours")
-	await _think(NEIGHBOURS_THOUGHTS)
-	_neighbours_leave()
-	await _pause(neighbours_leave_time)
-	await _look_at_bench(1.5)
-	await _think(STILL_HERE_THOUGHTS)
+	await _passerby_tosses_a_coin()
+	await _pause(after_coin_time)
+	await _talk("coin")
+	await _talk("coin_yours" if _keeps_singing else "coin_half")
+	await _think(NOTHING_BAD_THOUGHTS)
 
-## The runner goes on running with Toby; the guy fades back into the night
-## (his sheet has no walk).
-func _neighbours_leave() -> void:
-	var away := (far_spots.get_node("RunnerLeavesTo") as Marker2D).global_position
-	for neighbour in _listeners():
-		_neighbour_leaves(neighbour, away)
+## Across the screen in front of the bench, the coin on the way.
+func _passerby_tosses_a_coin() -> void:
+	var from := _point("PasserbyFrom")
+	var spot := _point("CoinSpot")
+	_set_npc_active(passerby, true)
+	passerby.global_position = from
+	_passerby_walks_off()
+	var side := signf(from.x - spot.x)
+	while signf(passerby.global_position.x - spot.x) == side:
+		await get_tree().process_frame
+	await _toss_coin(passerby.global_position + Vector2(0, -12), spot + coin_in_bag_shift)
 
-func _neighbour_leaves(neighbour: Node2D, away: Vector2) -> void:
-	if neighbour is WalkingNPC:
-		await _walk_npc(neighbour, away + Vector2(18, 4) if neighbour == toby else away, 70.0)
-	else:
-		neighbour.sprite.flip_h = not neighbour.sprite.flip_h
-		var tween := create_tween()
-		tween.tween_property(neighbour, "modulate:a", 0.0, neighbours_leave_time)
-		await tween.finished
-	_set_npc_active(neighbour, false)
+func _passerby_walks_off() -> void:
+	var to_point: Array[Vector2] = [_point("PasserbyTo")]
+	await passerby.walk_path(to_point, passerby_speed)
+	_set_npc_active(passerby, false)
+
+## A small coin (drawn here: no art of its own) in an arc, and its sound when
+## it lands.
+func _toss_coin(from: Vector2, to: Vector2) -> void:
+	var image := Image.create(3, 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0.95, 0.78, 0.36))
+	image.set_pixel(0, 0, Color(1.0, 0.95, 0.7))
+	_coin = Sprite2D.new()
+	_coin.texture = ImageTexture.create_from_image(image)
+	_coin.z_index = 2
+	add_child(_coin)
+	_coin.global_position = from
+	var flight := create_tween()
+	flight.tween_method(func(k: float) -> void:
+		_coin.global_position = from.lerp(to, k) + Vector2(0, -10.0 * sin(k * PI)),
+		0.0, 1.0, coin_toss_time)
+	await flight.finished
+	_coin.z_index = 0
+	if coin_sfx:
+		SoundManager.play_sfx(coin_sfx, coin_db)
 
 ## Clara gives no warning; keeping it is Alice's idea.
 func _the_photo() -> void:
@@ -897,10 +1138,23 @@ func _take_photo() -> void:
 ## In its three endings she does.
 func _the_way_home() -> void:
 	_stage = Stage.QUESTION
+	await _clara_packs_up()
+	await _think(SHE_LEAVES_THOUGHTS)
 	await _talk("home")
 	await _talk("refugio")
 	await _clara_hesitates()
 	await _talk("number")
+
+## "Alice la mira cerrar el estuche de la guitarra": the bag (and its coin)
+## goes from the ground to her lap, and she zips the guitar in.
+func _clara_packs_up() -> void:
+	player.play_animation("sit_look", "sit_down")
+	_pick_up_gig_bag()
+	if clara.sprite.sprite_frames.has_animation(&"pack_sit"):
+		clara.sprite.play("pack_sit")
+	else:
+		clara.sprite.play("sit_hold_look")
+	await _pause(packing_time)
 
 ## She goes to give the photo back, and stops. Seen before it is told.
 func _clara_hesitates() -> void:
@@ -937,6 +1191,8 @@ func _the_goodbye() -> void:
 ## of it, a beat, and she turns to Alice. The dialogue goes on meanwhile.
 func _clara_stands() -> void:
 	_clara_standing_up = true
+	# The bag, with the guitar and the coin, goes on her shoulder.
+	_pick_up_gig_bag()
 	_clara_carries("shoulder_")
 	clara.sprite.play("idle_front")
 	await get_tree().create_timer(BENCH_PAUSE_TIME).timeout
@@ -1000,8 +1256,10 @@ func _walk_npc(npc: WalkingNPC, target: Vector2, speed: float = 40.0) -> void:
 # =========================
 # 8. Cierre
 # =========================
-## No thought, no text and no voice: the whistle dies away, she puts the photo
-## away, tries her headphones on and takes them off, and walks off.
+## The whistle dies away, she puts the photo away, turns to where Clara
+## went and thinks her name. Then the player walks her out of the plaza
+## (_watch_the_way_out()); once she is on the way to El Refugio, black and
+## demo_end.
 func _the_closing() -> void:
 	_stage = Stage.ENDING
 	while clara.visible or is_instance_valid(_whistle_away):
@@ -1009,13 +1267,17 @@ func _the_closing() -> void:
 	await _talk("to_cafe")
 	if headphones_gesture:
 		await _headphones_on_and_off()
-	else:
-		await _pause(closing_stay_time)
+	player.face_direction(_point("ClaraGone") - player.global_position)
+	await _pause(turn_to_her_time)
+	await _think(HER_NAME_THOUGHTS)
+	await player.reset_camera(1.5)
+	_last_safe = player.global_position
+	_hint_at = _now() + wander_hint_time
+	_stage = Stage.LEAVING
+	player.unlock_control()
+	await plaza_left
 	SoundManager.set_music(null)
 	SoundManager.set_ambience(null)
-	player.reset_camera(2.0)
-	_stroll(cutscene_nav.route(player.global_position, _point("ToRosaCafe")),
-		func(_left: float) -> float: return closing_walk_speed)
 	var hum: AudioStreamPlayer = null
 	if closing_hum:
 		hum = SoundManager.play_sfx(closing_hum, closing_hum_db)
@@ -1030,6 +1292,39 @@ func _the_closing() -> void:
 			hum.stop()
 	await _pause(closing_silence_time)
 	FadeTransition.transition_to_scene(DEMO_END_SCENE)
+
+## Every physics frame while the player has her on the way out.
+func _watch_the_way_out() -> void:
+	var at := player.global_position
+	if _way_out().has_point(at):
+		_leave_the_plaza()
+		return
+	var from_metro := at.distance_to(_point("MetroMouth"))
+	if from_metro < metro_radius:
+		_turn_back(METRO_CLOSED_LINE)
+		return
+	if from_metro > metro_radius + 16.0:
+		_last_safe = at
+	if _now() >= _hint_at:
+		_hint_at = _now() + wander_hint_time
+		ThoughtBox.say([NEAR_LINE])
+		_show_the_way(_point("RefugioExit") + exit_look_shift)
+
+func _way_out() -> Rect2:
+	return Rect2(_point("RefugioExit") - exit_size * 0.5, exit_size)
+
+## On along the sidewalk, out of the plaza (past the camera's limit), with the
+## left edge switched off so it does not walk her back.
+func _leave_the_plaza() -> void:
+	_stage = Stage.ENDING
+	player.lock_control()
+	var edge := map_boundaries.get_node_or_null("BoundaryLeft") as Area2D
+	if edge:
+		edge.set_deferred("monitoring", false)
+	var away := Vector2(_point("RefugioExit").x - walk_off_distance, player.global_position.y)
+	_stroll(PackedVector2Array([player.global_position, away]),
+		func(_left: float) -> float: return closing_walk_speed)
+	plaza_left.emit()
 
 ## The plaza without the song: she hides in them, and comes out again.
 func _headphones_on_and_off() -> void:
@@ -1194,6 +1489,23 @@ func _clara_sits_down() -> void:
 	await _step_clara(_point("ClaraBenchSeat"), -clara_seat_raise)
 	_clara_carries("")
 	clara.sprite.play("sit_hold_look")
+	_put_down_gig_bag()
+
+## Open on the ground by her feet, for coins; sorted with the characters.
+func _put_down_gig_bag() -> void:
+	if gig_bag_frames == null or is_instance_valid(_gig_bag):
+		return
+	_gig_bag = AnimatedSprite2D.new()
+	_gig_bag.sprite_frames = gig_bag_frames
+	clara.get_parent().add_child(_gig_bag)
+	_gig_bag.global_position = _point("CoinSpot")
+	_gig_bag.play("open")
+
+func _pick_up_gig_bag() -> void:
+	if is_instance_valid(_gig_bag):
+		_gig_bag.queue_free()
+	if is_instance_valid(_coin):
+		_coin.queue_free()
 
 ## Moves her to `target` while her sprite goes `lift` px down (the seat is
 ## drawn higher than the ground).

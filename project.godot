@@ -90,6 +90,9 @@ directories/dtl_directory={
 "clara_to_cafe": "res://dialogic/timeline/plaza_night/clara_to_cafe.dtl",
 "clara_verse_end": "res://dialogic/timeline/plaza_night/clara_verse_end.dtl",
 "clara_verse_intro": "res://dialogic/timeline/plaza_night/clara_verse_intro.dtl",
+"coin": "res://dialogic/timeline/plaza_night_v5/coin.dtl",
+"coin_half": "res://dialogic/timeline/plaza_night_v5/coin_half.dtl",
+"coin_yours": "res://dialogic/timeline/plaza_night_v5/coin_yours.dtl",
 "elevator": "res://dialogic/timeline/apartment/elevator.dtl",
 "follow": "res://dialogic/timeline/plaza_night_v5/follow.dtl",
 "found": "res://dialogic/timeline/plaza_night_v5/found.dtl",
@@ -118,7 +121,6 @@ directories/dtl_directory={
 "metro_is_entering_station": "res://dialogic/timeline/metro/metro_is_entering_station.dtl",
 "metro_station": "res://dialogic/timeline/metro/metro_station.dtl",
 "name": "res://dialogic/timeline/plaza_night_v5/name.dtl",
-"neighbours": "res://dialogic/timeline/plaza_night_v5/neighbours.dtl",
 "notices": "res://dialogic/timeline/plaza_night_v5/notices.dtl",
 "number": "res://dialogic/timeline/plaza_night_v5/number.dtl",
 "opens_eyes": "res://dialogic/timeline/plaza_night_v5/opens_eyes.dtl",
@@ -238,7 +240,7 @@ translation/add_separator=true
 translation/intern/save_mode=0
 translation/intern/file_mode=0
 translation/intern/translation_folder="res://translations"
-translation/id_counter=2305
+translation/id_counter=2315
 
 [display]
 

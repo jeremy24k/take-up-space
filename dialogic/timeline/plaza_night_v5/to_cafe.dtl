@@ -1,5 +1,5 @@
 join alice (relaxed) leftmost
 if GameManager.collected_items.has("leo_number"):
-	alice: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.) #id:8c9
+	alice: (mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.) #id:90a
 else:
-	alice: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía.) #id:8ca
+	alice: (mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía.) #id:90b

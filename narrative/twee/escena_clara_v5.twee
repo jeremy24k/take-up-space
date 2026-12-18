@@ -20,6 +20,7 @@ CÓMO LEER LAS MARCAS
 Sin icono = caja de diálogo de abajo (Dialogic).
 💭 = pensamiento en la nube de arriba (ThoughtBox).
 🎮 = se juega.
+🕹️ = el jugador mueve a Alice.
 ⏸ = silencio: ni texto ni nube, solo la plaza.
 📌 = nota para Código.
 
@@ -33,7 +34,15 @@ QUÉ SE JUEGA
 [[Empezar|La Cancion]]
 
 :: La Cancion
-📌 Plaza de noche. Alice sube del andén siguiendo la voz. Clara canta y toca para tres o cuatro personas. Llegada como ahora en el juego; cambian los dos últimos pensamientos.
+📌 Plaza de noche. Alice sube del andén. Ya se oye la canción, pero todavía no se ve a nadie.
+🕹️ El jugador mueve a Alice.
+📌 Nada más salir, automático:
+💭 ¿Música? ¿A estas horas?
+📌 A medio camino, con un ThoughtTrigger en el suelo:
+💭 Yo conozco esa melodía...
+📌 En los bordes, si se aleja de la música:
+💭 ¿Y si voy a ver quién canta? Solo a ver.
+📌 Al ver a Clara se acaba el control, como ahora:
 
 (La voz viene del otro lado de la plaza. Una chica con una guitarra gastada. Tres o cuatro personas la escuchan de pie.)
 💭 Esa canción...
@@ -52,7 +61,9 @@ Alice: (se queda detrás de todos, siguiendo la melodía con los labios. Sin dar
 💭 ¿Fui yo? ...No. Fue ella.
 
 📌 Siguen las flechas. Unas frases después, en una parecida, Clara deja de cantar y de tocar. LAS FLECHAS SIGUEN. Solo queda el tarareo de Alice, bajito y poco definido, pero afinado. Si el jugador no pulsa nada, Alice tararea igual. Ningún texto avisa de lo que pasa: el jugador tiene que notarlo. Al acabar la frase, las flechas se van.
+📌 Subtítulos: cuando Clara se calla, sus subtítulos se cortan y el verso que sigue sonando aparece como subtítulo de Alice, con su estilo (lo decide Código 2). Así se ve que la canción sigue y que la voz ya no es la de Clara. Ningún pensamiento antes: el hueco tiene que pillar por sorpresa.
 ⏸ Un instante.
+💭 Esa voz...
 💭 ...Esa soy yo.
 
 [[Continuar|La Huida]]
@@ -70,16 +81,28 @@ Clara: ¿Eh? ¡No, no! Si...
 (Pero Alice ya se está alejando.)
 💭 Todos me miran.
 💭 ...Mejor me voy.
-📌 Fundido a negro con ella todavía caminando, como ahora. Clara la sigue con la mirada, algo desconcertada, y empieza a recoger sus cosas (sin texto).
+📌 Clara la sigue con la mirada, algo desconcertada, y empieza a recoger sus cosas (sin texto).
+🕹️ El jugador aleja a Alice de la gente, hasta la banca apartada.
+💭 Lejos. Donde no me vea nadie.
+📌 Mientras camina:
+💭 Me oyeron.
+📌 Si vuelve hacia Clara:
+💭 No. Por ahí no.
+📌 En los bordes:
+💭 ¿Y a dónde voy, si no sé volver?
+📌 Al llegar a la banca:
+💭 Aquí no me ve nadie.
+📌 Se sienta: la banca responde solo en esta escena (lo decide Código 2).
 
 [[Continuar|La Banca]]
 
 :: La Banca
 📌 Alice, sentada en la banca apartada. Los auriculares, al cuello el resto de la escena.
+💭 Nadie tenía que saber que me la sé.
 Alice: (suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.)
-💭 Qué vergüenza...
-⏸ Alice mira el suelo. La plaza se vacía y las voces se apagan poco a poco.
-💭 ¿Cómo voy a volver a casa ahora?
+💭 Qué vergüenza, Alice...
+⏸ Largo. Alice mira el suelo. La plaza se vacía y las voces se apagan poco a poco.
+💭 Y encima, ni siquiera sé cómo volver a casa.
 💭 No tengo a dónde ir.
 ⏸ Largo. Sin texto.
 
@@ -203,6 +226,7 @@ Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
 [[No me sale la voz...|No Me Sale]]
 
 :: Seguir Cantando
+(set: $canto to true)
 Alice: (toma aire. No cierra los ojos.)
 🎮 Vuelven las flechas, con el puente. Alice canta sola, sin guitarra y con los ojos abiertos.
 Alice: ♪ No soy un fantasma, ♪
@@ -224,6 +248,7 @@ Alice: ♪ yo me quedo en blanco sin poder hablar. ♪
 [[Continuar|Despues de la Cancion]]
 
 :: No Me Sale
+(set: $canto to false)
 📌 Alice quiere, pero la voz no le sale. La canción termina también en esta rama.
 Alice: (abre la boca. No sale nada.)
 ⏸ Clara espera con ella.
@@ -257,16 +282,14 @@ Clara: Aun así, me gustó.
 (Alice baja la mirada, pero esta vez no se marcha.)
 📌 La luz de la plaza vuelve poco a poco.
 
-📌 El paso siguiente, "Vecinos", se puede quitar entero: este enlace iría directo a "La Fotografia".
-[[Continuar|Vecinos]]
+[[Continuar|La Moneda]]
 
-:: Vecinos
-📌 BLOQUE QUITABLE. Nada de antes ni de después lo menciona. Dos personas como máximo, lejos y sin acercarse: el chico de los auriculares y la corredora con Toby. Sin aplausos.
-
-(Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.)
-💭 ¿Desde cuándo están ahí?
-⏸ El chico se vuelve a poner el auricular y sigue su camino. La corredora también.
-💭 ...Y yo sigo aquí.
+:: La Moneda
+📌 Sustituye a los vecinos (el chico de los auriculares y la corredora desaparecen). Un solo transeúnte pasa por delante de la banca, deja una moneda en el estuche de la guitarra (clinc) y sigue su camino sin pararse. Sin texto que lo narre.
+Clara: Mira. La primera moneda de la noche.
+(if: $canto)[Clara: Y esa es tuya. Yo no estaba cantando.](else:)[Clara: La mitad es tuya.]
+📌 Si cantó el puente: «Y esa es tuya. Yo no estaba cantando.» Si no le salió la voz: «La mitad es tuya.»
+💭 ...Y no pasó nada malo.
 
 [[Continuar|La Fotografia]]
 
@@ -296,6 +319,9 @@ Alice: (se ríe suavemente)
 
 :: Tu Casa
 📌 Clara empieza a guardar sus cosas.
+⏸ Alice la mira cerrar el estuche de la guitarra.
+💭 Se va.
+💭 ...Y yo, ¿qué hago ahora, Alice?
 Clara: ¿Te queda lejos tu casa?
 
 🎮 Minijuego de ansiedad (ahora es clara_why_here; cambian la pregunta y las respuestas). "truth" = «No sé cómo volver.»; "basic" = «No sé. Me perdí.»; silencio = no contesta. En las tres, Alice acaba admitiendo que está perdida.
@@ -308,7 +334,7 @@ Alice: No sé cómo volver.
 Alice: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
 Clara: (silba bajito) ¿Todo eso hoy?
 Alice: (asiente)
-Clara: Y yo aquí, quejándome de que hoy nadie me echó monedas.
+Clara: Y yo aquí, quejándome de que hoy solo me echaron una moneda.
 Alice: (se le escapa una risa corta)
 📌 confidence +1
 
@@ -331,8 +357,10 @@ Clara: (asiente. No pregunta más.)
 [[Continuar|El Refugio]]
 
 :: El Refugio
-Clara: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.
-Clara: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.
+Clara: Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde.
+Alice: Yo... solo quiero volver a casa.
+Clara: Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella.
+Clara: Y no suele quejarse si te quedas demasiado tiempo.
 Alice: ¿De verdad?
 Clara: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.
 (La chica le pide la foto un momento y escribe una dirección por detrás.)
@@ -369,9 +397,15 @@ Clara: Mucho gusto, Alice.
 📌 Sin nube, sin voz y sin explicar nada.
 📌 El silbido de Clara se aleja con ella hasta apagarse.
 📌 "y el número de Leo", solo si lo tiene (leo_number), como ahora.
-Alice: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)
-📌 Alice se pone los auriculares (headphones_on).
-⏸ Se queda así un momento.
-📌 Se los baja al cuello (headphones_off) y echa a andar hacia El Refugio. Fundido a negro con ella caminando. Después no sale ninguna frase sobre negro.
+Alice: (mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)
+📌 Se gira hacia donde se fue Clara.
+💭 Clara.
+📌 Es la única palabra del cierre.
+🕹️ El jugador lleva a Alice hacia la salida que va a El Refugio. Sin texto, salvo para corregir:
+📌 Si va hacia el metro:
+💭 El metro ya cerró, Alice.
+📌 Si da vueltas un rato:
+💭 Clara dijo que estaba cerca...
+📌 Al cruzar la salida, fundido a negro. Después no sale ninguna frase sobre negro.
 
 (Siguiente escena: Rosa)

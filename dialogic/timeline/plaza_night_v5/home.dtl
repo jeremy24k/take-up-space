@@ -8,7 +8,7 @@ if {anxiety_result} == "truth":
 	clara: (silba bajito) ¿Todo eso hoy? #id:84a
 	update alice (neutral)
 	alice: (asiente) #id:84b
-	clara: Y yo aquí, quejándome de que hoy nadie me echó monedas. #id:84c
+	clara: Y yo aquí, quejándome de que hoy solo me echaron una moneda. #id:909
 	update alice (relaxed)
 	alice: (se le escapa una risa corta) #id:8b1
 	[signal arg="clara_confidence:1"]

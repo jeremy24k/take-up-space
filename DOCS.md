@@ -3688,7 +3688,7 @@ cabinas, zonas de historia, `CutsceneNav`) y el filtro de atardecer.
 | `CutsceneNav` | Rutas que rodean bancas y setos en las escenas (como en la plaza de día). |
 | `MiddleLayer/NPCS/Clara` | `WalkingNPC` con `clara_frames`; canta de pie (`play_stand`) en (762, 404). |
 | `MiddleLayer/NPCS/Audience/*` | El público de Clara cuando llega Alice. |
-| `SpawnPoints/FromMetro` | `SpawnPoint` con `walk_in` hacia arriba sobre la boca del metro (1200, 1112): Alice sube desde la estación, como al salir del andén. Sitio por defecto. |
+| `SpawnPoints/FromMetro` | `SpawnPoint` con `walk_in` hacia arriba al lado de la boca del metro (1125, 1112), no por encima: cruzarla rompía el orden de profundidad (2026-12-17). Sitio por defecto. |
 | `CutscenePoints/AliceBench` | La banca del medio de la fila de arriba (bajo el seto), donde se sienta Alice (324, 512). |
 | `CutscenePoints/ClaraBenchSeat` | La otra punta de esa misma banca, donde se sienta Clara (345, 512). |
 | `CutscenePoints/ClaraTurnsBack` | Donde Clara se gira a medio camino para decir su nombre (420, 530). |
@@ -3812,6 +3812,52 @@ esta parte reemplaza a la anterior.
 - **Diálogo:** `dialogic/timeline/plaza_night_v5/<tramo>.dtl`, uno por tramo
   entre dos silencios o pensamientos; `_talk()` los arranca por ruta.
   `_meet_clara()` es la lista de la escena en orden.
+- **Tres tramos con el jugador** (notas del usuario, 2026-12-17). Durante
+  ellos `_stage` es `WAITING`, `FLEEING` o `LEAVING` y `_physics_process()`
+  vigila a Alice; nunca se queda atascada ni sale de la plaza:
+  - **La llegada:** al subir del metro, «¿Música? ¿A estas horas?»
+    (`_arrive()` espera al `SpawnPoint`); a medio camino, «Yo conozco esa
+    melodía...» (un `ThoughtTrigger` creado en código: una franja de
+    `melody_thought_size` centrada en `CutscenePoints/MelodyThought`, a lo
+    ancho de la calle que hay que cruzar). Al ver a Clara se acaba el control.
+  - **De la huida a la banca:** tras «Todos me miran.» / «...Mejor me voy.»
+    (que acaban justo con `flee_path`) el jugador la lleva: «Lejos. Donde no
+    me vea nadie.» y, de camino, «Me oyeron.». Si se acerca a Clara a menos de
+    `flee_back_radius`, «No. Por ahí no.» y vuelve andando al último sitio
+    libre (`_turn_back()`; si insiste, la línea no se repite hasta
+    `TURN_BACK_QUIET` segundos después). A `bench_reach` px del frente de la banca del
+    fondo (`AliceBench`, la única banca que responde, y solo aquí) se
+    sienta sola: «Aquí no me ve nadie.», sube de espaldas al asiento como
+    Clara, y fuera de pantalla desaparecen Clara y su público. Si tarda
+    `flee_hint_time` (20 s), la cámara le enseña la banca un momento
+    (`_show_the_way()`), y así cada 20 s.
+  - **La salida hacia El Refugio:** tras «Clara.» el jugador la saca de la
+    plaza por el oeste, por la acera de la calle de abajo
+    (`CutscenePoints/RefugioExit`, una caja de `exit_size`): al otro lado del
+    metro y de por donde se fue Clara. Al entrar en la caja sigue sola
+    `walk_off_distance` px, fuera del límite de la cámara (`BoundaryLeft` se
+    apaga para no devolverla), y funde (`closing_steps_time`,
+    `closing_dark_time`). Hacia el metro (`CutscenePoints/MetroMouth`, delante
+    de la boca, que tiene colisión, y donde subió Alice; `metro_radius`) o
+    `BoundaryEntry`: «El metro ya cerró, Alice.» y vuelve. Cada
+    `wander_hint_time` (30 s) dando vueltas: «Clara dijo que estaba
+    cerca...» y la cámara le enseña la acera de salida (`exit_look_shift`
+    hacia dentro, para no mirar fuera del mapa).
+  - **Bordes del mapa** (`_edge_line()`): las líneas de `plaza_night.tscn` son
+    las de la v3. En la llegada se turnan «¿Y si voy a ver quién canta? Solo
+    a ver.» y «Afuera solo hay frío...»; en la huida, «¿Y a dónde voy, si no
+    sé volver?»; en la salida, la del metro abajo y «Clara dijo que estaba
+    cerca...» a los lados.
+- **Subtítulos de la canción de la llegada** (`SongSubtitles`, §18): mientras
+  Alice la sigue con las flechas, la letra de `opening.json` en el sitio y
+  con el aspecto de la del verso. En el primer hueco la línea de Clara se
+  corta y el verso que sigue sonando sale en lavanda, el color de los
+  pensamientos de Alice: es ella la que canta. Si Clara calla a mitad de un
+  verso, el resto de esa línea pasa a Alice. En ese mismo momento la cámara
+  vuelve a Alice y le suben notas de la cabeza (`singing_notes`,
+  `global/effects/singing_notes.aseprite` de Arte, animación `rise`, hija del
+  `Player` en `singing_notes_offset`) hasta que acaba el hueco. Clara no se
+  gira. Después, «Esa voz...» / «...Esa soy yo.».
 - **Primer hueco** (`_follow_the_song()`, `FollowAlong.follow_to_gap()`):
   un solo fallo de Clara y, después, deja de cantar y tocar; las flechas
   siguen y queda el tarareo de Alice. Las pistas siguen corriendo mudas
@@ -3837,15 +3883,31 @@ esta parte reemplaza a la anterior.
     fallo.
 - **La huida:** Alice echa a andar tras «Lo siento.», con dos cajas aún por
   leer. Va despacio (`flee_slow_speed`) sin gastar los últimos
-  `flee_reserve` px, y aprieta el paso con los pensamientos.
-- **La banca:** la cámara mira `bench_camera_drop` px por debajo, para que
-  los menús no tapen las caras. Clara pregunta de pie y solo se sienta
+  `flee_reserve` px, y aprieta el paso con los pensamientos. El camino
+  (`flee_path`, fijado en la `.tscn`) va hacia el oeste por el paseo, lejos
+  de Clara; al acabar, el jugador la lleva (ver arriba). Sin fundido.
+- **Ojo, escena heredada:** los exports que también existen en
+  `plaza_night.gd` (la v3) conservan el valor de la v3 si
+  `plaza_night_v5.tscn` no fija el suyo. Un export compartido que cambie de
+  valor en la v5 tiene que ir también en la `.tscn`.
+- **La banca:** «Nadie tenía que saber que me la sé.», el suspiro, «Qué
+  vergüenza, Alice...», el silencio largo con la plaza vaciándose, «Y encima,
+  ni siquiera sé cómo volver a casa.» y «No tengo a dónde ir.». La cámara
+  mira `bench_camera_drop` px por debajo, para que los menús no tapen las
+  caras. Clara pregunta de pie y solo se sienta
   cuando Alice contesta. Los silencios son exports (`plaza_empties_time`,
   `nowhere_time`, `sitting_time`, `chords_time`, `bars_time`).
-- **Tarareo en la banca** (`_hum_on_the_bench()`): `bench_hum` solo encaja
-  con los acordes desde el segundo `bench_hum_at` del bucle de la guitarra,
-  así que espera a que llegue (una vuelta como mucho). El verso no empieza
-  hasta que termina.
+- **Tarareo en la banca** (`_hum_on_the_bench()`): `bench_hum` (Sonido)
+  dura justo una vuelta del bucle de la guitarra (9,624 s) y encaja con los
+  acordes desde el segundo `bench_hum_at` (0,96: su voz entra a los 0,06 s
+  del clip y cae en el acorde de 1,10), así que espera a que llegue
+  (una vuelta como mucho) y vuelve a empezar en ese mismo punto en cada
+  vuelta (cada vez un sonido nuevo, sin bucle propio: nunca se desfasa)
+  mientras dura el timeline `hum`. Al avanzar el jugador se apaga en
+  `bench_hum_out_time` (`_fade_out_all()`) y empieza el verso. Volúmenes
+  (2026-12-17, el usuario los pidió más altos): `soft_guitar_db` -5 (bus
+  Music, a -2 dB) y `bench_hum_db` -7 (va por `play_sfx`, bus SFX a 0 dB):
+  Alice queda 1 dB por encima de la guitarra.
 - **Poses de Alice sentada:** `sit_eyes_closed` (el tarareo y el verso),
   `sit_look` (vuelta hacia Clara, desde que abre los ojos) y `sit_sing`. La
   boca sigue la letra con la señal `line_sung` de `RhythmGame`
@@ -3867,22 +3929,47 @@ esta parte reemplaza a la anterior.
   primeras van con ella y la última, sola, es de Alice. Al pulsarla suena
   «...aquí estoy.» al momento y Clara sigue con el último estribillo, en un
   solo reloj (`alice_and_chorus`). El silencio ya no resta confianza.
+- **Una sola luz para las dos** (`BenchLight`, §18), en vez de una cada una
+  (sentadas tan juntas, se solapaban y competían): empieza sobre Alice y
+  crece con su racha, inclinándose hacia Clara; al abrir los ojos se mueve
+  hacia el medio (`clara_waiting_level`), y abarca a las dos cuando vuelve la
+  guitarra. En «...aquí estoy.» vuelve a Alice sola (`alone_answer_level`).
+  Todo con tweens lentos, sin encender otra.
 - **La luz** vuelve en `night_back_time` (6 s) con la señal `night_returns`,
   tras «Aun así, me gustó.», sin fundido a negro.
-- **Los vecinos** (`_the_neighbours()`): solo `HeadphonesGuy` y `Runner` con
-  `Toby`, lejos (`CutscenePoints/FarSpots`). El bloque se quita con
-  `neighbours_listen`.
+- **La moneda** (`_the_coin()`, sustituye a los vecinos el 2026-12-17):
+  cuando vuelve la noche, un transeúnte (`NPCS/Neighbours/StrollerCap`, el
+  único de los vecinos que aparece) cruza por delante de la banca de
+  `CutscenePoints/PasserbyFrom` a `PasserbyTo` sin pararse y, al pasar,
+  lanza una moneda (dibujada en código) dentro de la funda de Clara con
+  `coin_in_guitar_case.ogg` (`coin_db` -13). Clara: «Mira.
+  La primera moneda de la noche.» (`coin.dtl`) y, según el segundo hueco,
+  `coin_yours.dtl` (cantó) o `coin_half.dtl` (no le salió la voz). Después,
+  «...Y no pasó nada malo.».
+- **La funda blanda** (Arte, `global/npcs/assets/clara_gig_bag.aseprite`,
+  `gig_bag_frames`): cuando Clara se sienta en la banca deja la funda abierta
+  (`open`) en el suelo, centrada en `CutscenePoints/CoinSpot` y ordenada con
+  los personajes; la moneda cae en el forro (`coin_in_bag_shift`). Se usan
+  solo `open` y quitar el nodo (equivale a `gone`); `close` y `closed` quedan
+  sin usar.
+- **Antes del minijuego** (`_clara_packs_up()`): la funda y la moneda pasan
+  del suelo a su regazo y Clara mete la guitarra y cierra la cremallera
+  (`pack_sit`, de una sola vez, en `CLARA_ONE_SHOTS`) durante el silencio
+  `packing_time`, con Alice mirándola. Después, «Se va.» / «...Y yo, ¿qué
+  hago ahora, Alice?» y `home.dtl`. Al levantarse, `shoulder_*` ya lleva la
+  funda; las de guitarra siguen en el archivo como `shoulder_guitar_*`.
 - **Rompecabezas** `clara_lost` (`puzzles/clara_lost.tres` + `_en`): en sus
   tres finales Alice admite que está perdida.
 - **Despedida:** Clara se aleja sin girarse (`clara_leaving_speed`); Alice se
   levanta y «¡Espera!» la detiene (`clara_stops`, `clara_turns`). El silbido
   (`whistle_away_sfx`) se aleja solo y sigue cuando ella ya no se ve.
-- **Cierre** (`_the_closing()`): el silbido se apaga, Alice guarda la foto, se
-  pone los auriculares un momento y se los baja al cuello
-  (`_headphones_on_and_off()`, con `GameManager.set_headphones_on_head()`;
-  se quita con `headphones_gesture`), echa a andar y funde;
-  `closing_silence_time` en negro antes de `demo_end`. Sin voz ni texto:
-  `closing_hum` (vacío) recupera un tarareo suyo.
+- **Cierre** (`_the_closing()`): el silbido se apaga, Alice mira la foto y la
+  guarda (`to_cafe.dtl`), se gira hacia donde se fue Clara (`ClaraGone`) y
+  piensa «Clara.». Luego el jugador la saca de la plaza (ver arriba);
+  `closing_silence_time` en negro antes de `demo_end`. El gesto de los
+  auriculares (`_headphones_on_and_off()`) está apagado
+  (`headphones_gesture = false`, 2026-12-17: el usuario cree que puede
+  parecer un fallo). `closing_hum` (vacío) recupera un tarareo suyo.
 - **Audio:** el de Sonido, en `audio/music/clara_v5/`.
   `clara_v5_provisional/` ya no se usa.
 
@@ -3906,6 +3993,8 @@ inglés.
 |---|---|
 | `rhythm_game.tscn` + `.gd` (`class_name RhythmGame`) | La pieza: un `CanvasLayer` (capa 10) con la banda oscura de abajo, la letra (`Lyric`) y los carriles (`Track`, dibujados desde el script con el arte de Arte). |
 | `singer_light.tscn` + `.gd` (`class_name SingerLight`) | La luz de Alice: `PointLight2D` cálida que se pone como hija de Alice y crece o encoge con `set_level(0..1)`. |
+| `song_subtitles.gd` (`class_name SongSubtitles`) | Subtítulos de la canción de la llegada de la v5: `setup(canción, json)` lee `lyrics` y sigue `song_clock()`; en el hueco (`ClaraOpeningSong.current_gap()`) corta la línea de Clara y enseña la de Alice en lavanda. Se libera al acabar el hueco. |
+| `bench_light.tscn` + `.gd` (`class_name BenchLight`) | La luz de la v5: una sola para las dos en la banca. `setup(alice, clara)`; `set_level(0..1)` (la racha) la agranda y la acerca a Clara; `hold_both(cantidad)` la centra entre ellas en una elipse más ancha que alta; `focus_alice(nivel)` la devuelve a Alice; `fade_away(tiempo)`. Los cambios de sitio duran `move_time`. |
 | `rhythm_test.tscn` + `.gd` | Escena de prueba: una Alice provisional con su `SingerLight`, Clara y dos vecinos bajo el filtro de noche; enseña el resultado y Espacio la repite. |
 | `audio/music/clara_rhythm/el_verso.json` | Chart de Sonido (151,66 s, 70 notas): intro de guitarra, estribillo (5,04 s), estrofa 2 (40,25), estribillo 2 (60,6), puente a capela (89,72; el último acorde de Clara cae en «No soy») y último estribillo con la guitarra de vuelta (117,1). |
 | `audio/music/clara_rhythm/verse_voice/verse_hum/verse_guitar.ogg` | Pistas de Sonido: todas empiezan en el mismo sample y suenan a la vez. |

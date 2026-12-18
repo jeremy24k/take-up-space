@@ -2,13 +2,23 @@
 
 *Aprobada el 16 de diciembre de 2026, a partir de tu borrador. Plaza de noche, justo después de perder el tren.*
 
-**Cómo leerla:** el texto normal va en la caja de diálogo. *La cursiva* es la nube de pensamientos. 🎮 es lo que se juega. ⏸ es un silencio, sin texto. Hasta que dice su nombre, Clara es «la chica».
+**Cómo leerla:** el texto normal va en la caja de diálogo. *La cursiva* es la nube de pensamientos. 🎮 es lo que se juega. 🕹️ es un tramo en el que el jugador mueve a Alice. ⏸ es un silencio, sin texto. Hasta que dice su nombre, Clara es «la chica».
 
 **La idea:** Clara deja un hueco en la canción dos veces. La primera, Alice lo llena sin querer, la miran y huye. La segunda, se da cuenta y elige.
 
 ---
 
 ## 1. La canción
+
+Alice sube del andén. Ya se oye la canción, pero todavía no se ve a nadie.
+
+*¿Música? ¿A estas horas?*
+
+> 🕹️ **El jugador camina hacia la música.** A medio camino:
+>
+> *Yo conozco esa melodía...*
+>
+> Si se aleja, en los bordes: *¿Y si voy a ver quién canta? Solo a ver.*
 
 La voz viene del otro lado de la plaza. Una chica con una guitarra gastada canta para tres o cuatro personas.
 
@@ -23,10 +33,11 @@ Alice se queda detrás de todos, siguiendo la melodía con los labios. Sin darse
 
 *¿Fui yo? ...No. Fue ella.*
 
-> 🎮 **El hueco.** Unas frases después, en una parecida, la chica deja de cantar y de tocar. Las flechas siguen. Solo queda el tarareo de Alice, bajito pero afinado. Nada avisa al jugador.
+> 🎮 **El hueco.** Unas frases después, en una parecida, la chica deja de cantar y de tocar. Las flechas siguen. Solo queda el tarareo de Alice, bajito pero afinado. Los subtítulos de la chica se cortan y el verso que sigue sonando aparece como subtítulo de Alice. Nada avisa antes.
 
 ⏸
 
+*Esa voz...*
 *...Esa soy yo.*
 
 **La chica**: ¿Te sabes esa parte?
@@ -46,15 +57,27 @@ Pero Alice ya se está alejando.
 *Todos me miran.*
 *...Mejor me voy.*
 
+> 🕹️ **El jugador la aleja de la gente**, hasta una banca apartada.
+>
+> *Lejos. Donde no me vea nadie.*
+>
+> Mientras camina: *Me oyeron.*
+>
+> Si vuelve hacia la chica: *No. Por ahí no.* En los bordes: *¿Y a dónde voy, si no sé volver?*
+>
+> Al llegar a la banca: *Aquí no me ve nadie.*
+
 ## 2. La banca
+
+*Nadie tenía que saber que me la sé.*
 
 Alice suspira y se acomoda los auriculares alrededor del cuello. No suena nada.
 
-*Qué vergüenza...*
+*Qué vergüenza, Alice...*
 
-⏸ *Alice mira el suelo. La plaza se vacía poco a poco.*
+⏸ *Largo. Alice mira el suelo. La plaza se vacía poco a poco.*
 
-*¿Cómo voy a volver a casa ahora?*
+*Y encima, ni siquiera sé cómo volver a casa.*
 *No tengo a dónde ir.*
 
 ⏸ *Largo.*
@@ -209,15 +232,15 @@ Solo entonces vuelve la guitarra. La chica canta el último estribillo: sostiene
 
 Alice baja la mirada, pero esta vez no se marcha. La luz de la plaza vuelve poco a poco.
 
-> ✂️ **Los vecinos** (se quedan por ahora; se pueden quitar). Nada de antes ni de después los menciona.
+Un transeúnte pasa por delante, deja una moneda en el estuche de la guitarra y sigue su camino.
+
+**La chica**: Mira. La primera moneda de la noche.
+
+> Si cantó el puente: **La chica**: Y esa es tuya. Yo no estaba cantando.
 >
-> Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.
->
-> *¿Desde cuándo están ahí?*
->
-> ⏸ *El chico se vuelve a poner el auricular y sigue su camino. La corredora también.*
->
-> *...Y yo sigo aquí.*
+> Si no le salió la voz: **La chica**: La mitad es tuya.
+
+*...Y no pasó nada malo.*
 
 ## 5. La fotografía
 
@@ -247,6 +270,11 @@ Alice se ríe suavemente.
 
 La chica empieza a guardar sus cosas.
 
+⏸ *Alice la mira cerrar el estuche de la guitarra.*
+
+*Se va.*
+*...Y yo, ¿qué hago ahora, Alice?*
+
 **La chica**: ¿Te queda lejos tu casa?
 
 > 🎮 **Minijuego de ansiedad.** Según el resultado:
@@ -256,7 +284,7 @@ La chica empieza a guardar sus cosas.
 > **Alice**: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
 > **La chica** *(silba bajito)*: ¿Todo eso hoy?
 > Alice asiente.
-> **La chica**: Y yo aquí, quejándome de que hoy nadie me echó monedas.
+> **La chica**: Y yo aquí, quejándome de que hoy solo me echaron una moneda.
 > A Alice se le escapa una risa corta.
 >
 > **Solo lo básico**
@@ -268,8 +296,10 @@ La chica empieza a guardar sus cosas.
 > **Alice**: ...No sé volver.
 > La chica asiente. No pregunta más.
 
-**La chica**: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.
-**La chica**: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.
+**La chica**: Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde.
+**Alice**: Yo... solo quiero volver a casa.
+**La chica**: Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella.
+**La chica**: Y no suele quejarse si te quedas demasiado tiempo.
 **Alice**: ¿De verdad?
 **La chica**: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.
 
@@ -307,13 +337,15 @@ Clara se marcha silbando la melodía de antes.
 
 El silbido se aleja hasta apagarse.
 
-Alice guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.
+Alice mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.
 
-Se pone los auriculares.
+Se gira hacia donde se fue Clara.
 
-⏸ *Se queda así un momento.*
+*Clara.*
 
-Se los baja al cuello y echa a andar. La pantalla se oscurece con ella caminando.
+> 🕹️ **El jugador la lleva hacia El Refugio.** Sin texto, salvo para corregir: hacia el metro, *El metro ya cerró, Alice.*; si da vueltas un rato, *Clara dijo que estaba cerca...*
+
+Al cruzar la salida, la pantalla se oscurece.
 
 ---
 
@@ -321,7 +353,7 @@ Se los baja al cuello y echa a andar. La pantalla se oscurece con ella caminando
 
 - **La voz que no sale .** Clara no deja de guardarle el sitio: lo hace más pequeño, hasta que Alice cabe. Alice canta solo dos palabras, pero son las que importan, y la canción se cierra en las dos ramas.
 - **La foto.** La sonrisa sale de un chiste de la propia Alice, que repite el «no mucho» de la banca. «...Esa soy yo» es lo mismo que pensó en el primer hueco. Allí era un susto; aquí se reconoce. Y pedir la foto es un paso suyo: nadie se la ofrece.
-- **El cierre.** Sin texto ni voz: ponerse los auriculares es su forma de esconderse, y esta vez elige no taparse. Nada lo explica, y no hay frases sobre negro después.
+- **El cierre.** Sin texto ni voz: una sola palabra, el nombre que solo sabe porque se atrevió a gritar «¡Espera!». No hay frases sobre negro después.
 
 - **De dónde salió la canción.** Alice no cuenta lo que significa para ella, pero se entiende: una noche, sola, una y otra vez. Y mejora la frase siguiente de Clara: con alguien que la ha oído tantas veces, hay una altura a la que estar.
 
@@ -373,13 +405,17 @@ Se le cierran los ojos. La canción se apaga con el vagón, y queda el silencio.
 - «No me sale la voz» (ya dijo que es viable): Clara canta el puente hasta «solo soy yo...» y el último estribillo con su guitarra. Alice canta «aquí estoy», suelto.
 - El cierre: solo el silbido de Clara, que se aleja hasta apagarse. Sin tarareo de Alice.
 - El vagón: unos segundos de la canción como si salieran de unos auriculares, sin una voz reconocible.
+- La moneda del transeúnte: un clinc corto al caer en el estuche.
 
 **Código 2**
 - Que las flechas sigan durante el hueco, y un solo fallo de Clara en vez de dos.
 - Parar el minijuego del verso antes del puente y seguir según la elección. También la puntuación si Alice no canta el puente.
 - La plaza sigue a oscuras durante la decisión; los vecinos ya no rodean la banca.
 - La pregunta y las respuestas nuevas del minijuego de ansiedad.
-- El cierre: los auriculares a la cabeza, una pausa y de vuelta al cuello. Se quitan las tres frases sobre negro (aprobado).
+- El cierre: mira la foto, se gira hacia donde se fue Clara, nube «Clara.» y el jugador la lleva hasta la salida. Sin frases sobre negro.
+- La llegada y la huida con control del jugador, con sus pensamientos y bordes; la banca responde solo en esta escena.
+- El subtítulo de Alice en el primer hueco.
+- La moneda del transeúnte, en vez de los vecinos.
 
 **Código** (prólogo, el vagón)
 - En `metro_train_interior.gd`, dentro de `_fall_asleep()`: después de ponerle los auriculares y antes de `sleepy_delay`. La canción se apaga en el mismo fundido que el ruido del tren.

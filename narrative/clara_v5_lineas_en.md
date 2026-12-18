@@ -9,11 +9,61 @@
 
 **Por qué no se reutiliza un id cuando cambia el texto:** el inglés va unido al id. Si se cambia el español y se deja el id, la línea nueva puede quedarse con la traducción vieja sin que nada avise.
 
-**Ids nuevos:** de `865` a `8ca`. Hoy no los usa ningún timeline y están dentro del rango reservado para la escena (`800`–`8ff`).
+**Ids nuevos:** de `865` a `8ca`, y de `902` a `90b` desde el 2026-12-17. Hoy no los usa ningún timeline y están dentro del rango reservado para la escena (`800`–`8ff`).
 
 **Nombre:** hasta «Soy Clara.», quien habla es «Chica de la guitarra» / "Girl with the guitar", como ahora. Aquí pone Clara para abreviar.
 
 **Resumen:** 6 ids se conservan, 46 se sustituyen, 56 líneas son nuevas y 44 ids actuales desaparecen sin sustituto.
+
+## Cambios del 2026-12-17 (notas del usuario, aprobadas)
+
+Esta sección manda sobre las entradas de abajo marcadas con ⛔. Ids nuevos: de `902` a `90b` (el `901` es la línea del gimnasio en la tienda de Leo).
+
+**Líneas de caja (timeline, id)**
+
+| Id | Timeline | Quién | ES | EN | Sustituye a |
+|---|---|---|---|---|---|
+| `902` | `refugio` | Clara | Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde. | There's a café near here, El Refugio. It's open late tonight. | `8b7` |
+| `903` | `refugio` | Alice | Yo... solo quiero volver a casa. | I... just want to go home. | (nueva) |
+| `904` | `refugio` | Clara | Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella. | That's why. The owner, Rosa, has lived in this neighborhood her whole life. If anyone knows how to get you out of here, it's her. | `8b8` |
+| `905` | `refugio` | Clara | Y no suele quejarse si te quedas demasiado tiempo. | And she doesn't usually mind if you stay too long. | (nueva) |
+| `906` | nuevo (la moneda) | Clara | Mira. La primera moneda de la noche. | Look. First coin of the night. | `8a3` (los vecinos) |
+| `907` | nuevo (la moneda), rama «Seguir cantando» | Clara | Y esa es tuya. Yo no estaba cantando. | And that one's yours. I wasn't the one singing. | (nueva) |
+| `908` | nuevo (la moneda), rama «No me sale la voz...» | Clara | La mitad es tuya. | Half of it's yours. | (nueva) |
+| `909` | `home`, rama `truth` | Clara | Y yo aquí, quejándome de que hoy solo me echaron una moneda. | And here I am, complaining that I only got one coin today. | `84c` |
+| `90a` | `to_cafe`, con `leo_number` | Alice | (mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.) | (looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing and Leo's number.) | `8c9` |
+| `90b` | `to_cafe`, sin `leo_number` | Alice | (mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía.) | (looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing.) | `8ca` |
+
+`8b9` («¿De verdad?») y `8ba` (las migas) se conservan, detrás de `905`.
+
+**Nubes nuevas (`game_text.csv`, clave = el español)**
+
+| Momento | ES | EN |
+|---|---|---|
+| Llegada, nada más salir del andén (automática) | ¿Música? ¿A estas horas? | Music? At this hour? |
+| Llegada, ThoughtTrigger a medio camino | Yo conozco esa melodía... | I know that melody... |
+| Llegada, bordes si se aleja de la música | ¿Y si voy a ver quién canta? Solo a ver. | What if I go see who's singing? Just to see. |
+| Primer hueco, antes de «...Esa soy yo.» | Esa voz... | That voice... |
+| Huida, al recuperar el control | Lejos. Donde no me vea nadie. | Away. Somewhere no one can see me. |
+| Huida, mientras camina | Me oyeron. | They heard me. |
+| Huida, si vuelve hacia Clara | No. Por ahí no. | No. Not that way. |
+| Huida, bordes | ¿Y a dónde voy, si no sé volver? | And where would I even go, if I don't know the way back? |
+| Huida, al llegar a la banca | Aquí no me ve nadie. | No one can see me here. |
+| Banca, ya sentada, antes de suspirar | Nadie tenía que saber que me la sé. | No one was supposed to know I know it. |
+| Banca, después de suspirar | Qué vergüenza, Alice... | So embarrassing, Alice... |
+| Banca, después del silencio largo | Y encima, ni siquiera sé cómo volver a casa. | And on top of that, I don't even know how to get home. |
+| La moneda, después de Clara | ...Y no pasó nada malo. | ...And nothing bad happened. |
+| Antes del minijuego, Clara cierra el estuche (1) | Se va. | She's leaving. |
+| Antes del minijuego (2) | ...Y yo, ¿qué hago ahora, Alice? | ...And what do I do now, Alice? |
+| Cierre, tras girarse hacia donde se fue Clara | Clara. | Clara. |
+| Cierre con control, si va hacia el metro | El metro ya cerró, Alice. | The metro's already closed, Alice. |
+| Cierre con control, si da vueltas un rato | Clara dijo que estaba cerca... | Clara said it was close... |
+
+«No tengo a dónde ir.» se conserva (sigue a «Y encima...»). «Clara.», con punto, es una clave distinta de «Clara», que ya existe.
+
+**Nubes que deja de usar la escena:** «Qué vergüenza...», «¿Cómo voy a volver a casa ahora?», «¿Desde cuándo están ahí?», «...Y yo sigo aquí.».
+
+**Ids que se retiran:** `8a3`, `8b7`, `8b8`, `84c`, `8c9`, `8ca`.
 
 ## 1. La canción
 
@@ -76,10 +126,10 @@
   - ES: (suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.)
   - EN: (sighs. Settles her headphones around her neck. They aren't playing anything.)
 - 🆕 clave nueva · **💭 Nube**
-  - ES: Qué vergüenza...
+  - ES: Qué vergüenza... ⛔ retirada el 2026-12-17
   - EN: So embarrassing...
 - 🆕 clave nueva · **💭 Nube**
-  - ES: ¿Cómo voy a volver a casa ahora?
+  - ES: ¿Cómo voy a volver a casa ahora? ⛔ retirada el 2026-12-17
   - EN: How am I going to get home now?
 - 🆕 clave nueva · **💭 Nube**
   - ES: No tengo a dónde ir.
@@ -293,14 +343,14 @@
 
 **Vecinos (bloque quitable)**
 
-- ✏️ `8a3` (retira `836`) · **Narración**
+- ✏️ `8a3` (retira `836`) · **Narración** ⛔ sustituida el 2026-12-17
   - ES: (Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.)
   - EN: (Across the plaza, a guy has one earbud in his hand. Farther off, a runner has stopped with her dog.)
 - 🆕 clave nueva · **💭 Nube**
-  - ES: ¿Desde cuándo están ahí?
+  - ES: ¿Desde cuándo están ahí? ⛔ retirada el 2026-12-17
   - EN: How long have they been there?
 - 🆕 clave nueva · **💭 Nube**
-  - ES: ...Y yo sigo aquí.
+  - ES: ...Y yo sigo aquí. ⛔ retirada el 2026-12-17
   - EN: ...And I'm still here.
 
 ## 5. La fotografía
@@ -362,7 +412,7 @@
 - ✅ `84b` se conserva · **Alice**
   - ES: (asiente)
   - EN: (nods)
-- ✅ `84c` se conserva · **Clara**
+- ✅ `84c` se conserva · **Clara** ⛔ sustituida el 2026-12-17
   - ES: Y yo aquí, quejándome de que hoy nadie me echó monedas.
   - EN: And here I am, complaining that nobody tossed me a coin today.
 - ✏️ `8b1` (retira `84d`) · **Alice**
@@ -392,10 +442,10 @@
 
 **Sigue, común a las tres**
 
-- ✏️ `8b7` (retira `854`) · **Clara**
+- ✏️ `8b7` (retira `854`) · **Clara** ⛔ sustituida el 2026-12-17
   - ES: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.
   - EN: There's a pretty nice café near here. It's open late tonight.
-- 🆕 `8b8` · **Clara**
+- 🆕 `8b8` · **Clara** ⛔ sustituida el 2026-12-17
   - ES: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.
   - EN: It's called El Refugio. Rosa owns it. She makes really good coffee, and she doesn't usually complain if you stay too long.
 - 🆕 `8b9` · **Alice**
@@ -456,11 +506,11 @@
 
 **Cierre, sin nube**
 
-- ✏️ `8c9` (retira `860`) · **Alice**
+- ✏️ `8c9` (retira `860`) · **Alice** ⛔ sustituida el 2026-12-17
   - ES: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)
   - EN: (carefully tucks the photo into her inside pocket, next to Lía's drawing and Leo's number.)
   - *Solo si tiene `leo_number`.*
-- ✏️ `8ca` (retira `861`) · **Alice**
+- ✏️ `8ca` (retira `861`) · **Alice** ⛔ sustituida el 2026-12-17
   - ES: (guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía.)
   - EN: (carefully tucks the photo into her inside pocket, next to Lía's drawing.)
   - *Si no tiene `leo_number`. Variante nueva: la v5 solo la describe en una nota.*
@@ -496,6 +546,25 @@ Solo hay dos claves nuevas, para la rama «No me sale la voz...», donde la lín
 El resto de lo que canta Clara en esa rama usa las claves que ya existen. Si estas líneas salen en la caja de diálogo y no como subtítulo, necesitan id: usar los siguientes a `8ca`.
 
 La acotación «(con los ojos abiertos, muy bajito)» del twee es para la animación, no texto en pantalla.
+
+## Subtítulos de la canción de la llegada (`opening.json`)
+
+Pedidos por Código 2 el 2026-12-17 para la nota 7. Esta letra está partida de otra forma que la del minijuego. La clave es el español exacto. Las líneas que coinciden con claves ya traducidas siguen su inglés.
+
+| # | ES | EN | Quién |
+|---|---|---|---|
+| 1 | A veces me acobardo. | Sometimes I lose my nerve. | Clara |
+| 2 | A veces me tiemblan las manos. | Sometimes my hands start shaking. | Clara |
+| 3 | Me quedo paralizada allí sentada, | I freeze, just sitting there, | Alice (hueco 1) |
+| 4 | diciéndome: no pasa nada. | telling myself: it's okay. | Clara |
+| 5 | Pensando si alguien me ha visto, | Wondering if anyone has seen me, | Alice (hueco 2) |
+| 6 | si importo más allá de una hora. | if I matter for more than an hour. | Clara |
+| 7 | un poquito, solo un poco, | just a little, just a bit, | Clara |
+| 8 | nada más. No es que grite, | nothing more. It's not that I shout, | Clara |
+| 9 | no es que gane, | not that I win, | Clara |
+| 10 | no es que baile: | not that I dance: | Clara |
+| 11 | No es que odie a la gente, | It's not that I hate people, | Clara |
+| 12 | ¿sabes?, es que me aterra lo que dirán. | you know? I'm just terrified of what they'll say. | Alice (hueco 4) |
 
 ## El vagón del prólogo
 

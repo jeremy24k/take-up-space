@@ -1,6 +1,9 @@
-clara: Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde. #id:8b7
-clara: Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo. #id:8b8
-join alice (neutral) leftmost
+clara: Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde. #id:902
+join alice (worried) leftmost
+alice: Yo... solo quiero volver a casa. #id:903
+clara: Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella. #id:904
+clara: Y no suele quejarse si te quedas demasiado tiempo. #id:905
+update alice (neutral)
 alice: ¿De verdad? #id:8b9
 clara: Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes. #id:8ba
 leave alice

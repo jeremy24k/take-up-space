@@ -1,32 +1,114 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dvj6hhy8aluy6"]
 
-[ext_resource type="PackedScene" path="res://scenes/plaza_scene/scenes/plaza_night.tscn" id="1_night"]
-[ext_resource type="Script" path="res://scenes/plaza_scene/scenes/plaza_night_v5.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://plechxtnasgq" path="res://scenes/plaza_scene/scenes/plaza_night.tscn" id="1_night"]
+[ext_resource type="Script" uid="uid://dvjem8jf5dwr8" path="res://scenes/plaza_scene/scenes/plaza_night_v5.gd" id="2_script"]
+[ext_resource type="AudioStream" uid="uid://by4m3ougr3a2c" path="res://audio/music/clara_v5/bench_hum.ogg" id="3_6iipp"]
+[ext_resource type="SpriteFrames" uid="uid://cfw4gg413im7k" path="res://global/effects/singing_notes.aseprite" id="3_mby7p"]
+[ext_resource type="AudioStream" uid="uid://bs311a0aixbn7" path="res://audio/music/clara_v5/clara_whistle_away.ogg" id="4_iem6r"]
+[ext_resource type="PackedScene" path="res://scenes/plaza_scene/rhythm/bench_light.tscn" id="5_di5vh"]
+[ext_resource type="SpriteFrames" uid="uid://b2hsgmfh0mci7" path="res://global/npcs/assets/clara_gig_bag.aseprite" id="6_q2rs8"]
+[ext_resource type="AudioStream" uid="uid://b2prov8pcjqdb" path="res://audio/sfx/coin_in_guitar_case.ogg" id="7_v76jl"]
 
-[node name="PlazaNight" instance=ExtResource("1_night")]
+[node name="PlazaNight" unique_id=1524152917 instance=ExtResource("1_night")]
 script = ExtResource("2_script")
 opening_data = "res://audio/music/clara_v5/opening.json"
+first_gap_beat = 1.2
+singing_notes = ExtResource("3_mby7p")
+singing_notes_offset = Vector2(5, -28)
+melody_thought_size = Vector2(1400, 40)
+flee_path = PackedVector2Array(600, 540)
+flee_slow_speed = 32.0
+flee_reserve = 80.0
+flee_back_radius = 170.0
+turn_back_time = 0.4
+bench_reach = 34.0
+flee_hint_time = 20.0
+hint_look_time = 1.2
+soft_guitar_db = -5.0
+bench_hum = ExtResource("3_6iipp")
+bench_hum_db = -7.0
+bench_hum_at = 0.96
+bench_hum_wait = 1.5
+bench_hum_out_time = 1.5
+bench_camera_drop = 48.0
+plaza_empties_time = 4.0
+nowhere_time = 4.0
+sitting_time = 2.5
+chords_time = 4.0
+bars_time = 5.0
+bench_light_scene = ExtResource("5_di5vh")
 verse_chart = "res://audio/music/clara_v5/el_verso_v5.json"
+gap_silence_time = 3.0
+gap_look_time = 1.2
+voice_fails_time = 2.5
+clara_bridge = "res://audio/music/clara_v5/bridge_clara.json"
+bridge_arrow_times = Array[float]([4.5, 5.45, 6.48])
+alice_and_chorus = "res://audio/music/clara_v5/voice_fails_ending.json"
+after_song_time = 1.8
+night_back_time = 6.0
+alone_answer_level = 0.45
+clara_waiting_level = 0.6
+gig_bag_frames = ExtResource("6_q2rs8")
+coin_in_bag_shift = Vector2(3, 0)
+coin_sfx = ExtResource("7_v76jl")
+coin_db = -13.0
+passerby_speed = 50.0
+coin_toss_time = 0.35
+after_coin_time = 1.2
+hesitate_time = 2.0
+packing_time = 2.5
+whistle_away_sfx = ExtResource("4_iem6r")
+clara_leaving_speed = 20.0
+watch_her_go_time = 1.5
+clara_whistling_speed = 20.0
+goodbye_camera_shift = Vector2(60, 0)
+headphones_gesture = false
+headphones_before_time = 1.5
+headphones_on_time = 2.0
+headphones_after_time = 1.0
+closing_stay_time = 2.0
+turn_to_her_time = 0.8
+exit_size = Vector2(36, 60)
+walk_off_distance = 60.0
+metro_radius = 70.0
+wander_hint_time = 30.0
+exit_look_shift = Vector2(140, -10)
+closing_steps_time = 1.5
+closing_walk_speed = 42.0
+closing_dark_time = 2.5
+closing_hum = null
+closing_hum_db = -9.0
+closing_hum_out_time = 2.5
+closing_silence_time = 2.0
 
-[node name="CrowdLeavesFrom" type="Marker2D" parent="CutscenePoints"]
+[node name="CrowdLeavesFrom" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="15" unique_id=625617966]
 position = Vector2(525, 430)
 
-[node name="CrowdLeavesTo" type="Marker2D" parent="CutscenePoints"]
+[node name="CrowdLeavesTo" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="16" unique_id=1860560071]
 position = Vector2(515, 760)
 
-[node name="ClaraGone" type="Marker2D" parent="CutscenePoints"]
+[node name="ClaraGone" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="17" unique_id=228927996]
 position = Vector2(690, 530)
 
-[node name="FarSpots" type="Node2D" parent="CutscenePoints"]
+[node name="MelodyThought" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="18" unique_id=1995567383]
+position = Vector2(640, 975)
 
-[node name="HeadphonesGuy" type="Marker2D" parent="CutscenePoints/FarSpots"]
-position = Vector2(568, 590)
+[node name="PasserbyFrom" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="19" unique_id=207554565]
+position = Vector2(680, 552)
 
-[node name="Runner" type="Marker2D" parent="CutscenePoints/FarSpots"]
-position = Vector2(585, 668)
+[node name="PasserbyTo" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="20" unique_id=1967043095]
+position = Vector2(-40, 552)
 
-[node name="Toby" type="Marker2D" parent="CutscenePoints/FarSpots"]
-position = Vector2(604, 672)
+[node name="CoinSpot" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="21" unique_id=1220468694]
+position = Vector2(358, 536)
 
-[node name="RunnerLeavesTo" type="Marker2D" parent="CutscenePoints/FarSpots"]
-position = Vector2(760, 720)
+[node name="RefugioExit" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="22" unique_id=1909821251]
+position = Vector2(18, 896)
+
+[node name="MetroMouth" type="Marker2D" parent="CutscenePoints" parent_id_path=PackedInt32Array(1736100010) index="23" unique_id=455620845]
+position = Vector2(1150, 1105)
+
+[editable path="MiddleLayer/Player"]
+[editable path="MapBoundaries/BoundaryLeft"]
+[editable path="MapBoundaries/BoundaryRight"]
+[editable path="MapBoundaries/BoundaryEntry"]

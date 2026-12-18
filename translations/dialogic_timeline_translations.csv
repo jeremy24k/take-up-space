@@ -1015,7 +1015,6 @@ Text/848/text,"Me dormí en el metro. Me desperté en la terminal. Perdí el tel
 Text/849/text,"Y luego oí mi canción. Desde abajo, en el andén. Y... la seguí.",And then I heard my song. From down on the platform. And... I followed it.
 Text/84a/text,(silba bajito) ¿Todo eso hoy?,"(whistles softly) All that, today?"
 Text/84b/text,(asiente),(nods)
-Text/84c/text,"Y yo aquí, quejándome de que hoy nadie me echó monedas.","And here I am, complaining that nobody tossed me a coin today."
 Text/84d/text,"(se ríe. Una risa de verdad, corta, que le sale sola.)","(laughs. A short, real laugh that comes out on its own.)"
 Text/84e/text,Nada. Me... me perdí.,Nothing. I... I got lost.
 Text/84f/text,(asiente. No pregunta más.) Le pasa a cualquiera.,(nods. Doesn't ask anything else.) Could happen to anyone.
@@ -1106,7 +1105,6 @@ Text/89f/text,Pero apenas...,But I barely...
 Text/8a0/text,(sonríe) Ya lo sé.,(smiles) I know.
 Text/8a1/text,"Aun así, me gustó.",I still liked it.
 Text/8a2/text,"(Alice baja la mirada, pero esta vez no se marcha.)","(Alice looks down, but this time she doesn't leave.)"
-Text/8a3/text,"(Al otro lado de la plaza, un chico tiene un auricular en la mano. Más lejos, una corredora se detuvo con su perro.)","(Across the plaza, a guy has one earbud in his hand. Farther off, a runner has stopped with her dog.)"
 Text/8a4/text,"Oye. Esta vez no desafiné, ¿verdad?","Hey. I wasn't off-key this time, was I?"
 Text/8a5/text,Bueno... no mucho.,Well... not much.
 Text/8a6/text,"(La chica se ríe. Alice también, sin darse cuenta.)","(The girl laughs. So does Alice, without realizing it.)"
@@ -1126,8 +1124,6 @@ Text/8b3/text,Le pasa a cualquiera.,Could happen to anyone.
 Text/8b4/text,(no contesta. Mira la foto.),(doesn't answer. Looks at the photo.)
 Text/8b5/text,...No sé volver.,...I don't know the way back.
 Text/8b6/text,(asiente. No pregunta más.),(nods. Doesn't ask anything else.)
-Text/8b7/text,Hay una cafetería bastante agradable por aquí cerca. Hoy cierra tarde.,There's a pretty nice café near here. It's open late tonight.
-Text/8b8/text,Se llama El Refugio. La dueña es Rosa. Hace un café muy bueno y no suele quejarse si te quedas demasiado tiempo.,"It's called El Refugio. Rosa owns it. She makes really good coffee, and she doesn't usually complain if you stay too long."
 Text/8b9/text,¿De verdad?,Really?
 Text/8ba/text,"Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.","Well... she's complained about me before, but I think it's because I always leave crumbs everywhere."
 Text/8bb/text,(La chica le pide la foto un momento y escribe una dirección por detrás.),(The girl asks for the photo for a moment and writes an address on the back.)
@@ -1144,6 +1140,14 @@ Text/8c5/text,¡Ah! Es verdad. Soy Clara.,Oh! Right. I'm Clara.
 Text/8c6/text,Alice.,Alice.
 Text/8c7/text,"Mucho gusto, Alice.","Nice to meet you, Alice."
 Text/8c8/text,(Clara se marcha silbando la melodía de antes.),"(Clara walks off, whistling the melody from before.)"
-Text/8c9/text,"(guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)","(carefully tucks the photo into her inside pocket, next to Lía's drawing and Leo's number.)"
-Text/8ca/text,"(guarda la foto con cuidado en el bolsillo de dentro, junto al dibujo de Lía.)","(carefully tucks the photo into her inside pocket, next to Lía's drawing.)"
 Text/901/text,Y... ¿un gimnasio cerca? Creo.,And... a gym nearby? I think.
+Text/902/text,"Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde.","There's a café near here, El Refugio. It's open late tonight."
+Text/903/text,Yo... solo quiero volver a casa.,I... just want to go home.
+Text/904/text,"Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella.","That's why. The owner, Rosa, has lived in this neighborhood her whole life. If anyone knows how to get you out of here, it's her."
+Text/905/text,Y no suele quejarse si te quedas demasiado tiempo.,And she doesn't usually mind if you stay too long.
+Text/906/text,Mira. La primera moneda de la noche.,Look. First coin of the night.
+Text/907/text,Y esa es tuya. Yo no estaba cantando.,And that one's yours. I wasn't the one singing.
+Text/908/text,La mitad es tuya.,Half of it's yours.
+Text/909/text,"Y yo aquí, quejándome de que hoy solo me echaron una moneda.","And here I am, complaining that I only got one coin today."
+Text/90a/text,"(mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)","(looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing and Leo's number.)"
+Text/90b/text,"(mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía.)","(looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing.)"

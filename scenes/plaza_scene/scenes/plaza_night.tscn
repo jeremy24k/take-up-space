@@ -6288,7 +6288,7 @@ agent_radius = 8.0
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=1736100003]
 
 [node name="FromMetro" type="Marker2D" parent="SpawnPoints" unique_id=1736100004]
-position = Vector2(1200, 1112)
+position = Vector2(1125, 1112)
 script = ExtResource("spawn_point")
 walk_in = true
 direction = 0
