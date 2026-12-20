@@ -1,9 +1,9 @@
 {
 	"title": "El verso",
-	"comment": "Sonido: clara_rhythm/el_verso.json with room for the second gap, only for plaza_night_v5 (hold_section = bridge). Same song and same 70 notes. Up to 'sin po-' nothing changes; 'hablar' ends by itself, as in chorus 1, instead of running into the bridge; Clara's last chord (89.85) rings out and is over before the stop (92.62). From 'No soy' on everything is 3.41 s later, with Alice's breath first.",
+	"comment": "Sonido: clara_rhythm/el_verso.json with room for the second gap, only for plaza_night_v5 (hold_section = bridge). Same song and same 70 notes. Up to 'sin po-' nothing changes; 'hablar' ends by itself, as in chorus 1, instead of running into the bridge; Clara's last chord (89.85) rings out and is over before the stop (92.62). From 'No soy' on everything is 3.41 s later, with Alice's breath first. Ending (2026-12-19, the user's B): after 'hablar' her own master runs on to its natural end, her vocalise (152.47-164.12) and her guitar ringing out (to 167.47); the voice is the master throughout, and only the guitar changes, to the master's own, in the breath before 'No es que grite' (132.02-133.02).",
 	"bpm": 101.7,
 	"travel": 2.4,
-	"end": 155.07,
+	"end": 167.47,
 	"intro_offset": 5.04,
 	"clips": [
 		{"role": "voice", "stream": "res://audio/music/clara_v5/verse_voice.ogg", "at": 0.0},

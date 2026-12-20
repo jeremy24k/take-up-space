@@ -1,2 +1,5 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Keep the godot-runtime test bridge autoload out of commits (filter set in .git/config).
+project.godot filter=nomcpbridge

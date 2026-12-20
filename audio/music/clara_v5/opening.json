@@ -1,5 +1,5 @@
 {
-	"comment": "Sonido: new Clara (Suno cover fe557e2b-0c16-48c2-bbcc-5f2192bc2917), voice and guitar stems split with Demucs, drums and bass left out. 0-114.90 s of the take (up to the end of chorus 2, no bridge); it loops on the beat: the intro's pick-up falls where the next beat would. Same format as clara_opening/opening.json, plus gaps. guitar_wrong is guitar with one wrong note before each gap (a real nylon string, CC0, a semitone sharp); both are identical outside bars. gaps: at = Clara stops singing, in voice_fade seconds (in gaps 3 and 5 her next word is 0.1-0.4 s away, so it must be that short). Her last chord is left to ring: the guitar goes from guitar_at on, in guitar_fade seconds, while tail (a clip started at tail_at, 0 dB) takes the chord over and dies away slowly under the whole phrase, past end. In gap 2 it is short: its E flat would clash with Alice's held D. In gaps 3 and 5 tail starts earlier because it also carries a little street echo of Clara's last word. hum = Alice, dry and close, started at hum_at and meant to play at HUM_ALONE_DB (-3); there is no hum under the song before it. end = she is done. fail_at = the third note of the can_fail group before the gap. notes = arrows on her syllables. lyrics: only for reference.",
+	"comment": "Sonido: new Clara (Suno cover fe557e2b-0c16-48c2-bbcc-5f2192bc2917), voice and guitar stems split with Demucs, drums and bass left out. 0-114.90 s of the take (up to the end of chorus 2, no bridge); it loops on the beat: the intro's pick-up falls where the next beat would. Same format as clara_opening/opening.json, plus gaps. guitar_wrong is guitar with one wrong note before each gap (a real nylon string, CC0, a semitone sharp); both are identical outside bars. gaps: at = Clara stops singing, in voice_fade seconds (in gaps 3 and 5 her next word is 0.1-0.4 s away, so it must be that short). Her last chord is left to ring: the guitar goes from guitar_at on, in guitar_fade seconds, while tail (a clip started at tail_at, 0 dB) takes the chord over and dies away slowly under the whole phrase, past end. In gap 2 it is short: its E flat would clash with Alice's held D. In gaps 3 and 5 tail starts earlier because it also carries a little street echo of Clara's last word. hum = Alice, dry and close, started at hum_at and meant to play at HUM_ALONE_DB (-3); there is no hum under the song before it. end = she is done. fail_at = the third note of the can_fail group before the gap. notes = arrows on her syllables. lyrics: only for reference. Gap 1 (round 5b): Clara leaves it on purpose for the crowd, no wrong note before it (no fail_at). Her voice is gone by at+voice_fade; her chord (tail) rings over the night, she strums it once more, softly, 2.99 s after at (tail_at+2.75), and Alice comes in about 4.5 s after at, softly (gap_1 fades in and grows), hum_delay seconds later than her line in the song: her lyrics in this gap show hum_delay late.",
 	"voice": "res://audio/music/clara_v5/opening_voice.ogg",
 	"guitar": "res://audio/music/clara_v5/opening_guitar.ogg",
 	"guitar_wrong": "res://audio/music/clara_v5/opening_guitar_wrong.ogg",
@@ -161,16 +161,16 @@
 	"gaps": [
 		{
 			"at": 25.2,
-			"end": 29.33,
+			"end": 33.43,
 			"hum": "res://audio/music/clara_v5/gap_1.ogg",
-			"hum_at": 25.6,
-			"fail_at": 19.25,
+			"hum_at": 29.7,
 			"voice_fade": 0.2,
 			"guitar_at": 25.44,
 			"guitar_fade": 0.2,
 			"tail": "res://audio/music/clara_v5/gap_1_tail.ogg",
 			"tail_at": 25.44,
-			"notes": [{"t": 25.72, "dir": "left"}, {"t": 26.32, "dir": "right"}, {"t": 26.98, "dir": "up"}, {"t": 27.94, "dir": "down"}]
+			"notes": [{"t": 29.82, "dir": "left"}, {"t": 30.42, "dir": "right"}, {"t": 31.08, "dir": "up"}, {"t": 32.04, "dir": "down"}],
+			"hum_delay": 4.1
 		},
 		{
 			"at": 34.0,

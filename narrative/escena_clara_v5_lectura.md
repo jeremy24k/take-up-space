@@ -29,23 +29,49 @@ La voz viene del otro lado de la plaza. Una chica con una guitarra gastada canta
 
 Alice se queda detrás de todos, siguiendo la melodía con los labios. Sin darse cuenta, empieza a tararear.
 
-> 🎮 **Flechas para seguir la canción**, sin fallo posible. Debajo de la canción se intuye, muy bajito, el tarareo de Alice. De pronto una flecha se tuerce: la chica falló una nota.
+La chica canta. Sin flechas: solo mirar y escuchar. Sus subtítulos llevan su nombre y su color.
 
-*¿Fui yo? ...No. Fue ella.*
+**El hueco.** En una frase del verso, la chica deja de cantar y de tocar, y deja la frase al público.
 
-> 🎮 **El hueco.** Unas frases después, en una parecida, la chica deja de cantar y de tocar. Las flechas siguen. Solo queda el tarareo de Alice, bajito pero afinado. Los subtítulos de la chica se cortan y el verso que sigue sonando aparece como subtítulo de Alice. Nada avisa antes.
+En la barra de subtítulos, en gris, un rótulo tras otro: *(Clara deja la frase al público)* · *(Nadie canta)* · *(Alice canta sin darse cuenta)*.
 
-⏸
+Y la voz de Alice llena el hueco. Todo pasa a Alice: el subtítulo con su nombre y su color, las notas sobre ella, la cámara.
+
+**El instante.** Alice sigue cantando. Alrededor de ella la plaza se oscurece, el murmullo y la ambiente se apagan, y solo queda su voz. La cámara se acerca despacio. Sin nubes: Alice está de espaldas, y todo lo cuentan la luz, el sonido y la cámara.
+
+⏸ *Termina su frase. Un segundo de silencio, todavía a oscuras.*
+
+**La chica** *(suave)*: ¿Te sabes esa parte?
+
+De golpe vuelven la luz y el ruido de la plaza. Un par de personas del público se han girado hacia Alice.
+
+Alice se queda quieta, en seco.
 
 *Esa voz...*
-*...Esa soy yo.*
 
-**La chica**: ¿Te sabes esa parte?
-**Alice**: ¿Eh?
+⏸ *Un segundo, inmóvil.*
 
-La chica sonríe. Un par de personas del público se giran hacia Alice.
+*...¿Esa era yo?*
 
-**Alice**: Yo... es que...
+Se gira alguien más. Un latido. Alice da un paso atrás.
+
+*No, no, no... ¿Qué hiciste, Alice?*
+
+Dos latidos, más rápidos. La cámara se cierra sobre ella.
+
+> 🎮 **Minijuego de ansiedad**, con las miradas todavía encima. *¿Qué le digo, Alice?*
+>
+> **«Yo... sí. Un poco.»**
+> **Alice**: Yo... sí. Un poco.
+> **La chica** *(sonríe)*: ¡Lo sabía!
+> Se gira alguien más.
+>
+> **«No, yo no...»**
+> **Alice**: No, yo no...
+> **La chica** *(levanta una ceja, divertida)*
+>
+> **Silencio**
+> **Alice**: Yo... es que...
 
 Mira a las personas que la observan. Baja la cabeza.
 
@@ -57,15 +83,14 @@ Pero Alice ya se está alejando.
 *Todos me miran.*
 *...Mejor me voy.*
 
-> 🕹️ **El jugador la aleja de la gente**, hasta una banca apartada.
+> 🕹️ **El jugador la aleja de la gente**, hasta cualquier banca libre de la zona alejada.
 >
-> *Lejos. Donde no me vea nadie.*
+> *Me tiemblan las piernas...*
+> *Necesito sentarme. Lejos de aquí.*
 >
-> Mientras camina: *Me oyeron.*
+> Si vuelve hacia la chica: *No. Por ahí no.* Si se acerca a una banca cerca de la chica o de la gente que la miró: *Aquí no... Aquí me ven.* Si tarda en encontrarla: *Busca dónde sentarte, Alice. Lejos de todos.* En los bordes: *¿Y a dónde voy, si no sé volver?*
 >
-> Si vuelve hacia la chica: *No. Por ahí no.* En los bordes: *¿Y a dónde voy, si no sé volver?*
->
-> Al llegar a la banca: *Aquí no me ve nadie.*
+> Al llegar a una banca de la zona alejada: *Aquí no me ve nadie.*
 
 ## 2. La banca
 
@@ -82,7 +107,7 @@ Alice suspira y se acomoda los auriculares alrededor del cuello. No suena nada.
 
 ⏸ *Largo.*
 
-**La chica** *(de pie, con la guitarra en la mano)*: ¿Está ocupado?
+**La chica** *(de pie, con la guitarra en la mano)*: ¿Esperas a alguien?
 **Alice**: No...
 **La chica**: ¿Entonces... puedo sentarme?
 **Alice**: Supongo...
@@ -94,11 +119,12 @@ Se sienta en la otra punta.
 **La chica**: Oye... ¿lo de antes?
 **Alice** *(se tensa)*: Lo siento. No quería...
 **La chica**: ¡No, tranquila!
-**La chica** *(acomoda la guitarra sobre las piernas)*: En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí.
-**Alice** *(la mira un momento)*: No estabas desafinando...
-**La chica**: ¿Ah, no?
-**Alice**: Bueno... no mucho.
-**La chica** *(se ríe)*: Fiuuu. Qué alivio. Mi reputación sigue intacta.
+**La chica** *(acomoda la guitarra sobre las piernas)*: En realidad, me dio gusto. Siempre dejo esa parte para que la cante la gente, y nunca canta nadie.
+**La chica**: Ya empezaba a pensar que mi público era de piedra.
+**Alice** *(la mira un momento)*: No quería cantarla...
+**La chica**: Pues para no querer, te salió muy bien.
+**Alice**: Bueno... no tanto.
+**La chica** *(se ríe)*: Lo que tú digas.
 
 Alice sonríe apenas.
 
@@ -244,8 +270,8 @@ Un transeúnte pasa por delante, deja una moneda en el estuche de la guitarra y 
 
 ## 5. La fotografía
 
-**La chica**: Oye. Esta vez no desafiné, ¿verdad?
-**Alice**: Bueno... no mucho.
+**La chica**: Oye. Esta vez sí fue queriendo, ¿verdad?
+**Alice**: Bueno... un poco.
 
 La chica se ríe. Alice también, sin darse cuenta.
 
@@ -282,7 +308,7 @@ La chica empieza a guardar sus cosas.
 > **Contarle todo**
 > **Alice**: No sé cómo volver.
 > **Alice**: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
-> **La chica** *(silba bajito)*: ¿Todo eso hoy?
+> **La chica**: ¿Todo eso hoy?
 > Alice asiente.
 > **La chica**: Y yo aquí, quejándome de que hoy solo me echaron una moneda.
 > A Alice se le escapa una risa corta.
@@ -332,6 +358,7 @@ Empieza a alejarse.
 **Clara**: ¡Ah! Es verdad. Soy Clara.
 **Alice**: Alice.
 **Clara**: Mucho gusto, Alice.
+**Clara** *(señala la calle)*: ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida.
 
 Clara se marcha silbando la melodía de antes.
 
@@ -343,7 +370,7 @@ Se gira hacia donde se fue Clara.
 
 *Clara.*
 
-> 🕹️ **El jugador la lleva hacia El Refugio.** Sin texto, salvo para corregir: hacia el metro, *El metro ya cerró, Alice.*; si da vueltas un rato, *Clara dijo que estaba cerca...*
+> 🕹️ **El jugador la lleva hacia El Refugio**, hasta la farola naranja de la esquina: la salida está en la acera, justo debajo, y desde ahí Alice sale de pantalla sola. Sin texto, salvo para corregir: hacia el metro, *El metro ya cerró, Alice.*; si da vueltas un rato, *Hasta la farola naranja, Alice.*
 
 Al cruzar la salida, la pantalla se oscurece.
 
@@ -352,7 +379,7 @@ Al cruzar la salida, la pantalla se oscurece.
 ## Por qué está así
 
 - **La voz que no sale .** Clara no deja de guardarle el sitio: lo hace más pequeño, hasta que Alice cabe. Alice canta solo dos palabras, pero son las que importan, y la canción se cierra en las dos ramas.
-- **La foto.** La sonrisa sale de un chiste de la propia Alice, que repite el «no mucho» de la banca. «...Esa soy yo» es lo mismo que pensó en el primer hueco. Allí era un susto; aquí se reconoce. Y pedir la foto es un paso suyo: nadie se la ofrece.
+- **La foto.** La sonrisa sale de la respuesta de Alice: «un poco» repite la verdad del minijuego, y ahora sí es queriendo. Los dos huecos son invitaciones de Clara: el primero lo llena sin querer; el segundo, eligiendo. «...Esa soy yo» responde al «...¿Esa era yo?» del primer hueco: allí, en pasado, con susto y dudando; aquí, en presente, se reconoce. Y pedir la foto es un paso suyo: nadie se la ofrece.
 - **El cierre.** Sin texto ni voz: una sola palabra, el nombre que solo sabe porque se atrevió a gritar «¡Espera!». No hay frases sobre negro después.
 
 - **De dónde salió la canción.** Alice no cuenta lo que significa para ella, pero se entiende: una noche, sola, una y otra vez. Y mejora la frase siguiente de Clara: con alguien que la ha oído tantas veces, hay una altura a la que estar.
@@ -386,20 +413,21 @@ Se le cierran los ojos. La canción se apaga con el vagón, y queda el silencio.
 1. **La decisión de seguir cantando.** En tu borrador Alice no nota el silencio.
 2. **La guitarra se calla en el puente**, no en el estribillo. Es donde se calla en la grabación, y ahí está tu cita: «No soy un fantasma...».
 3. **Clara le hace una sola pregunta ante el público**, para que no parezca que la presiona.
-4. **«...hasta que te oí».** Une la broma de desafinar con el hueco.
+4. **El hueco es una invitación** (ronda 4): Clara deja esa parte al público y nunca canta nadie. Sustituye a la broma de desafinar, que ya no tenía sentido con Alice cantando.
 5. **Clara no comenta las disculpas.** Alice se sigue disculpando, y eso prepara a Rosa.
 6. **«Mi favorita»** en lugar de «una de mis favoritas», y **«esta canción»** en lugar de «mis canciones».
 7. **El Refugio es para esta noche.** Añadí la pregunta por su casa, «Hoy cierra tarde» y «Dile que vas de mi parte».
 8. **La dirección y el número van detrás de la foto**, no en un papel.
 9. **Con la foto espontánea se va «No tienes que salir perfecta».** Solo tenía sentido si Clara preguntaba antes.
-10. **Español neutro:** dio risa, me gustó, muy bueno, tienes ganas, mucho gusto, «No estabas desafinando».
+10. **Español neutro:** dio risa, me gustó, muy bueno, tienes ganas, mucho gusto, «Esperas a alguien».
 
 **Lo que desaparece de lo que ya está en el juego:** «La tercera es más grave», la broma de «despacio», la charla de la canción que nadie conoce, los aplausos, los vecinos alrededor de la banca, el hocico de Toby y «Lo intentaré».
 
 ## Por consultar
 
 **Sonido**
-- El primer hueco: Clara falla una nota y, unas frases después, se calla en una parecida. Queda solo Alice: su voz cantando, filtrada y bajita.
+- El primer hueco: Clara ya no falla ninguna nota (toma nueva sin la nota mala). Se calla a propósito, sin gesto y sin murmullo (los rótulos grises lo cuentan), y entra Alice.
+- El instante: alrededor de Alice se apagan el murmullo y la ambiente, y su voz suena más clara. Con la pregunta de Clara, todo el ruido de la plaza vuelve de golpe.
 - Que la canción de apertura termine en el hueco, sin reanudarse.
 - El corte justo antes del puente, con el último acorde apagándose solo y espera libre.
 - «No me sale la voz» (ya dijo que es viable): Clara canta el puente hasta «solo soy yo...» y el último estribillo con su guitarra. Alice canta «aquí estoy», suelto.
@@ -408,7 +436,7 @@ Se le cierran los ojos. La canción se apaga con el vagón, y queda el silencio.
 - La moneda del transeúnte: un clinc corto al caer en el estuche.
 
 **Código 2**
-- Que las flechas sigan durante el hueco, y un solo fallo de Clara en vez de dos.
+- El arranque sin flechas (2026-12-18): un solo fallo de Clara, el hueco con todo en Alice, el instante a oscuras y en silencio, la vuelta de golpe con la pregunta, y el minijuego de ansiedad `clara_caught`.
 - Parar el minijuego del verso antes del puente y seguir según la elección. También la puntuación si Alice no canta el puente.
 - La plaza sigue a oscuras durante la decisión; los vecinos ya no rodean la banca.
 - La pregunta y las respuestas nuevas del minijuego de ansiedad.

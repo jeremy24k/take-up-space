@@ -116,7 +116,7 @@ func start(data_path: String) -> bool:
 			"guitar_at": float(gap.get("guitar_at", gap.at)),
 			"guitar_fade": float(gap.get("guitar_fade", GAP_FADE_TIME)),
 			"tail": String(gap.get("tail", "")), "tail_at": float(gap.get("tail_at", gap.at)),
-			"notes": notes})
+			"hum_delay": float(gap.get("hum_delay", 0.0)), "notes": notes})
 	_gaps.sort_custom(func(a, b): return a.at < b.at)
 	var start_at := float(data.get("start_at", 0.0))
 	_set_clara_level(0.0 if start_at > 0.0 else 1.0, 0.0 if start_at > 0.0 else 1.0)
@@ -193,7 +193,7 @@ func upcoming_gaps(after: float) -> Array[Dictionary]:
 			"fail_at": gap.fail_at + shift if gap.fail_at >= 0.0 else -1.0,
 			"voice_fade": gap.voice_fade, "guitar_at": gap.guitar_at + shift,
 			"guitar_fade": gap.guitar_fade, "tail": gap.tail, "tail_at": gap.tail_at + shift,
-			"notes": notes})
+			"hum_delay": gap.hum_delay, "notes": notes})
 	found.sort_custom(func(a, b): return a.at < b.at)
 	return found
 

@@ -117,6 +117,21 @@ enum NoteState { PENDING, HIT, MISSED }
 ## Name of a section the song stops before ("" for none; held). The guitar
 ## dies away over the last hold_fade_time seconds.
 @export var hold_section: String = ""
+## A chart with no notes puts its lyrics at the bottom of the screen. Off
+## when the scene shows other arrows there meanwhile (WaitingArrows): the
+## lyrics then stay over the lanes, as with notes.
+@export var low_lyrics_without_notes: bool = true
+## Stretches of the song (x = start, y = end, in the chart's time) where the
+## singer sings with no words on screen (a vocalise): line_sung says
+## "singing" there too, so the scene moves her mouth, but no lyric shows.
+@export var wordless_spans: Array[Vector2] = []
+
+## Who sings, as in the opening's subtitles (SongSubtitles): the name over
+## the line and both in the singer's colour. {"name", "color"}; `voice` for
+## the whole song, `voices` per section name (a line takes the section it
+## starts in). Empty: no name, the label's own colour.
+var voice: Dictionary = {}
+var voices: Dictionary = {}
 @export var hold_fade_time: float = 1.2
 ## Accuracy needed for +1 and +2 confidence (below the first: +0).
 @export var tier_thresholds: Vector2 = Vector2(0.5, 0.8)
@@ -130,6 +145,12 @@ enum NoteState { PENDING, HIT, MISSED }
 # =========================
 # Layout
 # =========================
+## Lyrics with no lanes under them (a song only to be listened to) sit at
+## the bottom of the screen; with lanes, over them.
+const LYRIC_LOW_OFFSETS := Vector2(-130.0, -70.0)
+const NAME_FONT_SIZE := 32
+## The singer's name, just over the line (offset from the line's top).
+const NAME_RISE := Vector2(-30.0, 6.0)
 const RECEPTOR_X := 300.0
 const SPAWN_X := 1180.0
 const LANE_TOP_Y := 568.0
@@ -177,8 +198,11 @@ var _pressure: float = 0.0
 var _beat_phase: float = 0.0
 var _heartbeat_player: AudioStreamPlayer
 var _lyric_tween: Tween
+var _name_label: Label
+var _lyric_color: Color
 var _hit_sfx_index: int = 0
 var _lyric_index: int = -1
+var _wordless: bool = false
 var _section_index: int = 0
 var _hits: int = 0
 var _misses: int = 0
@@ -204,6 +228,21 @@ func _ready() -> void:
 		_heartbeat_player.volume_db = SILENT_DB
 		add_child(_heartbeat_player)
 	lyric_label.text = ""
+	_lyric_color = lyric_label.get_theme_color("font_color")
+	_name_label = Label.new()
+	_name_label.name = "SingerName"
+	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_label.add_theme_font_override("font", lyric_label.get_theme_font("font"))
+	_name_label.add_theme_font_size_override("font_size", NAME_FONT_SIZE)
+	_name_label.add_theme_color_override("font_outline_color",
+		lyric_label.get_theme_color("font_outline_color"))
+	_name_label.add_theme_constant_override("outline_size", 6)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_name_label.modulate.a = 0.0
+	root.add_child(_name_label)
+	_place_lyric(lyric_label.offset_top, lyric_label.offset_bottom)
 	root.modulate.a = 0.0
 	set_process(false)
 	if autostart:
@@ -233,6 +272,7 @@ func start() -> bool:
 	_lane_hit_at.clear()
 	_lane_late_at.clear()
 	_lyric_index = -1
+	_wordless = false
 	_section_index = 0
 	_effects.clear()
 	_pressed_at.clear()
@@ -285,8 +325,10 @@ func _hold() -> void:
 	_pressure = 0.0
 	_update_anxiety(0.0)
 	_lyric_index = -1
+	_wordless = false
 	line_sung.emit(false)
 	lyric_label.text = ""
+	_name_label.text = ""
 	_fade_hud(0.0, 0.8)
 	held.emit()
 
@@ -352,8 +394,10 @@ func _load_chart(path: String) -> bool:
 	for section in _sections:
 		if not hold_section.is_empty() and section.name == hold_section:
 			_hold_at = section.start - HOLD_LEAD
-	# A song only to be listened to has no lanes.
+	# A song only to be listened to has no lanes, and its lyrics go down.
 	track.visible = not _notes.is_empty()
+	if _notes.is_empty() and low_lyrics_without_notes:
+		_place_lyric(LYRIC_LOW_OFFSETS.x, LYRIC_LOW_OFFSETS.y)
 	_update_volumes()
 	return not _clips.is_empty()
 
@@ -621,16 +665,54 @@ func _update_lyric() -> void:
 	for i in _lyrics.size():
 		if _time >= _lyrics[i].t and _time < _lyrics[i].end:
 			index = i
+	var wordless := index < 0 and _in_wordless_span()
+	if index == _lyric_index and wordless == _wordless:
+		return
+	_wordless = wordless
+	line_sung.emit(index >= 0 or wordless)
 	if index == _lyric_index:
 		return
 	_lyric_index = index
-	line_sung.emit(index >= 0)
-	var tween := create_tween()
+	var tween := create_tween().set_parallel()
 	tween.tween_property(lyric_label, "modulate:a", 0.0, 0.2)
+	tween.tween_property(_name_label, "modulate:a", 0.0, 0.2)
 	if index >= 0:
 		var text := "♪ %s ♪" % tr(_lyrics[index].text)
-		tween.tween_callback(func() -> void: lyric_label.text = text)
-		tween.tween_property(lyric_label, "modulate:a", 1.0, 0.35)
+		var singer := _voice_at(_lyrics[index].t)
+		tween.chain().tween_callback(func() -> void:
+			lyric_label.text = text
+			lyric_label.add_theme_color_override("font_color", singer.get("color", _lyric_color))
+			_name_label.text = singer.get("name", "")
+			_name_label.add_theme_color_override("font_color", singer.get("color", _lyric_color)))
+		tween.chain().tween_property(lyric_label, "modulate:a", 1.0, 0.35)
+		tween.tween_property(_name_label, "modulate:a", 1.0, 0.35)
+
+func _in_wordless_span() -> bool:
+	for span in wordless_spans:
+		if _time >= span.x and _time < span.y:
+			return true
+	return false
+
+## Who sings at `time`: the voice of the section it falls in, else `voice`.
+func _voice_at(time: float) -> Dictionary:
+	var found := voice
+	for section in _sections:
+		if section.start <= time + 0.001 and voices.has(section.name):
+			found = voices[section.name]
+		elif section.start <= time + 0.001:
+			found = voice
+	return found
+
+## The line between `top` and `bottom` (from the bottom of the screen) and
+## the singer's name just over it.
+func _place_lyric(top: float, bottom: float) -> void:
+	lyric_label.offset_top = top
+	lyric_label.offset_bottom = bottom
+	_name_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_name_label.offset_left = 0.0
+	_name_label.offset_right = 0.0
+	_name_label.offset_top = top + NAME_RISE.x
+	_name_label.offset_bottom = top + NAME_RISE.y
 
 ## A hit makes the current line glow for a moment; a miss leaves it faded
 ## (said more quietly) until the next hit.

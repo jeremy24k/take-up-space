@@ -1,0 +1,20 @@
+[signal arg="anxiety_puzzle:clara_caught"]
+if {anxiety_result} == "truth":
+	join alice (nervous) leftmost
+	alice: Yo... sí. Un poco. #id:90c
+	clara: (sonríe) ¡Lo sabía! #id:90d
+	[signal arg="another_turns"]
+	[signal arg="clara_confidence:1"]
+elif {anxiety_result} == "deny":
+	join alice (nervous) leftmost
+	alice: No, yo no... #id:90e
+	clara: (levanta una ceja, divertida) #id:90f
+else:
+	join alice (worried) leftmost
+	alice: Yo... es que... #id:869
+[signal arg="alice_looks_down"]
+alice: (mira a las personas que la observan. Baja la cabeza.) Lo siento. #id:86a
+leave alice
+[signal arg="alice_flees"]
+clara: ¿Eh? ¡No, no! Si... #id:86b
+(Pero Alice ya se está alejando.) #id:86c

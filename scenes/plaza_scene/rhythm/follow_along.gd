@@ -26,6 +26,9 @@ const LANES: Array[String] = ["left", "up", "down", "right"]
 # =========================
 # Exports
 # =========================
+## Off: nothing shows and no key counts, but the song still gets its wrong
+## notes and its gap, and broke comes all the same (the scene's clock).
+@export var lanes_shown: bool = true
 ## Clean groups before the first mistake, at least.
 @export var clean_groups: int = 2
 ## Seconds from the lanes showing up to the first mistake, at best.
@@ -106,14 +109,25 @@ func follow() -> void:
 ## One mistake and then the gap: a few clean groups, the wrong note (broke,
 ## once), some more of the song, and Clara stops. The arrows go on without
 ## her, with Alice's hum. False if the song has no gap to leave.
-func follow_to_gap() -> bool:
+##
+## Without `with_mistake` Clara plays it all clean and leaves the gap on
+## purpose (no broke): the first gap that names no wrong note of its own
+## ("fail_at"), or else the first one.
+func follow_to_gap(with_mistake := true) -> bool:
 	_break_count = 0
 	var now := _song.song_clock()
 	var groups := _song.upcoming_groups(MIN_NOTICE, 60)
 	_show_at = maxf(now, groups[0].notes[0].t - travel_time - FADE_TIME)
-	for gap in _song.upcoming_gaps(MIN_NOTICE):
-		var mistake := _pick_mistake_before(gap, groups)
-		if mistake < 0:
+	var gaps := _song.upcoming_gaps(MIN_NOTICE)
+	if not with_mistake:
+		var own := gaps.filter(func(gap: Dictionary) -> bool: return gap.fail_at < 0.0)
+		if not own.is_empty():
+			var chosen: Dictionary = own[0]
+			gaps.clear()
+			gaps.append(chosen)
+	for gap in gaps:
+		var mistake := _pick_mistake_before(gap, groups) if with_mistake else -1
+		if with_mistake and mistake < 0:
 			continue
 		for i in groups.size():
 			# A group the gap would cut in two stays out.
@@ -236,8 +250,9 @@ func _process(delta: float) -> void:
 	var now := _song.song_clock()
 	if now >= _show_at:
 		_show_at = INF
-		_listening = true
-		_show(true)
+		if lanes_shown:
+			_listening = true
+			_show(true)
 	_hint.modulate.a = move_toward(_hint.modulate.a, 1.0 if now < _hint_until else 0.0, delta / FADE_TIME)
 	for note in _notes:
 		if note.state == State.PENDING and now > note.t + hit_window:

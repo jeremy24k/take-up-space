@@ -74,6 +74,7 @@ directories/dtl_directory={
 "as_you_play": "res://dialogic/timeline/plaza_night_v5/as_you_play.dtl",
 "bench": "res://dialogic/timeline/plaza_night_v5/bench.dtl",
 "caught": "res://dialogic/timeline/plaza_night_v5/caught.dtl",
+"caught_reply": "res://dialogic/timeline/plaza_night_v5/caught_reply.dtl",
 "clara_arrival": "res://dialogic/timeline/plaza_night/clara_arrival.dtl",
 "clara_bench": "res://dialogic/timeline/plaza_night/clara_bench.dtl",
 "clara_bench_after": "res://dialogic/timeline/plaza_night/clara_bench_after.dtl",
@@ -240,7 +241,7 @@ translation/add_separator=true
 translation/intern/save_mode=0
 translation/intern/file_mode=0
 translation/intern/translation_folder="res://translations"
-translation/id_counter=2315
+translation/id_counter=2346
 
 [display]
 

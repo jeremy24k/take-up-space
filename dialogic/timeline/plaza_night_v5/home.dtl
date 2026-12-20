@@ -4,8 +4,7 @@ if {anxiety_result} == "truth":
 	join alice (nervous) leftmost
 	alice: No sé cómo volver. #id:8af
 	alice: Me dormí en el metro. Perdí el teléfono. Y... el último tren. #id:8b0
-	[signal arg="clara_whistles"]
-	clara: (silba bajito) ¿Todo eso hoy? #id:84a
+	clara: ¿Todo eso hoy? #id:84a
 	update alice (neutral)
 	alice: (asiente) #id:84b
 	clara: Y yo aquí, quejándome de que hoy solo me echaron una moneda. #id:909

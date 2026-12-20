@@ -1,6 +1,6 @@
-clara: Oye. Esta vez no desafiné, ¿verdad? #id:8a4
+clara: Oye. Esta vez sí fue queriendo, ¿verdad? #id:928
 join alice (relaxed) leftmost
-alice: Bueno... no mucho. #id:8a5
+alice: Bueno... un poco. #id:929
 leave alice
 (La chica se ríe. Alice también, sin darse cuenta.) #id:8a6
 [signal arg="clara_photo"]

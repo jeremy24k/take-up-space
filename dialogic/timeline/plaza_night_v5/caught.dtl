@@ -1,13 +1,2 @@
 clara: ¿Te sabes esa parte? #id:866
-join alice (shocked) leftmost
-alice: ¿Eh? #id:867
-[signal arg="crowd_turns"]
-(La chica sonríe. Un par de personas del público se giran hacia Alice.) #id:868
-update alice (nervous)
-alice: Yo... es que... #id:869
-[signal arg="alice_looks_down"]
-alice: (mira a las personas que la observan. Baja la cabeza.) Lo siento. #id:86a
-leave alice
-[signal arg="alice_flees"]
-clara: ¿Eh? ¡No, no! Si... #id:86b
-(Pero Alice ya se está alejando.) #id:86c
+[signal arg="plaza_back"]

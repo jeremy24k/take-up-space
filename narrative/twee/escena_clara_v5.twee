@@ -25,11 +25,12 @@ Sin icono = caja de diálogo de abajo (Dialogic).
 📌 = nota para Código.
 
 QUÉ SE JUEGA
-1. Las flechas de la apertura, con el hueco.
+1. Minijuego de ansiedad: qué le contesta a Clara cuando la pillan cantando.
 2. Menú: «¿Te gusta esa canción?».
 3. El minijuego del verso.
 4. Menú: seguir cantando o no. Es la decisión de la escena.
 5. Minijuego de ansiedad: admitir que está perdida.
+(La apertura ya no lleva flechas: solo mirar y escuchar.)
 
 [[Empezar|La Cancion]]
 
@@ -56,24 +57,60 @@ Alice: (se queda detrás de todos, siguiendo la melodía con los labios. Sin dar
 [[Continuar|El Hueco]]
 
 :: El Hueco
-🎮 Flechas en grupos de tres, sin puntos y sin fallo posible, como ahora. Desde el principio se intuye, muy bajito y apagado, el tarareo de Alice (su voz cantando, filtrada).
-📌 Después de varios grupos limpios, Clara falla una nota: la flecha se tuerce. Una sola vez.
-💭 ¿Fui yo? ...No. Fue ella.
+📌 Sin flechas (decidido el 2026-12-18): solo mirar y escuchar, una sola cosa importante a la vez.
+📌 Clara canta con sus subtítulos, con su nombre y su color.
+📌 Clara no falla ninguna nota (ronda 4, 2026-12-19).
 
-📌 Siguen las flechas. Unas frases después, en una parecida, Clara deja de cantar y de tocar. LAS FLECHAS SIGUEN. Solo queda el tarareo de Alice, bajito y poco definido, pero afinado. Si el jugador no pulsa nada, Alice tararea igual. Ningún texto avisa de lo que pasa: el jugador tiene que notarlo. Al acabar la frase, las flechas se van.
-📌 Subtítulos: cuando Clara se calla, sus subtítulos se cortan y el verso que sigue sonando aparece como subtítulo de Alice, con su estilo (lo decide Código 2). Así se ve que la canción sigue y que la voz ya no es la de Clara. Ningún pensamiento antes: el hueco tiene que pillar por sorpresa.
-⏸ Un instante.
+📌 EL HUECO, A PROPÓSITO: en una frase del verso, Clara deja de cantar y de tocar y deja la frase al público. Sin gesto (ronda 6): lo cuentan los rótulos. Sin murmullo del público.
+📌 Rótulos en la barra de subtítulos, en gris neutro, un segundo cada uno:
+(Clara deja la frase al público)
+(Nadie canta)
+(Alice canta sin darse cuenta)
+📌 Con el tercero entra la voz de Alice. Todo pasa a Alice: subtítulo con su nombre y su color, notas sobre ella, la cámara se acerca. Ningún pensamiento: el hueco tiene que pillar por sorpresa.
+📌 EL INSTANTE: Alice sigue cantando. Alrededor de ella la plaza se oscurece; el murmullo del público y la ambiente se apagan. Solo queda su voz, más clara, y la cámara se acerca despacio. Alice está de espaldas: todo se cuenta con la luz, el sonido y la cámara. Sin nubes.
+⏸ Termina su frase. Un segundo de silencio, todavía a oscuras.
+
+[[Continuar|La Pregunta]]
+
+:: La Pregunta
+📌 La voz de Clara rompe el instante. Suave.
+Clara: ¿Te sabes esa parte?
+📌 De golpe vuelven la luz y el ruido de la plaza. Un par de personas del público se han girado hacia Alice (visual, sin texto).
+📌 SORPRESA: Alice se queda quieta, en seco (sin saltito, ronda 6).
 💭 Esa voz...
-💭 ...Esa soy yo.
+📌 Inmóvil 1 s (de espaldas: sin manos a la boca).
+💭 ...¿Esa era yo?
+📌 PÁNICO: se gira alguien más del público. Un latido. Alice da un paso atrás.
+💭 No, no, no... ¿Qué hiciste, Alice?
+📌 Dos latidos más rápidos. La cámara se cierra un poco sobre Alice. Pausa de 1 s. El latido sigue bajo durante el minijuego.
+
+🎮 Minijuego de ansiedad clara_caught, con las miradas todavía encima. Pregunta: «¿Qué le digo, Alice?». "truth" = «Yo... sí. Un poco.»; "deny" = «No, yo no...»; silencio = se acaba el tiempo o elige «...».
+[[Yo... sí. Un poco.|Pillada Verdad]]
+[[No, yo no...|Pillada Niega]]
+[[(silencio)|Pillada Silencio]]
+
+:: Pillada Verdad
+Alice: Yo... sí. Un poco.
+Clara: (sonríe) ¡Lo sabía!
+📌 Se gira alguien más del público.
+📌 clara_confidence +1
+
+[[Continuar|La Huida]]
+
+:: Pillada Niega
+Alice: No, yo no...
+Clara: (levanta una ceja, divertida)
+📌 clara_confidence +0
+
+[[Continuar|La Huida]]
+
+:: Pillada Silencio
+Alice: Yo... es que...
+📌 clara_confidence +0
 
 [[Continuar|La Huida]]
 
 :: La Huida
-📌 La canción no se reanuda: Clara se quedó esperando, con la mano en las cuerdas.
-Clara: ¿Te sabes esa parte?
-Alice: ¿Eh?
-(La chica sonríe. Un par de personas del público se giran hacia Alice.)
-Alice: Yo... es que...
 Alice: (mira a las personas que la observan. Baja la cabeza.) Lo siento.
 
 📌 Alice da media vuelta en cuanto se cierra su caja. La línea de Clara sale con Alice ya de espaldas.
@@ -82,17 +119,21 @@ Clara: ¿Eh? ¡No, no! Si...
 💭 Todos me miran.
 💭 ...Mejor me voy.
 📌 Clara la sigue con la mirada, algo desconcertada, y empieza a recoger sus cosas (sin texto).
-🕹️ El jugador aleja a Alice de la gente, hasta la banca apartada.
-💭 Lejos. Donde no me vea nadie.
-📌 Mientras camina:
-💭 Me oyeron.
+🕹️ El jugador aleja a Alice de la gente. Vale cualquier banca libre de la zona alejada.
+📌 Al recuperar el control (las dos seguidas):
+💭 Me tiemblan las piernas...
+💭 Necesito sentarme. Lejos de aquí.
 📌 Si vuelve hacia Clara:
 💭 No. Por ahí no.
+📌 Si se acerca a una banca cerca de Clara o de la gente que la miró:
+💭 Aquí no... Aquí me ven.
+📌 Si tarda en encontrar una banca:
+💭 Busca dónde sentarte, Alice. Lejos de todos.
 📌 En los bordes:
 💭 ¿Y a dónde voy, si no sé volver?
-📌 Al llegar a la banca:
+📌 Al llegar a una banca de la zona alejada:
 💭 Aquí no me ve nadie.
-📌 Se sienta: la banca responde solo en esta escena (lo decide Código 2).
+📌 Se sienta: estas bancas responden solo en esta escena (lo decide Código 2).
 
 [[Continuar|La Banca]]
 
@@ -107,7 +148,7 @@ Alice: (suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.
 ⏸ Largo. Sin texto.
 
 📌 Clara llega hasta la banca y se queda de pie, con la guitarra en la mano.
-Clara: ¿Está ocupado?
+Clara: ¿Esperas a alguien?
 Alice: No...
 Clara: ¿Entonces... puedo sentarme?
 Alice: Supongo...
@@ -117,11 +158,12 @@ Alice: Supongo...
 Clara: Oye... ¿lo de antes?
 Alice: (se tensa) Lo siento. No quería...
 Clara: ¡No, tranquila!
-Clara: (acomoda la guitarra sobre las piernas) En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí.
-Alice: (la mira un momento) No estabas desafinando...
-Clara: ¿Ah, no?
-Alice: Bueno... no mucho.
-Clara: (se ríe) Fiuuu. Qué alivio. Mi reputación sigue intacta.
+Clara: (acomoda la guitarra sobre las piernas) En realidad, me dio gusto. Siempre dejo esa parte para que la cante la gente, y nunca canta nadie.
+Clara: Ya empezaba a pensar que mi público era de piedra.
+Alice: (la mira un momento) No quería cantarla...
+Clara: Pues para no querer, te salió muy bien.
+Alice: Bueno... no tanto.
+Clara: (se ríe) Lo que tú digas.
 Alice: (sonríe apenas)
 ⏸ Corto.
 
@@ -295,8 +337,8 @@ Clara: Mira. La primera moneda de la noche.
 
 :: La Fotografia
 📌 La foto es espontánea: Clara no avisa ni pide permiso. Alice decide después: pide quedársela.
-Clara: Oye. Esta vez no desafiné, ¿verdad?
-Alice: Bueno... no mucho.
+Clara: Oye. Esta vez sí fue queriendo, ¿verdad?
+Alice: Bueno... un poco.
 (La chica se ríe. Alice también, sin darse cuenta.)
 
 📌 Destello y sonido de la Polaroid, justo en esa sonrisa. Que no se vea venir: Clara ya tenía la cámara en la mano, entre sus cosas.
@@ -306,7 +348,7 @@ Clara: No todos los días encuentro a alguien que se sepa esta canción mejor qu
 Clara: (agita la foto y la mira) Mira, no salió nada mal.
 (No es una sonrisa forzada ni una pose. En la foto, Alice parece estar realmente tranquila.)
 ⏸ Corto. Alice mira la foto.
-📌 La misma frase que en el primer hueco. Allí era un susto.
+📌 Responde al «...¿Esa era yo?» del primer hueco: allí, en pasado, con susto y dudando; aquí, en presente, se reconoce.
 💭 ...Esa soy yo.
 
 📌 Sin menú: nadie se lo ofrece. Es Alice quien lo pide.
@@ -332,7 +374,7 @@ Clara: ¿Te queda lejos tu casa?
 :: Perdida Todo
 Alice: No sé cómo volver.
 Alice: Me dormí en el metro. Perdí el teléfono. Y... el último tren.
-Clara: (silba bajito) ¿Todo eso hoy?
+Clara: ¿Todo eso hoy?
 Alice: (asiente)
 Clara: Y yo aquí, quejándome de que hoy solo me echaron una moneda.
 Alice: (se le escapa una risa corta)
@@ -389,6 +431,8 @@ Alice: No sé cómo te llamas...
 Clara: ¡Ah! Es verdad. Soy Clara.
 Alice: Alice.
 Clara: Mucho gusto, Alice.
+📌 Clara señala la farola naranja de la esquina: la salida está en la acera, justo debajo. Alice llega hasta la farola y sale de pantalla sola.
+Clara: (señala la calle) ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida.
 (Clara se marcha silbando la melodía de antes.)
 
 [[Continuar|Cierre]]
@@ -401,11 +445,11 @@ Alice: (mira la foto una vez más y la guarda con cuidado en el bolsillo de dent
 📌 Se gira hacia donde se fue Clara.
 💭 Clara.
 📌 Es la única palabra del cierre.
-🕹️ El jugador lleva a Alice hacia la salida que va a El Refugio. Sin texto, salvo para corregir:
+🕹️ El jugador lleva a Alice hacia la salida que va a El Refugio, que está en la acera, debajo de la farola naranja. Sin texto, salvo para corregir:
 📌 Si va hacia el metro:
 💭 El metro ya cerró, Alice.
 📌 Si da vueltas un rato:
-💭 Clara dijo que estaba cerca...
+💭 Hasta la farola naranja, Alice.
 📌 Al cruzar la salida, fundido a negro. Después no sale ninguna frase sobre negro.
 
 (Siguiente escena: Rosa)

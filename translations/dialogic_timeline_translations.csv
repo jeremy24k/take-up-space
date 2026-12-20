@@ -892,7 +892,7 @@ Text/397/text,(se quita un auricular) ¿Mm?,(takes one earbud out) Mm?
 Text/398/text,La fuente. Tenías razón. ...Gracias.,The fountain. You were right. ...Thanks.
 Text/399/text,"(se encoge de hombros, pero casi sonríe) Ajá.","(shrugs, but almost smiles) Sure."
 Text/39a/text,"(Se vuelve a poner el auricular. Esta vez, a Alice no se le queda pegada ninguna sensación.)","(He puts the earbud back in. This time, no feeling sticks to Alice.)"
-Text/3cc/text,(Alice se para a su lado. Lía se agacha muy despacio, con las manos en las rodillas.),"(Alice stops beside her. Lía crouches down very slowly, hands on her knees.)"
+Text/3cc/text,"(Alice se para a su lado. Lía se agacha muy despacio, con las manos en las rodillas.)","(Alice stops beside her. Lía crouches down very slowly, hands on her knees.)"
 Text/39c/text,No creo que debas acercarte tanto...,I don't think you should get that close...
 Text/39d/text,¿Por qué?,Why?
 Text/39e/text,Bueno... porque puede asustarse.,Well... because it might get scared.
@@ -1013,7 +1013,7 @@ Text/846/text,Oye. ¿Y tú qué haces aquí a estas horas? No pareces de las que
 Text/847/text,Perdí... el último tren.,I missed... the last train.
 Text/848/text,"Me dormí en el metro. Me desperté en la terminal. Perdí el teléfono. Encontré una tienda. Y luego había una niña que se había perdido, y... y me quedé con ella hasta que vino su mamá.","I fell asleep on the metro. Woke up at the end of the line. Lost my phone. Found a shop. And then there was a little girl who was lost, and... and I stayed with her until her mom came."
 Text/849/text,"Y luego oí mi canción. Desde abajo, en el andén. Y... la seguí.",And then I heard my song. From down on the platform. And... I followed it.
-Text/84a/text,(silba bajito) ¿Todo eso hoy?,"(whistles softly) All that, today?"
+Text/84a/text,¿Todo eso hoy?,"All that, today?"
 Text/84b/text,(asiente),(nods)
 Text/84d/text,"(se ríe. Una risa de verdad, corta, que le sale sola.)","(laughs. A short, real laugh that comes out on its own.)"
 Text/84e/text,Nada. Me... me perdí.,Nothing. I... I got lost.
@@ -1041,25 +1041,28 @@ Text/863/text,"(se queda detrás de todos. Sin darse cuenta, empieza a seguir la
 Text/864/text,"Te vi mover los labios mientras cantaba. Te la sabes entera, ¿verdad?","I saw your lips moving while I was singing. You know all of it, don't you?"
 Text/865/text,"(se queda detrás de todos, siguiendo la melodía con los labios. Sin darse cuenta, empieza a tararear.)","(she stays at the back, following the melody with her lips. Without realizing it, she starts to hum.)"
 Text/866/text,¿Te sabes esa parte?,You know that part?
-Text/867/text,¿Eh?,Huh?
-Text/868/text,(La chica sonríe. Un par de personas del público se giran hacia Alice.),(The girl smiles. A couple of people in the crowd turn to look at Alice.)
 Text/869/text,Yo... es que...,I... it's just...
 Text/86a/text,(mira a las personas que la observan. Baja la cabeza.) Lo siento.,(looks at the people watching her. Lowers her head.) I'm sorry.
+Text/90c/text,Yo... sí. Un poco.,I... yes. A little.
+Text/90d/text,(sonríe) ¡Lo sabía!,(smiles) I knew it!
+Text/90e/text,"No, yo no...","No, I don't..."
+Text/90f/text,"(levanta una ceja, divertida)","(raises an eyebrow, amused)"
 Text/86b/text,"¿Eh? ¡No, no! Si...","Huh? No, no! That was..."
 Text/86c/text,(Pero Alice ya se está alejando.),(But Alice is already walking away.)
 Text/86d/text,(suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.),(sighs. Settles her headphones around her neck. They aren't playing anything.)
-Text/86e/text,¿Está ocupado?,Is this taken?
+Text/921/text,¿Esperas a alguien?,Waiting for someone?
 Text/86f/text,No...,No...
 Text/870/text,¿Entonces... puedo sentarme?,So... can I sit?
 Text/871/text,Supongo...,I guess...
 Text/872/text,Oye... ¿lo de antes?,Hey... about earlier?
 Text/873/text,(se tensa) Lo siento. No quería...,(tenses up) I'm sorry. I didn't mean to...
 Text/874/text,"¡No, tranquila!","No, it's fine!"
-Text/875/text,"(acomoda la guitarra sobre las piernas) En realidad, me dio risa. Llevaba un buen rato tocando esa canción y no me di cuenta de que estaba desafinando hasta que te oí.","(settles the guitar on her lap) Actually, it made me laugh. I'd been playing that song for a good while, and I didn't realize I was off-key until I heard you."
-Text/876/text,(la mira un momento) No estabas desafinando...,(looks at her for a moment) You weren't off-key...
-Text/877/text,"¿Ah, no?",I wasn't?
-Text/878/text,Bueno... no mucho.,Well... not much.
-Text/879/text,(se ríe) Fiuuu. Qué alivio. Mi reputación sigue intacta.,(laughs) Phew. What a relief. My reputation's still intact.
+Text/922/text,"(acomoda la guitarra sobre las piernas) En realidad, me dio gusto. Siempre dejo esa parte para que la cante la gente, y nunca canta nadie.","(settles the guitar on her lap) Actually, I was glad. I always leave that part for the crowd to sing, and no one ever does."
+Text/923/text,Ya empezaba a pensar que mi público era de piedra.,I was starting to think my audience was made of stone.
+Text/924/text,(la mira un momento) No quería cantarla...,(looks at her for a moment) I didn't mean to sing it...
+Text/925/text,"Pues para no querer, te salió muy bien.","Well, for not meaning to, it came out great."
+Text/926/text,Bueno... no tanto.,Well... not that great.
+Text/927/text,(se ríe) Lo que tú digas.,(laughs) If you say so.
 Text/87a/text,(sonríe apenas),(barely smiles)
 Text/87b/text,¿Te gusta esa canción?,Do you like that song?
 Text/87c/text,Es... mi favorita.,It's... my favorite.
@@ -1105,8 +1108,8 @@ Text/89f/text,Pero apenas...,But I barely...
 Text/8a0/text,(sonríe) Ya lo sé.,(smiles) I know.
 Text/8a1/text,"Aun así, me gustó.",I still liked it.
 Text/8a2/text,"(Alice baja la mirada, pero esta vez no se marcha.)","(Alice looks down, but this time she doesn't leave.)"
-Text/8a4/text,"Oye. Esta vez no desafiné, ¿verdad?","Hey. I wasn't off-key this time, was I?"
-Text/8a5/text,Bueno... no mucho.,Well... not much.
+Text/928/text,"Oye. Esta vez sí fue queriendo, ¿verdad?","Hey. This time you meant it, right?"
+Text/929/text,Bueno... un poco.,Well... a little.
 Text/8a6/text,"(La chica se ríe. Alice también, sin darse cuenta.)","(The girl laughs. So does Alice, without realizing it.)"
 Text/8a7/text,(parpadea) ¿Una foto?,(blinks) A photo?
 Text/8a8/text,No todos los días encuentro a alguien que se sepa esta canción mejor que yo.,It's not every day I meet someone who knows this song better than I do.
@@ -1139,6 +1142,7 @@ Text/8c4/text,No sé cómo te llamas...,I don't know your name...
 Text/8c5/text,¡Ah! Es verdad. Soy Clara.,Oh! Right. I'm Clara.
 Text/8c6/text,Alice.,Alice.
 Text/8c7/text,"Mucho gusto, Alice.","Nice to meet you, Alice."
+Text/92a/text,"(señala la calle) ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida.","(points down the street) See the orange streetlight on the corner? Walk to it and keep going straight. You can't miss it."
 Text/8c8/text,(Clara se marcha silbando la melodía de antes.),"(Clara walks off, whistling the melody from before.)"
 Text/901/text,Y... ¿un gimnasio cerca? Creo.,And... a gym nearby? I think.
 Text/902/text,"Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde.","There's a café near here, El Refugio. It's open late tonight."

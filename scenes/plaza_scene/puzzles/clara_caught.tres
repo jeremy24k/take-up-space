@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AnxietyPuzzleData" format=3]
+
+[ext_resource type="Script" uid="uid://bx3wq21hnovh" path="res://global/anxiety_puzzle/anxiety_puzzle_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://scenes/plaza_scene/puzzles/clara_caught_en.tres" id="2_en"]
+
+[resource]
+script = ExtResource("1_data")
+phrases = {
+"deny": PackedStringArray("No,", "yo", "no..."),
+"truth": PackedStringArray("Yo...", "sí.", "Un poco.")
+}
+extra_words = PackedStringArray("perdón", "todos", "miran")
+prompt = "¿Qué le digo, Alice?"
+time_limit = 20.0
+mistake_penalty = 2.0
+translations = {
+"en": ExtResource("2_en")
+}

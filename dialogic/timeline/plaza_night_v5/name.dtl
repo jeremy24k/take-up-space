@@ -10,6 +10,8 @@ clara: ¡Ah! Es verdad. Soy Clara. #id:8c5
 update alice (relaxed)
 alice: Alice. #id:8c6
 clara: Mucho gusto, Alice. #id:8c7
+[signal arg="clara_points"]
+clara: (señala la calle) ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida. #id:92a
 leave alice
 [signal arg="clara_leaves"]
 (Clara se marcha silbando la melodía de antes.) #id:8c8

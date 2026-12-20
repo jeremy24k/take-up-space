@@ -1,6 +1,6 @@
 {
 	"title": "Clara sings the last chorus",
-	"comment": "New Clara, 137.13-173.2 s, voice and guitar without drums; 3.7 s of guitar before she sings, and the guitar rings out alone.",
+	"comment": "New Clara, 137.13 s to the real end of the song (200 s): voice and guitar without drums; 3.7 s of guitar before she sings, her 'Mmm, la la la' after the chorus, then the whole guitar outro (from 41.8 s) to its last chord, with a 0.6 s fade on the very end. Street echo on Clara as before.",
 	"clips": [
 		{"role": "guitar", "stream": "res://audio/music/clara_v5/last_chorus_clara.ogg", "at": 0.0}
 	],
@@ -10,6 +10,7 @@
 		{"t": 15.52, "end": 19.27, "text": "No es que grite, no es que gane, no es que baile:"},
 		{"t": 19.37, "end": 23.27, "text": "es que el mundo no me ha dado mi lugar."},
 		{"t": 23.42, "end": 27.87, "text": "Y cuando el ruido me obliga a esconderme,"},
-		{"t": 27.97, "end": 31.57, "text": "yo me quedo en blanco sin poder hablar."}
+		{"t": 27.97, "end": 31.57, "text": "yo me quedo en blanco sin poder hablar."},
+		{"t": 31.82, "end": 43.1, "text": "Mmm, la, la, la..."}
 	]
 }
