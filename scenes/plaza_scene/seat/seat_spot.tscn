@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://8tqtwmda8maa"]
+
+[ext_resource type="Script" uid="uid://cwkyobxac0ksn" path="res://scenes/plaza_scene/seat/seat_spot.gd" id="1_dwvxm"]
+[ext_resource type="PackedScene" uid="uid://bp38bbrvj21e2" path="res://global/interactable_area.tscn" id="2_eysnv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h0uuj"]
+resource_local_to_scene = true
+size = Vector2(44, 46)
+
+[node name="SeatSpot" type="Node2D" unique_id=1410400736]
+script = ExtResource("1_dwvxm")
+
+[node name="SitPoint" type="Marker2D" parent="." unique_id=1609460221]
+position = Vector2(-8, 4)
+
+[node name="Area" parent="." unique_id=444772387 instance=ExtResource("2_eysnv")]
+prompt_text = "[Espacio] Sentarse"
+
+[node name="CollisionShape2D" parent="Area" index="0" unique_id=1198806918]
+position = Vector2(0, 23)
+shape = SubResource("RectangleShape2D_h0uuj")
+
+[node name="Label" parent="Area" index="1" unique_id=1384165053]
+offset_left = -64.0
+offset_top = -32.0
+offset_right = 64.0
+offset_bottom = -18.0
+
+[editable path="Area"]

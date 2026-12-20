@@ -77,4 +77,4 @@ Esta es la letra que se canta en la grabación final. Manda sobre la de arriba e
 > Cuando noto que todos me miran,
 > siento que voy a reventar.
 
-**Clara**: no canta esta canción. Solo canta, desafinando a propósito, «Pero hoy voy a ocupar despacio» (`clara_despacio.ogg`). Tiene su propia canción, «Clara - canción de la plaza» (`clara_street_song_ending.ogg`), con voz de Clara D (Suno Voice «Clara»).
+**Clara**: no canta esta canción. Solo canta, desafinando a propósito, «Pero hoy voy a ocupar despacio» (`clara_despacio.ogg`). Su voz es la de Clara D (Suno Voice «Clara»); al empezar la escena canta esta canción con su guitarra (`clara_opening_*.ogg`).

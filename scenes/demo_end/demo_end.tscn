@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/demo_end/demo_end.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://ccc3tsusdl0mp" path="res://fonts/m3x6.ttf" id="2_m3x6"]
 [ext_resource type="Script" path="res://global/scene_audio.gd" id="sa_script"]
-[ext_resource type="AudioStreamPlaylist" path="res://audio/music/playlists/theme.tres" id="sa_music"]
+[ext_resource type="AudioStream" uid="uid://u1frwte4en04" path="res://audio/music/clara_ocupar_espacio.ogg" id="sa_music"]
 [ext_resource type="Texture2D" path="res://ui/cover.aseprite" id="cover_art"]
 
 [node name="DemoEnd" type="Control"]
@@ -100,6 +100,25 @@ theme_override_fonts/font = ExtResource("2_m3x6")
 theme_override_font_sizes/font_size = 48
 text = "Salir"
 horizontal_alignment = 1
+
+[node name="SongTitle" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -48.0
+offset_right = -24.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.55, 0.5, 0.7, 1)
+theme_override_fonts/font = ExtResource("2_m3x6")
+theme_override_font_sizes/font_size = 32
+text = "«Grito en voz baja»"
+horizontal_alignment = 2
 
 [node name="SceneAudio" type="Node" parent="."]
 script = ExtResource("sa_script")

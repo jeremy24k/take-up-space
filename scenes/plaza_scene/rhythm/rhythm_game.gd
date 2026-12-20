@@ -30,15 +30,23 @@ extends CanvasLayer
 
 signal finished(accuracy: float, confidence_gain: int)
 signal note_judged(hit: bool)
+## A lyric line starts (true) or ends with none after it (false): the scene
+## moves the singer's lips with it.
+signal line_sung(is_singing: bool)
 ## 0..1: how much space Alice takes up (her streak of hits). The scene drives
 ## Alice's light with it (see singer_light.gd).
 signal space_changed(level: float)
+## A chart section starts ("chorus", "verse_2", "bridge", "last_chorus"...):
+## the scene can react on screen. `a_cappella`: the guitar is silent in it
+## (Clara lifts her hand from the strings) until the next section.
+signal section_started(section_name: String, a_cappella: bool)
+
+## The song has stopped before hold_section and waits: for as long as it
+## takes, until continue_song() or stop_here().
+signal held
 
 ## Lane order, top to bottom.
 const LANES: Array[String] = ["left", "up", "down", "right"]
-const ACTIONS := {
-	"ui_left": "left", "ui_up": "up", "ui_down": "down", "ui_right": "right",
-}
 const SILENT_DB := -80.0
 
 enum NoteState { PENDING, HIT, MISSED }
@@ -55,12 +63,15 @@ enum NoteState { PENDING, HIT, MISSED }
 ## voice steady and the result is the middle tier.
 @export var auto_play: bool = false
 ## Seconds before / after the exact moment that still count as a hit
-## (Sonido: ±0.15 good, ±0.25 ok). A "good" hit gets the bigger flash.
-@export var good_window: float = 0.15
-@export var hit_window: float = 0.25
+## (good / ok). A "good" hit gets the bigger flash.
+@export var good_window: float = 0.08
+@export var hit_window: float = 0.15
+## And the arrow has to be touching its mark: this far from it at most (px,
+## the width of an arrow). The faster it comes, the shorter its window.
+@export var touch_distance: float = 39.0
 ## A press on a lane whose next note is still this close (but outside
 ## hit_window) uses that note up as a miss: pressing too early.
-@export var early_window: float = 0.45
+@export var early_window: float = 0.27
 ## A second press on a lane this soon after a hit on it is ignored (a
 ## nervous double tap), instead of counting as a stray press.
 @export var double_tap_grace: float = 0.15
@@ -73,8 +84,11 @@ enum NoteState { PENDING, HIT, MISSED }
 @export var voice_miss_db: float = -11.0
 @export var hum_hit_db: float = -80.0
 @export var hum_miss_db: float = 0.0
-## Hits in a row for the most space (the biggest light). A miss halves it.
-@export var streak_for_full_space: int = 6
+## Hits in a row for the most space (the biggest light), as a share of the
+## chart's notes, so the light keeps growing in a long song; never fewer than
+## streak_min_for_full_space. A miss halves the streak.
+@export var streak_share_for_full_space: float = 0.35
+@export var streak_min_for_full_space: int = 6
 
 @export_group("Feedback")
 ## Sonido's sfx: an airy shimmer on the B-flat chord for a hit (several
@@ -97,6 +111,28 @@ enum NoteState { PENDING, HIT, MISSED }
 ## (the chart's "travel", and each section's, win).
 @export var travel_time: float = 2.4
 @export var a_cappella_travel_time: float = 3.4
+## The speed never jumps between sections: over the last seconds of each one
+## it glides to the next one's.
+@export var travel_blend_time: float = 3.0
+## Name of a section the song stops before ("" for none; held). The guitar
+## dies away over the last hold_fade_time seconds.
+@export var hold_section: String = ""
+## A chart with no notes puts its lyrics at the bottom of the screen. Off
+## when the scene shows other arrows there meanwhile (WaitingArrows): the
+## lyrics then stay over the lanes, as with notes.
+@export var low_lyrics_without_notes: bool = true
+## Stretches of the song (x = start, y = end, in the chart's time) where the
+## singer sings with no words on screen (a vocalise): line_sung says
+## "singing" there too, so the scene moves her mouth, but no lyric shows.
+@export var wordless_spans: Array[Vector2] = []
+
+## Who sings, as in the opening's subtitles (SongSubtitles): the name over
+## the line and both in the singer's colour. {"name", "color"}; `voice` for
+## the whole song, `voices` per section name (a line takes the section it
+## starts in). Empty: no name, the label's own colour.
+var voice: Dictionary = {}
+var voices: Dictionary = {}
+@export var hold_fade_time: float = 1.2
 ## Accuracy needed for +1 and +2 confidence (below the first: +0).
 @export var tier_thresholds: Vector2 = Vector2(0.5, 0.8)
 ## Arte's SpriteFrames (32x32 canvas, every piece centred, drawn at
@@ -109,6 +145,12 @@ enum NoteState { PENDING, HIT, MISSED }
 # =========================
 # Layout
 # =========================
+## Lyrics with no lanes under them (a song only to be listened to) sit at
+## the bottom of the screen; with lanes, over them.
+const LYRIC_LOW_OFFSETS := Vector2(-130.0, -70.0)
+const NAME_FONT_SIZE := 32
+## The singer's name, just over the line (offset from the line's top).
+const NAME_RISE := Vector2(-30.0, 6.0)
 const RECEPTOR_X := 300.0
 const SPAWN_X := 1180.0
 const LANE_TOP_Y := 568.0
@@ -119,6 +161,12 @@ const RING_TIME := 0.4
 const BREAK_TIME := 0.55
 const BEAT_RATE := 1.4
 const BEAT_DEPTH := 0.07
+## The lanes fade in over HUD_FADE_TIME, finishing HUD_FADE_LEAD - TIME
+## before the first arrow appears.
+const HUD_FADE_LEAD := 1.2
+const HUD_FADE_TIME := 0.6
+## The song stops this much before the section, so nothing of it is heard.
+const HOLD_LEAD := 0.12
 
 # =========================
 # Nodes
@@ -134,7 +182,7 @@ const BEAT_DEPTH := 0.07
 var _clips: Array[Dictionary] = []
 var _notes: Array[Dictionary] = []
 var _lyrics: Array[Dictionary] = []
-## {start, travel} per section, absolute times.
+## {start, travel, travel_end, name, a_cappella} per section, absolute times.
 var _sections: Array[Dictionary] = []
 var _effects: Array[Dictionary] = []
 var _pressed_at: Dictionary = {}
@@ -150,14 +198,26 @@ var _pressure: float = 0.0
 var _beat_phase: float = 0.0
 var _heartbeat_player: AudioStreamPlayer
 var _lyric_tween: Tween
+var _name_label: Label
+var _lyric_color: Color
 var _hit_sfx_index: int = 0
 var _lyric_index: int = -1
+var _wordless: bool = false
+var _section_index: int = 0
 var _hits: int = 0
 var _misses: int = 0
 ## Presses with no note of that lane near (spam, wrong lane with nothing
 ## to use up). Each one counts against the accuracy like a missed note.
 var _strays: int = 0
+var _presses := PressReader.new()
 var _lane_hit_at: Dictionary = {}
+## Lane -> time of its last note missed for lack of a press.
+var _lane_late_at: Dictionary = {}
+## Song time of the stop (INF: none), and whether it has been passed: until
+## then the arrows after it do not come in.
+var _hold_at: float = INF
+var _hold_passed: bool = false
+var _holding: bool = false
 
 func _ready() -> void:
 	track.draw.connect(_draw_track)
@@ -168,6 +228,21 @@ func _ready() -> void:
 		_heartbeat_player.volume_db = SILENT_DB
 		add_child(_heartbeat_player)
 	lyric_label.text = ""
+	_lyric_color = lyric_label.get_theme_color("font_color")
+	_name_label = Label.new()
+	_name_label.name = "SingerName"
+	_name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name_label.add_theme_font_override("font", lyric_label.get_theme_font("font"))
+	_name_label.add_theme_font_size_override("font_size", NAME_FONT_SIZE)
+	_name_label.add_theme_color_override("font_outline_color",
+		lyric_label.get_theme_color("font_outline_color"))
+	_name_label.add_theme_constant_override("outline_size", 6)
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_name_label.modulate.a = 0.0
+	root.add_child(_name_label)
+	_place_lyric(lyric_label.offset_top, lyric_label.offset_bottom)
 	root.modulate.a = 0.0
 	set_process(false)
 	if autostart:
@@ -195,15 +270,76 @@ func start() -> bool:
 	_misses = 0
 	_strays = 0
 	_lane_hit_at.clear()
+	_lane_late_at.clear()
 	_lyric_index = -1
+	_wordless = false
+	_section_index = 0
 	_effects.clear()
 	_pressed_at.clear()
-	# Lead-in: the first notes need their whole travel time on screen.
-	_time = -_travel_at(0.0) - 0.5
+	_hold_passed = false
+	_holding = false
+	# The first note needs its whole travel time on screen: if the chart's
+	# lead-in (the guitar intro) is shorter, the clock starts that much
+	# earlier, in silence; if it is longer, the song starts at once.
+	var first_spawn := _first_note_spawn()
+	# Only to be listened to: it sounds at once.
+	_time = minf(0.0, first_spawn - 0.5) if not _notes.is_empty() else 0.0
 	_running = true
 	set_process(true)
-	create_tween().tween_property(root, "modulate:a", 1.0, 0.6)
+	# Lanes and arrows only show up just before the first arrow comes in:
+	# over the guitar intro there is nothing to press yet.
+	var hud := create_tween()
+	hud.tween_interval(maxf(first_spawn - HUD_FADE_LEAD - _time, 0.0))
+	hud.tween_property(root, "modulate:a", 1.0, HUD_FADE_TIME)
 	return true
+
+## After held: the song goes on from where it stopped. The next arrow still
+## gets its whole way across, so first there is a moment of silence.
+func continue_song() -> void:
+	if not _holding:
+		return
+	_holding = false
+	_hold_passed = true
+	for n in _notes:
+		if n.t >= _hold_at:
+			_time = minf(_hold_at, n.t - n.travel - HUD_FADE_TIME)
+			break
+	for c in _clips:
+		c.started = false
+	_voice_target = 1.0
+	_voice_level = 1.0
+	_running = true
+	_fade_hud(1.0, HUD_FADE_TIME)
+
+## After held: the song ends here. What was sung is the whole result.
+func stop_here() -> void:
+	if _holding:
+		_holding = false
+		_finish()
+
+func _hold() -> void:
+	_running = false
+	_holding = true
+	for c in _clips:
+		(c.player as AudioStreamPlayer).stop()
+	_pressure = 0.0
+	_update_anxiety(0.0)
+	_lyric_index = -1
+	_wordless = false
+	line_sung.emit(false)
+	lyric_label.text = ""
+	_name_label.text = ""
+	_fade_hud(0.0, 0.8)
+	held.emit()
+
+func _fade_hud(alpha: float, time: float) -> void:
+	create_tween().tween_property(root, "modulate:a", alpha, time)
+
+## Clock time when the first arrow appears at the right edge.
+func _first_note_spawn() -> float:
+	if _notes.is_empty():
+		return 0.0
+	return _notes[0].t - _notes[0].travel
 
 ## 0..1, or -1 when nothing was judged (auto play).
 func get_accuracy() -> float:
@@ -214,7 +350,7 @@ func get_accuracy() -> float:
 # Chart
 # =========================
 ## Chart format (agreed with Sonido): clips[] {role, stream, at},
-## sections[] {t, name, travel, a_cappella}, notes[] {t, dir} and
+## sections[] {t, name, travel, travel_end, a_cappella}, notes[] {t, dir} and
 ## lyrics[] {t, end, text}; every time in seconds from the start of the
 ## verse. Roles: "voice" (the clear take), "hum" (the same take muffled,
 ## also accepted as "voice_fail") and "guitar".
@@ -232,8 +368,13 @@ func _load_chart(path: String) -> bool:
 	_sections.clear()
 	_default_travel = float(data.get("travel", travel_time))
 	for s in data.get("sections", []):
-		_sections.append({"start": float(s.get("t", 0.0)),
-			"travel": float(s.get("travel", a_cappella_travel_time))})
+		var travel := float(s.get("travel",
+			a_cappella_travel_time if s.get("a_cappella", false) else _default_travel))
+		_sections.append({"start": float(s.get("t", 0.0)), "travel": travel,
+			"travel_end": float(s.get("travel_end", travel)),
+			"name": String(s.get("name", "")), "a_cappella": bool(s.get("a_cappella", false))})
+	# _travel_at() needs to know where the last section ends.
+	_end_time = float(data.get("end", 0.0))
 	for clip in data.get("clips", []):
 		_add_clip(String(clip.get("role", "voice")), String(clip.get("stream", "")),
 			float(clip.get("at", 0.0)))
@@ -247,9 +388,16 @@ func _load_chart(path: String) -> bool:
 			_notes.append({"t": t, "dir": dir, "state": NoteState.PENDING,
 				"judged_at": 0.0, "travel": _travel_at(t)})
 	_notes.sort_custom(func(a, b): return a.t < b.t)
-	_end_time = float(data.get("end", 0.0))
 	for c in _clips:
 		_end_time = maxf(_end_time, c.at + (c.player as AudioStreamPlayer).stream.get_length())
+	_hold_at = INF
+	for section in _sections:
+		if not hold_section.is_empty() and section.name == hold_section:
+			_hold_at = section.start - HOLD_LEAD
+	# A song only to be listened to has no lanes, and its lyrics go down.
+	track.visible = not _notes.is_empty()
+	if _notes.is_empty() and low_lyrics_without_notes:
+		_place_lyric(LYRIC_LOW_OFFSETS.x, LYRIC_LOW_OFFSETS.y)
 	_update_volumes()
 	return not _clips.is_empty()
 
@@ -266,12 +414,25 @@ func _add_clip(role: String, stream_path: String, at: float) -> void:
 		role = "hum"
 	_clips.append({"player": player, "role": role, "at": at, "started": false})
 
+## Seconds an arrow judged at `t` takes to cross: from its section's
+## "travel" to its "travel_end" in a straight line, then a glide to the next
+## section's. Each arrow keeps its own speed all the way.
 func _travel_at(t: float) -> float:
-	var travel := _default_travel
-	for s in _sections:
-		if t >= s.start:
-			travel = s.travel
-	return travel
+	var index := -1
+	for i in _sections.size():
+		if t >= _sections[i].start:
+			index = i
+	if index < 0:
+		return _default_travel if _sections.is_empty() else float(_sections[0].travel)
+	var section := _sections[index]
+	if index == _sections.size() - 1:
+		return lerpf(section.travel, section.travel_end,
+			clampf(inverse_lerp(section.start, maxf(_end_time, section.start + 0.1), t), 0.0, 1.0))
+	var next := _sections[index + 1]
+	var glide_at := maxf(next.start - travel_blend_time, (section.start + next.start) / 2.0)
+	if t < glide_at:
+		return lerpf(section.travel, section.travel_end, inverse_lerp(section.start, glide_at, t))
+	return lerpf(section.travel_end, next.travel, inverse_lerp(glide_at, next.start, t))
 
 # =========================
 # Clock and audio
@@ -280,6 +441,13 @@ func _process(delta: float) -> void:
 	if not _running:
 		return
 	_advance_clock(delta)
+	if not _hold_passed and _time >= _hold_at:
+		_hold()
+		return
+	while _section_index < _sections.size() and _time >= _sections[_section_index].start:
+		var section := _sections[_section_index]
+		section_started.emit(section.name, section.a_cappella)
+		_section_index += 1
 	_start_due_clips()
 	_judge_late_notes()
 	_voice_level = move_toward(_voice_level, _voice_target, delta / maxf(voice_fade_time, 0.001))
@@ -305,6 +473,8 @@ func _advance_clock(delta: float) -> void:
 
 func _start_due_clips() -> void:
 	for c in _clips:
+		if _hold_passed and _time < _hold_at:
+			return
 		if not c.started and _time >= c.at:
 			c.started = true
 			(c.player as AudioStreamPlayer).play(maxf(0.0, _time - c.at))
@@ -321,7 +491,17 @@ func _update_volumes() -> void:
 			"hum":
 				p.volume_db = _blend_db(hum_miss_db, hum_hit_db, level)
 			"guitar":
-				p.volume_db = guitar_db
+				p.volume_db = guitar_db + _hold_guitar_db()
+
+## Around the stop: the guitar dies away before it, and afterwards it stays
+## silent while the section is a cappella.
+func _hold_guitar_db() -> float:
+	if _hold_at == INF:
+		return 0.0
+	if not _hold_passed:
+		return linear_to_db(clampf((_hold_at - _time) / maxf(hold_fade_time, 0.01), 0.0001, 1.0))
+	var section := _sections[maxi(_section_index - 1, 0)]
+	return SILENT_DB if section.a_cappella or _time < _hold_at + HOLD_LEAD else 0.0
 
 func _blend_db(from_db: float, to_db: float, k: float) -> float:
 	var amp := lerpf(db_to_linear(from_db), db_to_linear(to_db), k)
@@ -331,12 +511,9 @@ func _blend_db(from_db: float, to_db: float, k: float) -> float:
 # Input and judging
 # =========================
 func _unhandled_input(event: InputEvent) -> void:
-	if not _running or event.is_echo() or not event.is_pressed():
+	var pressed_dir := _presses.read(event)
+	if not _running or event.is_echo():
 		return
-	var pressed_dir := ""
-	for action in ACTIONS:
-		if event.is_action_pressed(action):
-			pressed_dir = ACTIONS[action]
 	if pressed_dir == "" and one_key_mode and event.is_action_pressed("ui_accept"):
 		pressed_dir = "any"
 	if pressed_dir == "":
@@ -364,13 +541,21 @@ func _handle_press(pressed_dir: String) -> void:
 	if lane != "any":
 		_pressed_at[lane] = _time
 	if not note.is_empty():
-		var on_time: bool = absf(note.t - _time) <= hit_window
+		var on_time: bool = absf(note.t - _time) <= _window_of(note)
 		_judge(note, on_time and (any or note.dir == pressed_dir))
 		return
 	if lane == "any" or _time - float(_lane_hit_at.get(lane, -INF)) < double_tap_grace:
 		return
+	# Just too late: that note is already a miss, this press is not another.
+	if _time - float(_lane_late_at.get(lane, -INF)) < early_window:
+		_lane_late_at.erase(lane)
+		return
 	_strays += 1
 	_on_miss(lane, Vector2(RECEPTOR_X - 44.0, _lane_y(lane)))
+
+## Seconds either side of the note that count as a hit.
+func _window_of(note: Dictionary) -> float:
+	return minf(hit_window, touch_distance * note.travel / (SPAWN_X - RECEPTOR_X))
 
 ## The pending note of `lane` ("" for any lane) closest to now, within
 ## `window` seconds either side.
@@ -390,7 +575,8 @@ func _next_pending_note(lane: String, window: float) -> Dictionary:
 
 func _judge_late_notes() -> void:
 	for n in _notes:
-		if n.state == NoteState.PENDING and _time > n.t + hit_window:
+		if n.state == NoteState.PENDING and _time > n.t + _window_of(n):
+			_lane_late_at[n.dir] = n.t
 			_judge(n, auto_play)
 
 func _judge(note: Dictionary, hit: bool) -> void:
@@ -419,7 +605,8 @@ func _judge(note: Dictionary, hit: bool) -> void:
 ## Shared by missed notes and stray presses: the voice shrinks, the
 ## vignette closes, the streak halves, the arrow breaks at `pos`.
 func _on_miss(dir: String, pos: Vector2) -> void:
-	_streak /= 2
+	@warning_ignore("integer_division")
+	_streak = _streak / 2
 	_voice_target = 0.0
 	_pressure = minf(max_pressure, _pressure + miss_pressure)
 	_effects.append({"kind": "break", "pos": pos, "at": _time, "dir": dir})
@@ -427,9 +614,21 @@ func _on_miss(dir: String, pos: Vector2) -> void:
 	_dim_lyric()
 	space_changed.emit(get_space_level())
 
+## Mean time of the hits against their notes, in ms (+ late, - early). Far
+## from 0 for a steady player, it is a lag of the sound or the screen.
+func get_mean_offset_ms() -> float:
+	var total := 0.0
+	var hits := 0
+	for n in _notes:
+		if n.state == NoteState.HIT:
+			total += n.judged_at - n.t
+			hits += 1
+	return 1000.0 * total / maxi(hits, 1)
+
 ## 0..1 from the streak of hits.
 func get_space_level() -> float:
-	return clampf(float(_streak) / maxi(streak_for_full_space, 1), 0.0, 1.0)
+	var full := maxf(streak_min_for_full_space, _notes.size() * streak_share_for_full_space)
+	return clampf(_streak / maxf(full, 1.0), 0.0, 1.0)
 
 func _play_sfx(stream: AudioStream, db: float) -> void:
 	if stream:
@@ -466,15 +665,54 @@ func _update_lyric() -> void:
 	for i in _lyrics.size():
 		if _time >= _lyrics[i].t and _time < _lyrics[i].end:
 			index = i
+	var wordless := index < 0 and _in_wordless_span()
+	if index == _lyric_index and wordless == _wordless:
+		return
+	_wordless = wordless
+	line_sung.emit(index >= 0 or wordless)
 	if index == _lyric_index:
 		return
 	_lyric_index = index
-	var tween := create_tween()
+	var tween := create_tween().set_parallel()
 	tween.tween_property(lyric_label, "modulate:a", 0.0, 0.2)
+	tween.tween_property(_name_label, "modulate:a", 0.0, 0.2)
 	if index >= 0:
 		var text := "♪ %s ♪" % tr(_lyrics[index].text)
-		tween.tween_callback(func() -> void: lyric_label.text = text)
-		tween.tween_property(lyric_label, "modulate:a", 1.0, 0.35)
+		var singer := _voice_at(_lyrics[index].t)
+		tween.chain().tween_callback(func() -> void:
+			lyric_label.text = text
+			lyric_label.add_theme_color_override("font_color", singer.get("color", _lyric_color))
+			_name_label.text = singer.get("name", "")
+			_name_label.add_theme_color_override("font_color", singer.get("color", _lyric_color)))
+		tween.chain().tween_property(lyric_label, "modulate:a", 1.0, 0.35)
+		tween.tween_property(_name_label, "modulate:a", 1.0, 0.35)
+
+func _in_wordless_span() -> bool:
+	for span in wordless_spans:
+		if _time >= span.x and _time < span.y:
+			return true
+	return false
+
+## Who sings at `time`: the voice of the section it falls in, else `voice`.
+func _voice_at(time: float) -> Dictionary:
+	var found := voice
+	for section in _sections:
+		if section.start <= time + 0.001 and voices.has(section.name):
+			found = voices[section.name]
+		elif section.start <= time + 0.001:
+			found = voice
+	return found
+
+## The line between `top` and `bottom` (from the bottom of the screen) and
+## the singer's name just over it.
+func _place_lyric(top: float, bottom: float) -> void:
+	lyric_label.offset_top = top
+	lyric_label.offset_bottom = bottom
+	_name_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_name_label.offset_left = 0.0
+	_name_label.offset_right = 0.0
+	_name_label.offset_top = top + NAME_RISE.x
+	_name_label.offset_bottom = top + NAME_RISE.y
 
 ## A hit makes the current line glow for a moment; a miss leaves it faded
 ## (said more quietly) until the next hit.
@@ -504,7 +742,7 @@ func _draw_track() -> void:
 		var pressed: bool = _pressed_at.has(dir) and _time - float(_pressed_at[dir]) < PRESSED_TIME
 		_draw_frame("receptor_%s%s" % [dir, "_pressed" if pressed else ""], 0, Vector2(RECEPTOR_X, y))
 	for n in _notes:
-		if n.state == NoteState.PENDING:
+		if n.state == NoteState.PENDING and (_hold_passed or n.t < _hold_at):
 			_draw_note(n)
 	_draw_effects()
 

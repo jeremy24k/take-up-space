@@ -892,7 +892,7 @@ Text/397/text,(se quita un auricular) ¿Mm?,(takes one earbud out) Mm?
 Text/398/text,La fuente. Tenías razón. ...Gracias.,The fountain. You were right. ...Thanks.
 Text/399/text,"(se encoge de hombros, pero casi sonríe) Ajá.","(shrugs, but almost smiles) Sure."
 Text/39a/text,"(Se vuelve a poner el auricular. Esta vez, a Alice no se le queda pegada ninguna sensación.)","(He puts the earbud back in. This time, no feeling sticks to Alice.)"
-Text/3cc/text,(Alice se para a su lado. Lía se agacha muy despacio, con las manos en las rodillas.),"(Alice stops beside her. Lía crouches down very slowly, hands on her knees.)"
+Text/3cc/text,"(Alice se para a su lado. Lía se agacha muy despacio, con las manos en las rodillas.)","(Alice stops beside her. Lía crouches down very slowly, hands on her knees.)"
 Text/39c/text,No creo que debas acercarte tanto...,I don't think you should get that close...
 Text/39d/text,¿Por qué?,Why?
 Text/39e/text,Bueno... porque puede asustarse.,Well... because it might get scared.
@@ -935,3 +935,223 @@ Text/3c8/text,Sí. Ya está con su mamá.,Yes. She's with her mom now.
 Text/3c9/text,(Él asiente y vuelve a sus auriculares.),(He nods and goes back to his headphones.)
 Text/3ca/text,(Sigue con los auriculares puestos. Ni la mira.),(He still has his headphones on. He doesn't even look at her.)
 Text/3cb/text,(Esta vez no hace falta molestarlo.),(No need to bother him this time.)
+,,
+Text/801/text,(La voz viene del otro lado de la plaza. Una chica con una guitarra gastada. Tres o cuatro personas la escuchan de pie.),"(The voice is coming from across the plaza. A girl with a beat-up guitar. Three or four people stand there, listening.)"
+Text/804/text,"(sin pensar, en voz alta) La tercera es más grave.","(without thinking, out loud) The third note's lower."
+Text/805/text,(Todos se giran. La chica también.),(Everyone turns. So does the girl.)
+Text/806/text,"(La chica no deja de tocar. Cuando vuelve a pasar por ahí, la tercera nota ya es más grave. Suena bien. Mira a Alice y sonríe, sin parar de cantar.)","(The girl doesn't stop playing. When that part comes around again, the third note is lower. It sounds right. She looks at Alice and smiles, still singing.)"
+Text/807/text,(se pone roja.),(her face goes red.)
+Text/809/text,"(se sienta. Por costumbre, se lleva las manos a los auriculares para ponérselos.)","(she sits down. Out of habit, she reaches for her headphones to put them on.)"
+Text/80a/text,(los deja en el cuello.),(she leaves them around her neck.)
+Text/80b/text,"(Al otro lado, la canción termina. Unos aplausos flojitos. La gente se va.)","(Across the plaza, the song ends. A little scattered applause. People drift away.)"
+Text/80c/text,"(Alguien se sienta en la otra punta de la banca. Deja una funda de guitarra en el suelo, con cuidado.)","(Someone sits down at the other end of the bench. They set a guitar case on the ground, carefully.)"
+Text/80d/text,Perdona. ¿Te importa si me siento? Es la única banca sin palomas.,Sorry. Mind if I sit? It's the only bench with no pigeons.
+Text/80e/text,(niega con la cabeza. No la mira.),(shakes her head. Doesn't look at her.)
+Text/80f/text,Tú eres la de la tercera nota.,You're the third-note girl.
+Text/810/text,P-perdón. No quería... se me salió.,S-sorry. I didn't mean to... it just came out.
+Text/811/text,¿Perdón por qué? Tenías razón. Llevo un mes tocándola mal y nadie se había dado cuenta.,Sorry for what? You were right. I've been playing it wrong for a month and nobody ever noticed.
+Text/812/text,(la mira con curiosidad) ¿Te la sabes? Esa canción no la conoce nadie.,(looks at her curiously) You know it? Nobody knows that song.
+Choice/813/text,«Un poco...»,"""A little..."""
+Choice/813/disabled_text,,
+Text/814/text,Un poco...,A little...
+Text/815/text,¿Un poco? Sabías qué nota iba sin ver la guitarra.,A little? You knew the note without even looking at the guitar.
+Text/816/text,Eso... eso no es saberla.,That's... that's not knowing it.
+Text/817/text,"Para mí, sí.",It is to me.
+Choice/818/text,«Es mi favorita.»,"""It's my favorite."""
+Choice/818/disabled_text,,
+Text/819/text,Es... es mi favorita.,It's... it's my favorite.
+Text/81a/text,(abre mucho los ojos) ¿En serio? La mía también. Pensé que era la única en el mundo.,(her eyes go wide) Really? Mine too. I thought I was the only one in the world.
+Text/81b/text,(casi sonríe) ...Ya somos dos.,(almost smiles) ...That makes two of us.
+Choice/81c/text,"Quedarse callada, mirando las manos","Stay quiet, looking at her hands"
+Choice/81c/disabled_text,,
+Text/81d/text,(no dice nada. Se mira las manos.),(says nothing. Looks down at her hands.)
+Text/81e/text,"(La chica no insiste. Se recuesta en la banca y mira el cielo un rato, como si tuvieran todo el tiempo del mundo.)","(The girl doesn't push. She leans back on the bench and looks up at the sky for a while, as if they had all the time in the world.)"
+Text/81f/text,"No te preocupes. Yo tampoco hablaba con extraños. Luego me volví una extraña que canta en la calle, imagínate.",Don't worry. I didn't talk to strangers either. Then I turned into a stranger who sings in the street. Go figure.
+Text/820/text,(se le escapa un resoplido que casi es una risa),(lets out a snort that's almost a laugh)
+Text/821/text,"Oye, ya que estás. (toca el principio, con la tercera nota bien) ¿Así?","Hey, since you're here. (plays the opening, third note right this time) Like this?"
+Text/822/text,...Así.,...Like that.
+Text/824/text,(se le encienden las mejillas. No sabía que se le notaba.),(her cheeks go red. She didn't know it showed.)
+Text/825/text,"(sigue tocando, muy bajito) Te propongo algo. El estribillo. Nada más.","(keeps playing, very softly) Tell you what. The chorus. That's all."
+Text/826/text,Solo un pedacito. Para mí.,Just a little bit. For me.
+Choice/827/text,Cerrar los ojos y cantar,Close her eyes and sing
+Choice/827/disabled_text,,
+Text/828/text,"(respira hondo. Cierra los ojos. Si no ve a nadie, quizá nadie la ve a ella.)","(takes a deep breath. Closes her eyes. If she can't see anyone, maybe no one can see her.)"
+Choice/829/text,«N-no puedo...»,"""I-I can't..."""
+Choice/829/disabled_text,,
+Text/82a/text,N-no puedo...,I-I can't...
+Text/82b/text,"Está bien. Entonces la canto yo. Y tú me corriges, que eso ya vimos que se te da bien.",Okay. Then I'll sing it. And you correct me. We already know you're good at that.
+Text/82c/text,"(canta, desafinando un poco a propósito) ♪ Pero hoy voy a ocupar despacio... ♪","(sings, getting a word wrong on purpose) ♪ Pero hoy voy a ocupar despacio... ♪"
+Text/82d/text,"(sin pensar) Es ""espacio"", no ""despacio"".","(without thinking) It's ""espacio."" Space. Not ""despacio."""
+Text/82e/text,"(deja de cantar. Sigue tocando. La mira, esperando.)","(stops singing. Keeps playing. Looks at her, waiting.)"
+Choice/82f/text,No contestar,Don't answer
+Choice/82f/disabled_text,,
+Text/830/text,(no contesta),(doesn't answer)
+Text/831/text,"(La chica no repite la pregunta. Sigue tocando la canción, despacio, una y otra vez, como si no esperara nada.)","(The girl doesn't ask again. She keeps playing the song, slowly, over and over, as if she weren't expecting anything.)"
+Text/832/text,"(A la tercera vuelta, Alice tararea. A la cuarta, se le escapa la primera palabra.)","(The third time through, Alice hums along. The fourth, the first word slips out.)"
+Text/833/text,"(canta, muy bajito, con los ojos cerrados)","(sings, very softly, eyes closed)"
+Text/834/text,(Silencio.),(Silence.)
+Text/835/text,(Alice abre los ojos.),(Alice opens her eyes.)
+Text/836/text,"(Hay gente. No mucha. El chico de los auriculares, con uno en la mano. La corredora, con Toby sentado a sus pies. El señor de los helados, con un trapo todavía en la mano.)","(There are people. Not many. The headphones guy, one earbud in his hand. The runner, Toby sitting at her feet. The ice-cream man, a rag still in his hand.)"
+Text/837/text,"(bajito, sin dejar de mirarla) Mira. No están aquí para juzgarte.","(softly, still looking at her) Look. They're not here to judge you."
+Text/838/text,"(El chico asiente una vez, como quien dice ""estuvo bien"". Toby mueve la cola. El heladero aplaude dos veces, despacito, como para no romper nada.)","(The guy nods once, like he's saying ""that was good."" Toby wags his tail. The ice-cream man claps twice, slowly, as if trying not to break anything.)"
+Choice/839/text,Sostenerles la mirada un segundo,Hold their gaze for a second
+Choice/839/disabled_text,,
+Text/83a/text,(no baja la vista. Un segundo. Dos.),(doesn't look away. One second. Two.)
+Text/83b/text,"(y entonces, sin pedirle permiso, le sale una sonrisa.)","(and then, without asking her permission, a smile breaks through.)"
+Choice/83c/text,Bajar la vista al suelo,Look down at the ground
+Choice/83c/disabled_text,,
+Text/83d/text,(baja la vista al suelo. Le arde la cara.),(looks down at the ground. Her face is burning.)
+Text/83e/text,(Toby se acerca y le apoya el hocico en la rodilla. Pesa. Está caliente. Como esta tarde.),(Toby comes over and rests his snout on her knee. He's heavy. And warm. Just like this afternoon.)
+Text/83f/text,"(y aunque no quiere, se le escapa una sonrisa. Pequeña. Pero se le escapa.)","(and even though she doesn't want it to, a smile slips out. A small one. But it slips out.)"
+Text/840/text,(Clic.),(Click.)
+Text/841/text,(parpadea) ¿Q-qué...?,(blinks) Wh-what...?
+Text/842/text,(agita la foto mientras se revela) Perdona. Tenía que guardar esa cara.,(shakes the photo while it develops) Sorry. I had to save that face.
+Text/843/text,"(En la foto, Alice sonríe con los auriculares en el cuello. Detrás, borroso, se ve a un perro moviendo la cola.)","(In the photo, Alice is smiling with her headphones around her neck. Behind her, blurry, a dog is wagging its tail.)"
+Text/844/text,(se la da) Mírala cuando vuelvas a pensar que no puedes hacer cosas difíciles.,(hands it to her) Look at it the next time you think you can't do hard things.
+Text/845/text,(la toma con las dos manos. No sabe qué decir.) ...Gracias.,(takes it with both hands. She doesn't know what to say.) ...Thank you.
+Text/846/text,Oye. ¿Y tú qué haces aquí a estas horas? No pareces de las que salen de noche.,Hey. So what are you doing out here at this hour? You don't seem like the type who goes out at night.
+Text/847/text,Perdí... el último tren.,I missed... the last train.
+Text/848/text,"Me dormí en el metro. Me desperté en la terminal. Perdí el teléfono. Encontré una tienda. Y luego había una niña que se había perdido, y... y me quedé con ella hasta que vino su mamá.","I fell asleep on the metro. Woke up at the end of the line. Lost my phone. Found a shop. And then there was a little girl who was lost, and... and I stayed with her until her mom came."
+Text/849/text,"Y luego oí mi canción. Desde abajo, en el andén. Y... la seguí.",And then I heard my song. From down on the platform. And... I followed it.
+Text/84a/text,¿Todo eso hoy?,"All that, today?"
+Text/84b/text,(asiente),(nods)
+Text/84d/text,"(se ríe. Una risa de verdad, corta, que le sale sola.)","(laughs. A short, real laugh that comes out on its own.)"
+Text/84e/text,Nada. Me... me perdí.,Nothing. I... I got lost.
+Text/84f/text,(asiente. No pregunta más.) Le pasa a cualquiera.,(nods. Doesn't ask anything else.) Could happen to anyone.
+Text/850/text,(no contesta. Aprieta la foto.),(doesn't answer. Grips the photo.)
+Text/851/text,Está bien. No me tienes que contar nada.,That's okay. You don't have to tell me anything.
+Text/852/text,¿Tienes dónde pasar la noche?,Do you have somewhere to stay tonight?
+Text/853/text,(niega con la cabeza),(shakes her head)
+Text/854/text,"En la esquina hay una cafetería. La de Rosa. Cierra tarde, y Rosa es buena gente. Si le dices que vas de mi parte, te deja quedarte un rato.","There's a café on the corner. Rosa's. It closes late, and Rosa's good people. If you tell her I sent you, she'll let you stay for a while."
+Text/855/text,(La chica saca un bolígrafo y escribe algo en el dorso de la foto.),(The girl takes out a pen and writes something on the back of the photo.)
+Text/856/text,"La dirección. Y mi número, por si te vuelves a perder.","The address. And my number, in case you get lost again."
+Text/857/text,(Por detrás de la foto: «Cafetería de Rosa — Calle de los Árboles». Y un número.),"(On the back of the photo: ""Rosa's Café — Calle de los Árboles."" And a number.)"
+Text/858/text,"(se cuelga la guitarra al hombro) Ah, y una cosa.","(slings the guitar over her shoulder) Oh, and one thing."
+Text/859/text,"La próxima vez que pases por aquí, me cantas la canción entera.","Next time you're around here, you're singing me the whole song."
+Text/85a/text,(abre la boca para decir que no. La cierra.) ...Lo intentaré.,(opens her mouth to say no. Closes it.) ...I'll try.
+Text/85b/text,Con eso me basta.,That's all I need.
+Text/85c/text,"(ya con la guitarra al hombro, se gira a medio camino) Por cierto, soy Clara.","(guitar already on her shoulder, she turns back halfway) By the way, I'm Clara."
+Text/85d/text,(tarda un segundo) ...Alice.,(takes a second) ...Alice.
+Text/85e/text,"Alice. (sonríe) Hasta la próxima, Alice.","Alice. (smiles) See you next time, Alice."
+Text/85f/text,(Clara se aleja silbando la canción. Bajito. Con la tercera nota bien.),(Clara walks off whistling the song. Softly. The third note right.)
+Text/860/text,(guarda la foto en el bolsillo de dentro. Junto al dibujo de Lía. Junto al número de Leo.),(tucks the photo into her inside pocket. Next to Lía's drawing. Next to Leo's number.)
+Text/861/text,"(guarda la foto en el bolsillo de dentro. Junto al dibujo de Lía. Con cuidado, para que no se doble.)","(tucks the photo into her inside pocket. Next to Lía's drawing. Carefully, so it doesn't bend.)"
+Text/862/text,"Te pedí solo el estribillo, y casi me la cantas toda.","I only asked for the chorus, and you sang me almost all of it."
+Text/863/text,"(se queda detrás de todos. Sin darse cuenta, empieza a seguir la canción con los labios.)","(she stays at the back. Without realizing it, she starts following the song with her lips.)"
+Text/864/text,"Te vi mover los labios mientras cantaba. Te la sabes entera, ¿verdad?","I saw your lips moving while I was singing. You know all of it, don't you?"
+Text/865/text,"(se queda detrás de todos, siguiendo la melodía con los labios. Sin darse cuenta, empieza a tararear.)","(she stays at the back, following the melody with her lips. Without realizing it, she starts to hum.)"
+Text/866/text,¿Te sabes esa parte?,You know that part?
+Text/869/text,Yo... es que...,I... it's just...
+Text/86a/text,(mira a las personas que la observan. Baja la cabeza.) Lo siento.,(looks at the people watching her. Lowers her head.) I'm sorry.
+Text/90c/text,Yo... sí. Un poco.,I... yes. A little.
+Text/90d/text,(sonríe) ¡Lo sabía!,(smiles) I knew it!
+Text/90e/text,"No, yo no...","No, I don't..."
+Text/90f/text,"(levanta una ceja, divertida)","(raises an eyebrow, amused)"
+Text/86b/text,"¿Eh? ¡No, no! Si...","Huh? No, no! That was..."
+Text/86c/text,(Pero Alice ya se está alejando.),(But Alice is already walking away.)
+Text/86d/text,(suspira. Se acomoda los auriculares alrededor del cuello. No suena nada.),(sighs. Settles her headphones around her neck. They aren't playing anything.)
+Text/921/text,¿Esperas a alguien?,Waiting for someone?
+Text/86f/text,No...,No...
+Text/870/text,¿Entonces... puedo sentarme?,So... can I sit?
+Text/871/text,Supongo...,I guess...
+Text/872/text,Oye... ¿lo de antes?,Hey... about earlier?
+Text/873/text,(se tensa) Lo siento. No quería...,(tenses up) I'm sorry. I didn't mean to...
+Text/874/text,"¡No, tranquila!","No, it's fine!"
+Text/922/text,"(acomoda la guitarra sobre las piernas) En realidad, me dio gusto. Siempre dejo esa parte para que la cante la gente, y nunca canta nadie.","(settles the guitar on her lap) Actually, I was glad. I always leave that part for the crowd to sing, and no one ever does."
+Text/923/text,Ya empezaba a pensar que mi público era de piedra.,I was starting to think my audience was made of stone.
+Text/924/text,(la mira un momento) No quería cantarla...,(looks at her for a moment) I didn't mean to sing it...
+Text/925/text,"Pues para no querer, te salió muy bien.","Well, for not meaning to, it came out great."
+Text/926/text,Bueno... no tanto.,Well... not that great.
+Text/927/text,(se ríe) Lo que tú digas.,(laughs) If you say so.
+Text/87a/text,(sonríe apenas),(barely smiles)
+Text/87b/text,¿Te gusta esa canción?,Do you like that song?
+Text/87c/text,Es... mi favorita.,It's... my favorite.
+Choice/87d/text,«Sí.»,"""Yes."""
+Choice/87d/disabled_text,,
+Text/87e/text,Sí.,Yes.
+Text/87f/text,¿Mucho?,A lot?
+Text/880/text,...Es mi favorita.,...It's my favorite.
+Choice/881/text,"Asentir, sin decir nada","Nod, without saying anything"
+Choice/881/disabled_text,,
+Text/882/text,(asiente),(nods)
+Text/883/text,¿Mucho?,A lot?
+Text/884/text,"(asiente otra vez, más rápido)","(nods again, faster)"
+Text/885/text,¿Dónde la encontraste?,Where did you find it?
+Text/886/text,No me acuerdo.,I don't remember.
+Text/887/text,La puse una noche. Y... la volví a poner.,I put it on one night. And... I put it on again.
+Text/888/text,Entonces espero haber estado a la altura.,Then I hope I did it justice.
+Text/889/text,La aprendí hace bastante tiempo. Así que nunca recuerdo cómo tocarla bien.,I learned it a long time ago. So I never remember how to play it right.
+Text/88a/text,A mí me gusta como la tocas.,I like how you play it.
+Text/88b/text,"(levanta una ceja, sorprendida) ¿Sí?","(raises an eyebrow, surprised) Yeah?"
+Text/88c/text,Quiero decir... la canción.,I mean... the song.
+Text/88d/text,"Sí, sí. No te preocupes. Creo que te entendí.","Sure, sure. Don't worry. I think I know what you meant."
+Text/88e/text,"(lo nota, pero no dice nada)","(notices, but doesn't say anything)"
+Text/88f/text,Puedes cantar si quieres.,"You can sing, if you want."
+Text/890/text,¿Yo?,Me?
+Text/891/text,"Bueno, antes parecías saberte la canción.","Well, you seemed to know the song earlier."
+Text/892/text,"No, yo no...","No, I don't..."
+Text/893/text,Está bien.,That's okay.
+Text/894/text,(Al principio apenas se escucha un tarareo.),"(At first, it's barely a hum.)"
+Text/895/text,"(La chica lo nota, pero no la mira. Solo la acompaña.)","(The girl notices, but doesn't look at her. She just plays along.)"
+Text/896/text,(cierra los ojos),(closes her eyes)
+Text/897/text,(Alice abre los ojos. La chica la está mirando. Tiene la mano quieta sobre las cuerdas.),"(Alice opens her eyes. The girl is looking at her. Her hand rests on the strings, not moving.)"
+Choice/898/text,Seguir cantando,Keep singing
+Choice/898/disabled_text,,
+Text/899/text,(toma aire. No cierra los ojos.),(takes a breath. Doesn't close her eyes.)
+Choice/89a/text,No me sale la voz...,My voice won't come out...
+Choice/89a/disabled_text,,
+Text/89b/text,(abre la boca. No sale nada.),(opens her mouth. Nothing comes out.)
+Text/89c/text,"(Alice la sigue con los labios, hasta el final. Esta vez no baja la cabeza.)","(Alice follows along with her lips, all the way to the end. This time, she doesn't lower her head.)"
+Text/89d/text,Yo... lo siento. No sé por qué...,I... I'm sorry. I don't know why...
+Text/89e/text,Me gustó escucharte.,I liked listening to you.
+Text/89f/text,Pero apenas...,But I barely...
+Text/8a0/text,(sonríe) Ya lo sé.,(smiles) I know.
+Text/8a1/text,"Aun así, me gustó.",I still liked it.
+Text/8a2/text,"(Alice baja la mirada, pero esta vez no se marcha.)","(Alice looks down, but this time she doesn't leave.)"
+Text/928/text,"Oye. Esta vez sí fue queriendo, ¿verdad?","Hey. This time you meant it, right?"
+Text/929/text,Bueno... un poco.,Well... a little.
+Text/8a6/text,"(La chica se ríe. Alice también, sin darse cuenta.)","(The girl laughs. So does Alice, without realizing it.)"
+Text/8a7/text,(parpadea) ¿Una foto?,(blinks) A photo?
+Text/8a8/text,No todos los días encuentro a alguien que se sepa esta canción mejor que yo.,It's not every day I meet someone who knows this song better than I do.
+Text/8a9/text,"(agita la foto y la mira) Mira, no salió nada mal.","(shakes the photo and looks at it) Look, it didn't come out bad at all."
+Text/8aa/text,"(No es una sonrisa forzada ni una pose. En la foto, Alice parece estar realmente tranquila.)","(It isn't a forced smile, or a pose. In the photo, Alice looks truly at ease.)"
+Text/8ab/text,¿Me... me la puedo quedar?,Can I... can I keep it?
+Text/8ac/text,Claro. Guárdala. Así tendrás pruebas de que una noche saliste de casa y pasaron cosas interesantes.,Of course. Keep it safe. That way you'll have proof that one night you left the house and interesting things happened.
+Text/8ad/text,(se ríe suavemente),(laughs softly)
+Text/8ae/text,¿Te queda lejos tu casa?,Is home far from here?
+Text/8af/text,No sé cómo volver.,I don't know how to get home.
+Text/8b0/text,Me dormí en el metro. Perdí el teléfono. Y... el último tren.,I fell asleep on the metro. Lost my phone. And... missed the last train.
+Text/8b1/text,(se le escapa una risa corta),(a short laugh slips out)
+Text/8b2/text,No sé. Me... me perdí.,I don't know. I... I got lost.
+Text/8b3/text,Le pasa a cualquiera.,Could happen to anyone.
+Text/8b4/text,(no contesta. Mira la foto.),(doesn't answer. Looks at the photo.)
+Text/8b5/text,...No sé volver.,...I don't know the way back.
+Text/8b6/text,(asiente. No pregunta más.),(nods. Doesn't ask anything else.)
+Text/8b9/text,¿De verdad?,Really?
+Text/8ba/text,"Bueno... conmigo ya se quejó alguna vez, pero creo que es porque siempre dejo migas por todas partes.","Well... she's complained about me before, but I think it's because I always leave crumbs everywhere."
+Text/8bb/text,(La chica le pide la foto un momento y escribe una dirección por detrás.),(The girl asks for the photo for a moment and writes an address on the back.)
+Text/8bc/text,Dile que vas de mi parte.,Tell her I sent you.
+Text/8bd/text,(Va a devolverle la foto. Se detiene. Escribe algo más.),(She goes to hand the photo back. Stops. Writes something else.)
+Text/8be/text,También te dejo mi número.,"I'm leaving you my number, too."
+Text/8bf/text,Por si algún día tienes ganas de volver a escuchar música.,In case you ever feel like listening to music again.
+Text/8c0/text,(mira lo que escribió) Gracias.,(looks at what she wrote) Thank you.
+Text/8c1/text,"(se cuelga la guitarra al hombro) Bueno, creo que ya es hora de irme. Fue agradable conocerte.","(slings the guitar over her shoulder) Well, I think it's time I got going. It was nice meeting you."
+Text/8c2/text,¡Espera!,Wait!
+Text/8c3/text,(se gira) ¿Sí?,(turns around) Yeah?
+Text/8c4/text,No sé cómo te llamas...,I don't know your name...
+Text/8c5/text,¡Ah! Es verdad. Soy Clara.,Oh! Right. I'm Clara.
+Text/8c6/text,Alice.,Alice.
+Text/8c7/text,"Mucho gusto, Alice.","Nice to meet you, Alice."
+Text/92a/text,"(señala la calle) ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida.","(points down the street) See the orange streetlight on the corner? Walk to it and keep going straight. You can't miss it."
+Text/8c8/text,(Clara se marcha silbando la melodía de antes.),"(Clara walks off, whistling the melody from before.)"
+Text/901/text,Y... ¿un gimnasio cerca? Creo.,And... a gym nearby? I think.
+Text/902/text,"Hay una cafetería aquí cerca, El Refugio. Hoy cierra tarde.","There's a café near here, El Refugio. It's open late tonight."
+Text/903/text,Yo... solo quiero volver a casa.,I... just want to go home.
+Text/904/text,"Por eso. La dueña, Rosa, lleva toda la vida en este barrio. Si alguien sabe cómo sacarte de aquí, es ella.","That's why. The owner, Rosa, has lived in this neighborhood her whole life. If anyone knows how to get you out of here, it's her."
+Text/905/text,Y no suele quejarse si te quedas demasiado tiempo.,And she doesn't usually mind if you stay too long.
+Text/906/text,Mira. La primera moneda de la noche.,Look. First coin of the night.
+Text/907/text,Y esa es tuya. Yo no estaba cantando.,And that one's yours. I wasn't the one singing.
+Text/908/text,La mitad es tuya.,Half of it's yours.
+Text/909/text,"Y yo aquí, quejándome de que hoy solo me echaron una moneda.","And here I am, complaining that I only got one coin today."
+Text/90a/text,"(mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía y el número de Leo.)","(looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing and Leo's number.)"
+Text/90b/text,"(mira la foto una vez más y la guarda con cuidado en el bolsillo de dentro, junto al dibujo de Lía.)","(looks at the photo one more time and carefully tucks it into her inside pocket, next to Lía's drawing.)"

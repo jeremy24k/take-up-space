@@ -1,0 +1,9 @@
+join alice (nervous) leftmost
+alice: Yo... lo siento. No sé por qué... #id:89d
+clara: Me gustó escucharte. #id:89e
+alice: Pero apenas... #id:89f
+clara: (sonríe) Ya lo sé. #id:8a0
+clara: Aun así, me gustó. #id:8a1
+leave alice
+[signal arg="night_returns"]
+(Alice baja la mirada, pero esta vez no se marcha.) #id:8a2

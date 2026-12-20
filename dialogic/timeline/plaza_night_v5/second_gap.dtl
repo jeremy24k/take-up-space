@@ -1,0 +1,8 @@
+join alice (nervous) leftmost
+- Seguir cantando #id:898
+	alice: (toma aire. No cierra los ojos.) #id:899
+	[signal arg="clara_keeps_singing"]
+- No me sale la voz... #id:89a
+	update alice (scared)
+	alice: (abre la boca. No sale nada.) #id:89b
+	[signal arg="clara_voice_fails"]

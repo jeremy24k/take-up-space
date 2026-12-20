@@ -1,0 +1,8 @@
+[signal arg="clara_pose:photo_write_sit"]
+(Va a devolverle la foto. Se detiene. Escribe algo más.) #id:8bd
+clara: También te dejo mi número. #id:8be
+[wait time="1.5"]
+clara: Por si algún día tienes ganas de volver a escuchar música. #id:8bf
+[signal arg="clara_gives_number"]
+join alice (relaxed) leftmost
+alice: (mira lo que escribió) Gracias. #id:8c0

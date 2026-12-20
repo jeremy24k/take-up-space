@@ -1,0 +1,256 @@
+{
+	"comment": "Sonido: new Clara (Suno cover fe557e2b-0c16-48c2-bbcc-5f2192bc2917), voice and guitar stems split with Demucs, drums and bass left out. 0-114.90 s of the take (up to the end of chorus 2, no bridge); it loops on the beat: the intro's pick-up falls where the next beat would. Same format as clara_opening/opening.json, plus gaps. guitar_wrong is guitar with one wrong note before each gap (a real nylon string, CC0, a semitone sharp); both are identical outside bars. gaps: at = Clara stops singing, in voice_fade seconds (in gaps 3 and 5 her next word is 0.1-0.4 s away, so it must be that short). Her last chord is left to ring: the guitar goes from guitar_at on, in guitar_fade seconds, while tail (a clip started at tail_at, 0 dB) takes the chord over and dies away slowly under the whole phrase, past end. In gap 2 it is short: its E flat would clash with Alice's held D. In gaps 3 and 5 tail starts earlier because it also carries a little street echo of Clara's last word. hum = Alice, dry and close, started at hum_at and meant to play at HUM_ALONE_DB (-3); there is no hum under the song before it. end = she is done. fail_at = the third note of the can_fail group before the gap. notes = arrows on her syllables. lyrics: only for reference. Gap 1 (round 5b): Clara leaves it on purpose for the crowd, no wrong note before it (no fail_at). Her voice is gone by at+voice_fade; her chord (tail) rings over the night, she strums it once more, softly, 2.99 s after at (tail_at+2.75), and Alice comes in about 4.5 s after at, softly (gap_1 fades in and grows), hum_delay seconds later than her line in the song: her lyrics in this gap show hum_delay late.",
+	"voice": "res://audio/music/clara_v5/opening_voice.ogg",
+	"guitar": "res://audio/music/clara_v5/opening_guitar.ogg",
+	"guitar_wrong": "res://audio/music/clara_v5/opening_guitar_wrong.ogg",
+	"length": 114.9,
+	"start_at": 81.0,
+	"bars": [
+		{"start": 18.8, "end": 20.85, "wrong_at": 19.25, "same_next": false},
+		{"start": 24.29, "end": 26.34, "wrong_at": 24.74, "same_next": false},
+		{"start": 48.21, "end": 50.26, "wrong_at": 48.66, "same_next": false},
+		{"start": 65.88, "end": 67.93, "wrong_at": 66.33, "same_next": false},
+		{"start": 90.02, "end": 92.07, "wrong_at": 90.47, "same_next": false}
+	],
+	"groups": [
+		{
+			"notes": [{"t": 0.176, "dir": "left"}, {"t": 0.946, "dir": "up"}, {"t": 1.661, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 4.091, "dir": "right"}, {"t": 4.871, "dir": "up"}, {"t": 5.756, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 9.746, "dir": "left"}, {"t": 10.286, "dir": "right"}, {"t": 10.871, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 13.761, "dir": "up"}, {"t": 14.351, "dir": "left"}, {"t": 14.961, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 17.56, "dir": "right"}, {"t": 18.45, "dir": "left"}, {"t": 19.25, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 23.05, "dir": "up"}, {"t": 23.81, "dir": "right"}, {"t": 24.74, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 28.381, "dir": "left"}, {"t": 29.316, "dir": "up"}, {"t": 30.266, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 33.871, "dir": "right"}, {"t": 34.601, "dir": "up"}, {"t": 35.426, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 42.226, "dir": "left"}, {"t": 42.791, "dir": "right"}, {"t": 43.371, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 46.99, "dir": "up"}, {"t": 47.88, "dir": "left"}, {"t": 48.66, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 51.806, "dir": "right"}, {"t": 52.741, "dir": "left"}, {"t": 53.671, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 55.676, "dir": "up"}, {"t": 56.216, "dir": "right"}, {"t": 56.761, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 60.641, "dir": "left"}, {"t": 61.181, "dir": "up"}, {"t": 61.736, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 64.72, "dir": "right"}, {"t": 65.59, "dir": "up"}, {"t": 66.33, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 69.921, "dir": "left"}, {"t": 70.471, "dir": "right"}, {"t": 71.036, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 74.606, "dir": "up"}, {"t": 75.316, "dir": "left"}, {"t": 76.051, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 78.791, "dir": "right"}, {"t": 79.556, "dir": "left"}, {"t": 80.431, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 84.246, "dir": "up"}, {"t": 84.796, "dir": "right"}, {"t": 85.336, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 88.83, "dir": "left"}, {"t": 89.69, "dir": "up"}, {"t": 90.47, "dir": "down"}],
+			"can_fail": true,
+			"best": true,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 93.901, "dir": "right"}, {"t": 94.831, "dir": "up"}, {"t": 95.716, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 99.151, "dir": "left"}, {"t": 100.021, "dir": "right"}, {"t": 100.916, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 104.316, "dir": "up"}, {"t": 104.846, "dir": "left"}, {"t": 105.396, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 107.741, "dir": "right"}, {"t": 108.606, "dir": "left"}, {"t": 109.516, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		},
+		{
+			"notes": [{"t": 112.036, "dir": "up"}, {"t": 112.911, "dir": "right"}, {"t": 113.811, "dir": "down"}],
+			"can_fail": false,
+			"best": false,
+			"same_next": false
+		}
+	],
+	"gaps": [
+		{
+			"at": 25.2,
+			"end": 33.43,
+			"hum": "res://audio/music/clara_v5/gap_1.ogg",
+			"hum_at": 29.7,
+			"voice_fade": 0.2,
+			"guitar_at": 25.44,
+			"guitar_fade": 0.2,
+			"tail": "res://audio/music/clara_v5/gap_1_tail.ogg",
+			"tail_at": 25.44,
+			"notes": [{"t": 29.82, "dir": "left"}, {"t": 30.42, "dir": "right"}, {"t": 31.08, "dir": "up"}, {"t": 32.04, "dir": "down"}],
+			"hum_delay": 4.1
+		},
+		{
+			"at": 34.0,
+			"end": 37.58,
+			"hum": "res://audio/music/clara_v5/gap_2.ogg",
+			"hum_at": 34.5,
+			"fail_at": 24.74,
+			"voice_fade": 0.2,
+			"guitar_at": 34.2,
+			"guitar_fade": 0.25,
+			"tail": "res://audio/music/clara_v5/gap_2_tail.ogg",
+			"tail_at": 34.2,
+			"notes": [{"t": 34.68, "dir": "left"}, {"t": 35.46, "dir": "right"}, {"t": 36.06, "dir": "up"}, {"t": 36.66, "dir": "down"}]
+		},
+		{
+			"at": 57.44,
+			"end": 62.624,
+			"hum": "res://audio/music/clara_v5/gap_3.ogg",
+			"hum_at": 57.734,
+			"fail_at": 48.66,
+			"voice_fade": 0.05,
+			"guitar_at": 57.7,
+			"guitar_fade": 0.2,
+			"tail": "res://audio/music/clara_v5/gap_3_tail.ogg",
+			"tail_at": 57.0,
+			"notes": [{"t": 58.134, "dir": "left"}, {"t": 58.714, "dir": "right"}, {"t": 59.734, "dir": "up"}, {"t": 60.844, "dir": "down"}]
+		},
+		{
+			"at": 74.3,
+			"end": 78.0,
+			"hum": "res://audio/music/clara_v5/gap_4.ogg",
+			"hum_at": 74.65,
+			"fail_at": 66.33,
+			"voice_fade": 0.2,
+			"guitar_at": 74.44,
+			"guitar_fade": 0.15,
+			"tail": "res://audio/music/clara_v5/gap_4_tail.ogg",
+			"tail_at": 74.44,
+			"notes": [{"t": 74.79, "dir": "left"}, {"t": 75.49, "dir": "right"}, {"t": 76.25, "dir": "up"}, {"t": 76.93, "dir": "down"}]
+		},
+		{
+			"at": 101.24,
+			"end": 106.41,
+			"hum": "res://audio/music/clara_v5/gap_5.ogg",
+			"hum_at": 101.52,
+			"fail_at": 90.47,
+			"voice_fade": 0.04,
+			"guitar_at": 101.4,
+			"guitar_fade": 0.18,
+			"tail": "res://audio/music/clara_v5/gap_5_tail.ogg",
+			"tail_at": 100.8,
+			"notes": [{"t": 101.92, "dir": "left"}, {"t": 102.5, "dir": "right"}, {"t": 103.52, "dir": "up"}, {"t": 104.63, "dir": "down"}]
+		}
+	],
+	"lyrics": [
+		{"t": 17.3, "end": 18.47, "text": "A veces me acobardo."},
+		{"t": 21.12, "end": 23.26, "text": "A veces me tiemblan las manos."},
+		{"t": 25.74, "end": 29.12, "text": "Me quedo paralizada allí sentada,"},
+		{"t": 29.16, "end": 32.54, "text": "diciéndome: no pasa nada."},
+		{"t": 34.88, "end": 36.32, "text": "Pensando si alguien me ha visto,"},
+		{"t": 38.52, "end": 41.71, "text": "si importo más allá de una hora."},
+		{"t": 45.1, "end": 48.98, "text": "Pero hoy voy a ocupar espacio,"},
+		{"t": 49.2, "end": 52.01, "text": "un poquito, solo un poco,"},
+		{"t": 52.16, "end": 55.06, "text": "nada más. No es que grite,"},
+		{"t": 55.22, "end": 55.98, "text": "no es que gane,"},
+		{"t": 56.18, "end": 57.42, "text": "no es que baile:"},
+		{"t": 57.76, "end": 61.62, "text": "es que el mundo no me ha dado mi lugar."},
+		{"t": 62.16, "end": 66.16, "text": "Y cuando el ruido me obliga a esconderme,"},
+		{"t": 66.68, "end": 69.8, "text": "yo me quedo en blanco sin poder hablar."},
+		{"t": 71.62, "end": 73.28, "text": "No es que odie a la gente,"},
+		{"t": 73.34, "end": 76.83, "text": "¿sabes?, es que me aterra lo que dirán."},
+		{"t": 79.56, "end": 82.84, "text": "Cuando noto que todos me miran,"},
+		{"t": 84.64, "end": 85.81, "text": "siento que voy a reventar."},
+		{"t": 89.22, "end": 93.06, "text": "Pero hoy voy a ocupar espacio,"},
+		{"t": 93.14, "end": 95.9, "text": "un poquito, solo un poco,"},
+		{"t": 96.04, "end": 98.82, "text": "nada más. No es que grite,"},
+		{"t": 99.06, "end": 99.73, "text": "no es que gane,"},
+		{"t": 100.02, "end": 101.28, "text": "no es que baile:"},
+		{"t": 101.52, "end": 104.86, "text": "es que el mundo no me ha dado mi lugar."},
+		{"t": 105.62, "end": 109.68, "text": "Y cuando el ruido me obliga a esconderme,"},
+		{"t": 110.3, "end": 113.63, "text": "yo me quedo en blanco sin poder hablar."}
+	]
+}

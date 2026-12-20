@@ -1,0 +1,7 @@
+clara: Puedes cantar si quieres. #id:88f
+join alice (shocked) leftmost
+alice: ¿Yo? #id:890
+clara: Bueno, antes parecías saberte la canción. #id:891
+update alice (nervous)
+alice: No, yo no... #id:892
+clara: Está bien. #id:893

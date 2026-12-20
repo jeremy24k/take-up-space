@@ -1,0 +1,32 @@
+clara: Oye... ¿lo de antes? #id:872
+join alice (scared) leftmost
+alice: (se tensa) Lo siento. No quería... #id:873
+clara: ¡No, tranquila! #id:874
+clara: (acomoda la guitarra sobre las piernas) En realidad, me dio gusto. Siempre dejo esa parte para que la cante la gente, y nunca canta nadie. #id:922
+clara: Ya empezaba a pensar que mi público era de piedra. #id:923
+update alice (nervous)
+alice: (la mira un momento) No quería cantarla... #id:924
+clara: Pues para no querer, te salió muy bien. #id:925
+update alice (neutral)
+alice: Bueno... no tanto. #id:926
+clara: (se ríe) Lo que tú digas. #id:927
+update alice (relaxed)
+alice: (sonríe apenas) #id:87a
+[wait time="1.2"]
+clara: ¿Te gusta esa canción? #id:87b
+- «Es mi favorita.» #id:818
+	update alice (nervous)
+	alice: Es... mi favorita. #id:87c
+	[signal arg="clara_confidence:1"]
+- «Sí.» #id:87d
+	update alice (neutral)
+	alice: Sí. #id:87e
+	clara: ¿Mucho? #id:87f
+	update alice (nervous)
+	alice: ...Es mi favorita. #id:880
+- Asentir, sin decir nada #id:881
+	update alice (neutral)
+	alice: (asiente) #id:882
+	clara: ¿Mucho? #id:883
+	alice: (asiente otra vez, más rápido) #id:884
+	[signal arg="clara_think:favorite"]

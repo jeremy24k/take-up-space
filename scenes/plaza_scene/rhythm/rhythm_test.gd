@@ -26,7 +26,8 @@ func _ready() -> void:
 func _on_finished(accuracy: float, confidence_gain: int) -> void:
 	_done = true
 	var shown := "auto" if accuracy < 0.0 else "%d%%" % roundi(accuracy * 100.0)
-	result_label.text = "Precisión: %s   Confianza: +%d   (Espacio: repetir)" % [shown, confidence_gain]
+	result_label.text = "Precisión: %s   Confianza: +%d   Desfase medio: %+d ms   (Espacio: repetir)" % [
+		shown, confidence_gain, roundi(rhythm.get_mean_offset_ms())]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _done and event.is_action_pressed("ui_accept"):

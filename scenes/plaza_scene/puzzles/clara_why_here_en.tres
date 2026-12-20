@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AnxietyPuzzleData" format=3]
+
+[ext_resource type="Script" uid="uid://bx3wq21hnovh" path="res://global/anxiety_puzzle/anxiety_puzzle_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+phrases = {
+"basic": PackedStringArray("Nothing.", "I", "got lost."),
+"truth": PackedStringArray("I missed...", "the", "last", "train.")
+}
+extra_words = PackedStringArray("sorry", "Wilson", "alone")
+prompt = "Do I tell her everything, Alice? Or just the basics?"
+time_limit = 16.0
+mistake_penalty = 2.0

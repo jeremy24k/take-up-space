@@ -1358,25 +1358,16 @@ y_sort_enabled = true
 visible = false
 position = Vector2(644, 272)
 frames = ExtResource("worker_frames")
-xray_silhouette = null
-xray_color = null
-xray_min_coverage = null
 
 [node name="Blonde" parent="MiddleLayer/Passengers" unique_id=1735002470 instance=ExtResource("walking_npc")]
 visible = false
 position = Vector2(760, 272)
 frames = ExtResource("blonde_frames")
-xray_silhouette = null
-xray_color = null
-xray_min_coverage = null
 
 [node name="RedCap" parent="MiddleLayer/Passengers" unique_id=1735002471 instance=ExtResource("walking_npc")]
 visible = false
 position = Vector2(536, 272)
 frames = ExtResource("red_cap_frames")
-xray_silhouette = null
-xray_color = null
-xray_min_coverage = null
 
 [node name="Player" parent="MiddleLayer" unique_id=172954088 instance=ExtResource("9_rliup")]
 position = Vector2(21, 559)

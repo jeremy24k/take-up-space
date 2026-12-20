@@ -1,0 +1,23 @@
+clara: ¿Te queda lejos tu casa? #id:8ae
+[signal arg="anxiety_puzzle:clara_lost"]
+if {anxiety_result} == "truth":
+	join alice (nervous) leftmost
+	alice: No sé cómo volver. #id:8af
+	alice: Me dormí en el metro. Perdí el teléfono. Y... el último tren. #id:8b0
+	clara: ¿Todo eso hoy? #id:84a
+	update alice (neutral)
+	alice: (asiente) #id:84b
+	clara: Y yo aquí, quejándome de que hoy solo me echaron una moneda. #id:909
+	update alice (relaxed)
+	alice: (se le escapa una risa corta) #id:8b1
+	[signal arg="clara_confidence:1"]
+elif {anxiety_result} == "basic":
+	join alice (nervous) leftmost
+	alice: No sé. Me... me perdí. #id:8b2
+	clara: Le pasa a cualquiera. #id:8b3
+else:
+	join alice (worried) leftmost
+	alice: (no contesta. Mira la foto.) #id:8b4
+	[wait time="2.0"]
+	alice: ...No sé volver. #id:8b5
+	clara: (asiente. No pregunta más.) #id:8b6
