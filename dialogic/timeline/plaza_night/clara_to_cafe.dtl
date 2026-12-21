@@ -1,6 +1,0 @@
-join alice (relaxed) leftmost
-if GameManager.collected_items.has("leo_number"):
-	alice: (guarda la foto en el bolsillo de dentro. Junto al dibujo de Lía. Junto al número de Leo.) #id:860
-else:
-	alice: (guarda la foto en el bolsillo de dentro. Junto al dibujo de Lía. Con cuidado, para que no se doble.) #id:861
-leave alice

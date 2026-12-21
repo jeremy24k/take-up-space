@@ -280,9 +280,6 @@ func fly_away_from(point: Vector2) -> void:
 	_scare_origin = point
 	_take_off()
 
-func has_flown() -> bool:
-	return _flown
-
 # =========================
 # Taking off
 # =========================

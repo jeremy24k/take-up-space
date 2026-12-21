@@ -434,18 +434,6 @@ func play_animation_backwards(animation_name: String, fallback_name: String = ""
 	elif fallback_name != "" and player_animation.sprite_frames.has_animation(fallback_name):
 		player_animation.play_backwards(fallback_name)
 
-## Holds Alice still on one frame of an animation (e.g. eyes closed, mouth not
-## moving). play_animation() sets her going again. If the animation is missing,
-## the fallback plays normally: `frame` belongs to the animation asked for.
-func hold_animation(animation_name: String, fallback_name: String = "", frame: int = 0) -> void:
-	if not player_animation.sprite_frames.has_animation(animation_name):
-		play_animation(fallback_name)
-		return
-	player_animation.pause()
-	player_animation.animation = animation_name
-	player_animation.set_frame_and_progress(frame, 0.0)
-	_sync_outfit()
-
 ## Waits for `count` full cycles of the animation that just started, so a
 ## cutscene moves on at the end of a loop instead of cutting it halfway,
 ## whatever the animation's speed. Call it right after play_animation(); await

@@ -165,6 +165,3 @@ func closest(point: Vector2) -> Vector2:
 	if not _ready_to_route:
 		return point
 	return NavigationServer2D.map_get_closest_point(_free_map, point)
-
-func is_ready_to_route() -> bool:
-	return _ready_to_route
