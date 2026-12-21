@@ -301,9 +301,6 @@ func stop_trail() -> void:
 	_trail_leader = null
 	velocity = Vector2.ZERO
 
-func is_on_trail() -> bool:
-	return _trail_leader != null
-
 var _trail_leader: Node2D
 var _trail := PackedVector2Array()
 var _trail_gap: float = 24.0

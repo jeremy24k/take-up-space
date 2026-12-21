@@ -2,7 +2,7 @@ extends Node
 # =========================
 # Clara's scene, played by itself
 # =========================
-## Plays plaza_night_v5 from start to DEMO END, as a player would: walks to
+## Plays plaza_night from start to DEMO END, as a player would: walks to
 ## Clara, reads every box, picks the menus, answers the anxiety puzzles,
 ## follows the arrows of the verse and the waiting arrows, flees to the bench
 ## and walks out. Mutes the game and ignores gamepads (drift).
@@ -23,7 +23,7 @@ extends Node
 
 signal finished(report: Array[String])
 
-const SCENE := "res://scenes/plaza_scene/scenes/plaza_night_v5.tscn"
+const SCENE := "res://scenes/plaza_scene/scenes/plaza_night.tscn"
 const END_SCENE := "demo_end"
 
 ## Run options, see above.

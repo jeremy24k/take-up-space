@@ -23,7 +23,6 @@
 [ext_resource type="PackedScene" path="res://global/boundary_area.tscn" id="boundary"]
 [ext_resource type="Script" uid="uid://bwjmtv07qytme" path="res://global/curiosity_point.gd" id="curiosity_point"]
 [ext_resource type="Script" uid="uid://ce1gq8ulk0b1v" path="res://global/cutscene_nav.gd" id="cutscene_nav"]
-[ext_resource type="Script" path="res://global/spawn_point.gd" id="spawn_point"]
 [ext_resource type="SpriteFrames" uid="uid://h2un0q7k8ctb" path="res://global/npcs/assets/dog.aseprite" id="dog_frames"]
 [ext_resource type="SpriteFrames" uid="uid://biwnjroryy6bl" path="res://global/npcs/assets/metro_worker_npc.aseprite" id="guard_frames"]
 [ext_resource type="Texture2D" uid="uid://ce3f22m4k30bk" path="res://scenes/street_scenes/assets/ice_cream_van.aseprite" id="ice_cream_van"]
@@ -37,6 +36,7 @@
 [ext_resource type="AudioStream" uid="uid://c8um8odkwev65" path="res://audio/ambience/street.ogg" id="sa_ambience"]
 [ext_resource type="AudioStream" path="res://audio/music/playlists/street.tres" id="sa_music"]
 [ext_resource type="Script" uid="uid://bhjya0xxq40ab" path="res://global/scene_audio.gd" id="sa_script"]
+[ext_resource type="Script" uid="uid://jlujeredis18" path="res://global/spawn_point.gd" id="spawn_point"]
 [ext_resource type="Script" uid="uid://des7xp0lfwnbx" path="res://global/npcs/scripts/speech_bark.gd" id="speech_bark"]
 [ext_resource type="SpriteFrames" uid="uid://dd4rrauffdfq0" path="res://global/npcs/assets/sporty_girl.aseprite" id="sporty_girl_frames"]
 [ext_resource type="PackedScene" uid="uid://cx8j2wfhq5n3t" path="res://global/npcs/scenes/walking_npc.tscn" id="walking_npc"]
@@ -6432,8 +6432,6 @@ prompt_text = "[Espacio]"
 [node name="CollisionShape2D" parent="InteractableDetectors/Payphones/Payphone4" index="0" unique_id=1198806918]
 shape = SubResource("RectangleShape2D_payphone")
 
-[node name="ThoughtTriggers" type="Node2D" parent="." unique_id=1410678488]
-
 [node name="SceneAudio" type="Node" parent="." unique_id=1689936149]
 script = ExtResource("sa_script")
 ambience = ExtResource("sa_ambience")
@@ -6447,15 +6445,15 @@ agent_radius = 10.0
 avoid_layers = [NodePath("../InferiorLayer/FloorLayer1")]
 keep_layers = [NodePath("../InferiorLayer/FloorLayer2")]
 
-[node name="SpawnPoints" type="Node2D" parent="."]
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=1300719701]
 
-[node name="FromStreet" type="Marker2D" parent="SpawnPoints"]
+[node name="FromStreet" type="Marker2D" parent="SpawnPoints" unique_id=1730389955]
 position = Vector2(635, 1274)
 script = ExtResource("spawn_point")
 walk_in = true
 direction = 0
 
-[node name="MetroExit" type="Marker2D" parent="SpawnPoints"]
+[node name="MetroExit" type="Marker2D" parent="SpawnPoints" unique_id=1180664678]
 position = Vector2(1200, 1112)
 
 [node name="SubwayEntranceBody" type="StaticBody2D" parent="." unique_id=1356122243]

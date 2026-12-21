@@ -1615,9 +1615,6 @@ position = Vector2(1240, 550)
 
 [node name="CutscenePoints" type="Node2D" parent="." unique_id=1667858404]
 
-[node name="TrainStop" type="Marker2D" parent="CutscenePoints" unique_id=1460311857]
-position = Vector2(600, 225)
-
 [node name="AliceSeesDoors" type="Marker2D" parent="CutscenePoints" unique_id=1839806406]
 position = Vector2(625, 367)
 

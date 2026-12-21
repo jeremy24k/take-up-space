@@ -15,6 +15,13 @@
 
 **Resumen:** 6 ids se conservan, 46 se sustituyen, 56 líneas son nuevas y 44 ids actuales desaparecen sin sustituto.
 
+## Limpieza del 2026-12-20: se borra la v3 y se renombran los timelines
+
+- La escena es ahora `scenes/plaza_scene/scenes/plaza_night.tscn` / `.gd` (antes `plaza_night_v5`). La v3 de Clara ya no existe.
+- Los timelines están en `dialogic/timeline/clara/` con el prefijo `clara_`: donde este documento dice `name`, `home`, `sits`... el archivo es `clara_name.dtl`, `clara_home.dtl`, `clara_sits.dtl`... Los #id no cambian.
+- Se borraron de `dialogic_timeline_translations.csv` las 97 filas que solo usaba la v3 (91 ids, del `804` al `864`). Se quedan `818`, `840`, `84a` y `84b`, que usan los timelines nuevos. Las secciones de más abajo que hablan de la v3 («Cafetería de Rosa», «Qué se retira», «El texto sobre negro») son historia: lo que retiraban ya no está.
+- Se borraron de `game_text.csv` 20 nubes que ya no usa nadie: las 17 del script de la v3 (entre ellas «¿Fui yo? ...No. Fue ella.» y las tres de `CLOSING_LINES`) y las tres de los bordes viejos («¿Y adónde vas a ir, Alice? Si no conoces nada de aquí.», «Ya no me dan las piernas para otra calle.», «Abajo ya no queda ningún tren. Y la voz viene de la plaza.»). Los tres bordes dicen ahora «¿Y si voy a ver quién canta? Solo a ver.».
+
 ## Cambios del 2026-12-19 (2): ronda 5
 
 | Id | Timeline | Quién | ES | EN | Nota |
@@ -22,7 +29,7 @@
 | `92a` ✅ en el juego | `name` | Clara | (señala la calle) ¿Ves la farola naranja de la esquina? Ve hasta ella y sigue derecho. No tiene pérdida. | (points down the street) See the orange streetlight on the corner? Walk to it and keep going straight. You can't miss it. | Retira `920`: la salida está en la acera, justo debajo de la farola |
 | `84a` | `home` | Clara | ¿Todo eso hoy? | All that, today? | Mismo id; se quita «(silba bajito)» / "(whistles softly)" |
 
-**Nube (`game_text.csv`, y la constante `NEAR_LINE` de `plaza_night_v5.gd`):** «Hasta la farola naranja, Alice.» / "Over to the orange streetlight, Alice." Sustituye a «Pasando la farola, dijo Clara.».
+**Nube (`game_text.csv`, y la constante `NEAR_LINE` de `plaza_night.gd`, antes `plaza_night_v5.gd`):** «Hasta la farola naranja, Alice.» / "Over to the orange streetlight, Alice." Sustituye a «Pasando la farola, dijo Clara.».
 
 **Reacción antes de `clara_caught` (aprobada; nubes de `FIRST_GAP_THOUGHTS`, `game_text.csv`):**
 
@@ -58,7 +65,7 @@ Opción A: Clara no falla ninguna nota. Deja el primer hueco a propósito (sin g
 | 2 | (Nadie canta) | (No one sings) |
 | 3 | (Alice canta sin darse cuenta) | (Alice sings without realizing) |
 
-**Nube que se quita:** «¿Fui yo? ...No. Fue ella.» (está en `FIRST_BREAK_THOUGHTS` de `plaza_night_v5.gd`; la quita Código 2).
+**Nube que se quita:** «¿Fui yo? ...No. Fue ella.» (estaba en `FIRST_BREAK_THOUGHTS`; quitada, y su fila borrada el 2026-12-20).
 
 ## Cambios del 2026-12-18 (2): la huida a la banca y la farola
 
@@ -687,8 +694,8 @@ Dónde aparece hoy el nombre viejo, en texto que ve el jugador:
 
 | Dónde | Línea | Qué pasa en la v5 |
 |---|---|---|
-| `dialogic/timeline/plaza_night/clara_goodbye.dtl:5` | `854` «...una cafetería. La de Rosa...» | Se sustituye |
-| `dialogic/timeline/plaza_night/clara_goodbye.dtl:8` | `857` «Cafetería de Rosa — Calle de los Árboles» | Desaparece: ya no se lee lo que pone detrás de la foto |
+| `dialogic/timeline/plaza_night/clara_goodbye.dtl:5` (v3, borrado) | `854` «...una cafetería. La de Rosa...» | Se sustituye |
+| `dialogic/timeline/plaza_night/clara_goodbye.dtl:8` (v3, borrado) | `857` «Cafetería de Rosa — Calle de los Árboles» | Desaparece: ya no se lee lo que pone detrás de la foto |
 | `translations/dialogic_timeline_translations.csv` | Filas `854` y `857` (ES y EN) | Se retiran con sus ids |
 
 No hay más. En el código solo sale en comentarios y nombres internos (`plaza_night.gd`, `demo_end.gd`, `ToRosaCafe`), que siguen valiendo: la cafetería es de Rosa. «Se busca personal para cafetería» (`154`, tablón del metro) no la nombra.
@@ -717,7 +724,7 @@ No hay más. En el código solo sale en comentarios y nombres internos (`plaza_n
 
 ## El texto sobre negro: se quita
 
-Aprobado el 2026-12-16. Las tres líneas de `CLOSING_LINES` (en `plaza_night.gd`) ya no salen después de la escena:
+Aprobado el 2026-12-16. Las tres líneas de `CLOSING_LINES` (en el `plaza_night.gd` de la v3, ya borrado) ya no salen después de la escena:
 
 1. Alice cruza la plaza hacia la luz de la esquina.
 2. Todavía no sabe cómo va a volver a casa. Wilson sigue esperando.
