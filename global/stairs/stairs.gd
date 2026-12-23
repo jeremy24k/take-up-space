@@ -57,6 +57,8 @@ func _on_stairs_area_body_entered(body: Node2D) -> void:
 	sequence_running = true
 	# Take control away from the player while she is on the stairs
 	player.lock_control()
+	# She walks down into the stairwell: the art covers her on purpose.
+	player.set_xray_active(false)
 
 	var total_time: float = step_duration * 2.0
 
@@ -76,6 +78,8 @@ func _on_stairs_area_body_entered(body: Node2D) -> void:
 		FadeTransition.transition_to_scene(next_scene_path)
 	else:
 		sequence_running = false
+		# No scene change: she is back on a normal floor.
+		player.set_xray_active(true)
 
 # =========================
 # Stairs exit handling

@@ -291,12 +291,12 @@ Text/114/text,(Ahora Alice tiene el número de Leo. Podría darle el suyo.),(Now
 Choice/115/text,Darle su número,Give him her number
 Choice/115/disabled_text,,
 Text/116/text,(arranca una esquina del ticket y le pide el bolígrafo),(tears a corner off the receipt and asks for the pen)
-Text/117/text,Yo... tampoco tengo teléfono ahora. Pero si algún día... no sé.,I... don't have a phone right now either. But if someday... I don't know.
+Text/117/text,Ya sabes que ahora no tengo teléfono. Pero si algún día... no sé.,"You know I don't have a phone right now. But if someday... I don't know."
 Text/118/text,(escribe su número en el papelito y se lo da),(writes her number on the scrap of paper and hands it to him)
 Text/119/text,(Leo mira el papel. Luego la mira a ella.),(Leo looks at the paper. Then he looks at her.)
 Text/11a/text,"Alice-sin-nombre-de-calle, con número incluido. Me gusta.","Alice-with-no-street-name, number included. I like it."
 Text/11b/text,(Leo guarda el papel con cuidado.),(Leo puts the paper away carefully.)
-Text/11c/text,Yo... tampoco tengo teléfono ahora. Pero por si acaso...,I... don't have a phone right now either. But just in case...
+Text/11c/text,Yo... perdí el teléfono en el metro. Pero por si acaso...,I... lost my phone on the metro. But just in case...
 Text/11d/text,(escribe su número en el papelito y se lo da),(writes her number on the scrap of paper and hands it to him)
 Text/11e/text,"(Leo levanta una ceja, pero no dice nada. Guarda el papel.)","(Leo raises an eyebrow, but says nothing. He puts the paper away.)"
 Choice/11f/text,No darle su número,Don't give him her number
@@ -459,7 +459,6 @@ Text/19e/text,...[pause=0.6] Tiene que estar cerca.,...[pause=0.6] It has to be 
 Text/19f/text,"(mira a su alrededor, abrumada) ...No es mi calle.","(looks around, overwhelmed) ...This isn't my street."
 Text/1a0/text,No reconozco nada...,I don't recognize anything...
 Text/1a1/text,¿Dónde estoy?,Where am I?
-Text/1a2/text,(Pausa),(Pause)
 Text/1a3/text,Tengo que buscar una tienda. Wilson me está esperando.,I have to find a store. Wilson is waiting for me.
 ,,
 Text/1a4/text,(se detiene frente al cajero),(stops in front of the ATM)
@@ -503,7 +502,6 @@ Text/1c3/text,Pero se rió conmigo. No de mí.,But she laughed with me. Not at m
 Text/1c4/text,(Se agacha despacio),(She crouches down slowly)
 Text/1c5/text,"Hola, gatito...","Hi, kitty..."
 Text/1c6/text,Tienes la misma cara que pone Wilson cuando quiere algo.,You have the same face Wilson makes when he wants something.
-Text/1c7/text,(Pausa),(Pause)
 Text/1c8/text,...Wilson.,...Wilson.
 Text/1c9/text,"Seguro que sigue en la puerta, esperándome.","He's probably still by the door, waiting for me."
 Text/1ca/text,(Se levanta rápido),(She gets up quickly)

@@ -1626,6 +1626,7 @@ y_sort_enabled = true
 [node name="SittingBoyNPC" parent="MiddleLayer/NPCS" unique_id=1283702522 instance=ExtResource("7_f8vot")]
 position = Vector2(396, 461)
 column_npc = 9
+sort_lower = 11
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/SittingBoyNPC" index="0" unique_id=2102186028]
@@ -1647,6 +1648,7 @@ position = Vector2(0, -19)
 [node name="SittingGirlNPC" parent="MiddleLayer/NPCS" unique_id=502725082 instance=ExtResource("7_f8vot")]
 position = Vector2(786, 587)
 column_npc = 11
+sort_lower = 11
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/SittingGirlNPC" index="0" unique_id=2102186028]

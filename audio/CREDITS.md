@@ -14,9 +14,9 @@ columna "Origen" (autor-título-id de Pixabay).
 | ambience/street.ogg | km007 — city-ambience-9271 | bucle |
 | ambience/leo_store.ogg | freesound_community — apartment-kitchen-ambience-19263 | 0:02–1:19 (nevera), bucle |
 | sfx/meow.ogg | dragon-studio — cute-cat-meow-472372 | sin el silencio inicial, volumen |
-| sfx/train_arrival.ogg | arunangshubanerjee — metro-train-arrival-at-platform-mind-the-gap-announcement-332673 | 0:03–0:14.5, sin el anuncio |
+| sfx/train_arrival.ogg | arunangshubanerjee — metro-train-arrival-at-platform-mind-the-gap-announcement-332673 | 0:03–0:14.5, sin el anuncio; se acerca de lejos (apagado y bajo, −17 dB) hasta la parada en 4 s, pico −6.5 dB |
 | sfx/train_departure.ogg | spinopel — a-subway-train-leaving-a-station-456315 | 0:05.5–0:24, fundido |
-| sfx/train_chime.ogg | freesound_community — subway-station-chime-100558 | volumen |
+| sfx/train_chime.ogg | freesound_community — subway-station-chime-100558 | volumen (−6 dB más en la ronda 2 del playtest) |
 | sfx/door_open.ogg | freesound_community — door-open-46756 | sin el silencio inicial |
 | sfx/shop_bell.ogg | universfield — clear-bell-chime-487898 | volumen |
 | sfx/ui_move.ogg | mr_berrydev — single-keypad-beep-433456 | volumen |

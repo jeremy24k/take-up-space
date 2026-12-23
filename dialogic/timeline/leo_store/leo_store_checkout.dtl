@@ -48,9 +48,9 @@ else:
 	alice: (vuelve a asentir) #id:f5
 	leo: Bueno, lo primero es lo primero. Déjame cobrarte el atún. #id:f6
 	[signal arg="leo_confidence:-1"]
+update leo (friendly)
 (Leo registra la compra con calma.) #id:f7
 alice: (saca las monedas de la cartera y las cuenta dos veces) #id:f8
-update leo (friendly)
 leo: Justo. Ni una moneda más. #id:f9
 alice: (guarda la lata en la mochila) #id:fa
 leo: Para volver... el metro de esta calle es de la línea que termina aquí, en la terminal. #id:fb
@@ -61,11 +61,10 @@ update leo (thinking)
 leo: Aunque... ¿sabes bien la dirección? Por si necesitas algo más exacto. #id:fe
 alice: Eh... es un edificio gris. Con un balcón pequeño. Hay un árbol enfrente... #id:ff
 alice: Y... ¿un gimnasio cerca? Creo. #id:901
-update leo (laughing)
+update leo (friendly)
 leo: (sonríe) ¿No sabes el nombre de tu calle? #id:100
 update alice (nervous)
 alice: (niega con la cabeza; quiere que se la trague la tierra) #id:101
-update leo (friendly)
 leo: Bueno, con el metro llegas igual. #id:102
 leave alice
 (La conversación se acaba. Pero algo en Alice no quiere irse todavía.) #id:103
@@ -80,9 +79,9 @@ if {anxiety_result} == "ask":
 	[signal arg="leo_knows_wilson"]
 	update leo (laughing)
 	leo: (se ríe) Buena excusa. Dame tu teléfono. #id:108
+	update leo (friendly)
 	alice: Lo perdí. En el metro. #id:109
 	(Leo ni se inmuta. Saca un bolígrafo y escribe en el dorso del ticket.) #id:10a
-	update leo (friendly)
 	leo: ¿Papel y bolígrafo te sirven? #id:10b
 	[signal arg="leo_took_initiative"]
 	[signal arg="leo_confidence:1"]
@@ -106,7 +105,7 @@ else:
 - Darle su número #id:115
 	alice: (arranca una esquina del ticket y le pide el bolígrafo) #id:116
 	if {GameManager.leo_alice_took_initiative}:
-		alice: Yo... tampoco tengo teléfono ahora. Pero si algún día... no sé. #id:117
+		alice: Ya sabes que ahora no tengo teléfono. Pero si algún día... no sé. #id:117
 		alice: (escribe su número en el papelito y se lo da) #id:118
 		(Leo mira el papel. Luego la mira a ella.) #id:119
 		join alice (relaxed) leftmost
@@ -116,7 +115,7 @@ else:
 		leave alice
 		[signal arg="leo_confidence:2"]
 	else:
-		alice: Yo... tampoco tengo teléfono ahora. Pero por si acaso... #id:11c
+		alice: Yo... perdí el teléfono en el metro. Pero por si acaso... #id:11c
 		alice: (escribe su número en el papelito y se lo da) #id:11d
 		(Leo levanta una ceja, pero no dice nada. Guarda el papel.) #id:11e
 		[signal arg="leo_confidence:1"]

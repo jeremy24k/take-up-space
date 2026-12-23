@@ -45,6 +45,9 @@ func _collect_item() -> void:
 func _board_train(player: Player) -> void:
 	# 1. Disable player movement
 	player.lock_control()
+	# She goes into the dark car, behind the train: no silhouette over it,
+	# nor left on the platform once the train drives off.
+	player.set_xray_active(false)
 
 	# Optional: Play walking animation towards the train
 	player.play_animation("walk_back")

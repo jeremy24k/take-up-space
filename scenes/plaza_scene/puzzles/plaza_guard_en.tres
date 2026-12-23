@@ -7,7 +7,7 @@ script = ExtResource("1_data")
 phrases = {
 "ask": PackedStringArray("Excuse me...", "this girl", "is lost.")
 }
-extra_words = PackedStringArray("sorry", "bother")
+extra_words = PackedStringArray("fountain", "bother")
 prompt = "How do I tell him?"
 time_limit = 25.0
 mistake_penalty = 2.0

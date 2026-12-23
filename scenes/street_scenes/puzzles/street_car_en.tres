@@ -8,7 +8,7 @@ phrases = {
 "explain": PackedStringArray("I was just...", "fixing", "my", "hair."),
 "sorry": PackedStringArray("Sorry,", "sorry.")
 }
-extra_words = PackedStringArray("looking", "car", "nothing", "steal")
+extra_words = PackedStringArray("mirror", "car", "nothing", "steal")
 prompt = "Do I explain what I was doing... or apologize and go?"
 time_limit = 15.0
 mistake_penalty = 2.0

@@ -4701,6 +4701,7 @@ position = Vector2(0, -16)
 
 [node name="BenchNewspaperNPC" parent="MiddleLayer/NPCS" unique_id=1302447711 instance=ExtResource("31_basenpc")]
 position = Vector2(928, 1065)
+sort_lower = 11
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/BenchNewspaperNPC" index="0" unique_id=2102186028]
@@ -4723,6 +4724,7 @@ position = Vector2(0, -16)
 [node name="BenchSittingNPC" parent="MiddleLayer/NPCS" unique_id=1302447712 instance=ExtResource("31_basenpc")]
 position = Vector2(140, 528)
 column_npc = 9
+sort_lower = 14
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/BenchSittingNPC" index="0" unique_id=2102186028]
@@ -4894,6 +4896,7 @@ texture = ExtResource("26_3ceu0")
 centered = false
 offset = Vector2(-5, -3)
 small = true
+feet_margin = 7
 
 [node name="CollisionShape2D" parent="MiddleLayer/NPCS/StreetCat" index="1" unique_id=1090796085]
 position = Vector2(0, -3)

@@ -1180,6 +1180,7 @@ offset = Vector2(-7, -3)
 [node name="ReadingSitDownNPC" parent="MiddleLayer/NPCS" unique_id=1356169838 instance=ExtResource("7_wgfvr")]
 position = Vector2(520, 683)
 column_npc = 1
+sort_lower = 11
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/ReadingSitDownNPC" index="0" unique_id=2102186028]
