@@ -10,7 +10,11 @@ enum State {
 }
 
 const SPEED: float = 100.0
-const INTERACTION_DISTANCE: float = 16.0
+## How far ahead of Alice the interaction detector (a 14x14 box in
+## player.tscn) sits. Playtest 2026-12-22: with 8x8 at 16 px she had to stand
+## at an exact spot; now it reaches from about 7 to 21 px ahead, 7 px to each
+## side. Neighbours never both answer: the closest one wins.
+const INTERACTION_DISTANCE: float = 14.0
 ## Max pixels Alice is slid sideways to get past the edge of an obstacle (a
 ## lamp post, the corner of a crosswalk) instead of stopping dead on it.
 const CORNER_CORRECTION: int = 8
@@ -62,6 +66,11 @@ var _switching_walk: bool = false
 var current_state: State = State.IDLE
 var last_direction: Vector2 = Vector2.DOWN # Face down by default while idle.
 var can_move: bool = true
+## Her silhouette (CharacterXray), once made, and whether it should be on.
+var _xray: CharacterXray
+var _xray_wanted: bool = true
+## The interactable Space would use now (see _update_target()).
+var _target: Area2D
 var is_control_locked: bool = false  # True while a scripted sequence owns the player.
 ## Walking speed multiplier, e.g. slower while Lía holds her sleeve.
 var speed_scale: float = 1.0
@@ -93,6 +102,7 @@ func _ready() -> void:
 ## Flip has no signal; it is set in _physics_process, before this runs.
 func _process(_delta: float) -> void:
 	_sync_outfit()
+	_update_target()
 
 # =========================
 # Main frame logic
@@ -256,9 +266,19 @@ func _sync_outfit() -> void:
 # X-ray silhouette
 # =========================
 func _make_xray() -> void:
-	var xray := CharacterXray.new()
-	add_child(xray)
-	xray.setup(self, player_animation, outfit_layers)
+	_xray = CharacterXray.new()
+	add_child(_xray)
+	_xray.setup(self, player_animation, outfit_layers)
+	_xray.active = _xray_wanted
+
+## Switches the silhouette off while a scripted move puts Alice behind the
+## art on purpose: walking down a stairwell, into a train, out through a
+## doorway. Otherwise it showed her floating over the dark opening, or left
+## behind on the platform while the train drove off (playtest 2026-12-22).
+func set_xray_active(on: bool) -> void:
+	_xray_wanted = on
+	if _xray:
+		_xray.active = on
 
 # =========================
 # Cutscene camera
@@ -298,6 +318,8 @@ const OFF_SCREEN_MARGIN := {"up": 4.0, "down": 34.0, "side": 14.0}
 ## where it was. Await it. She stays locked.
 func walk_off_screen(direction: Vector2) -> void:
 	lock_control()
+	# She leaves through the edge of the art (a stairwell, a doorway).
+	set_xray_active(false)
 	var camera := get_node_or_null("Camera2D") as Camera2D
 	var target := global_position + direction * 200.0
 	if camera:
@@ -327,11 +349,18 @@ func walk_in_from_off_screen(target: Vector2, direction: Vector2) -> void:
 	# clears, or the whole entrance happens unseen.
 	while FadeTransition.is_covering():
 		await get_tree().process_frame
+	set_xray_active(false)
 	await _walk_straight_to(target, direction)
+	set_xray_active(true)
 	if camera:
 		_release_camera(camera)
 	face_direction(direction)
 	unlock_control()
+
+## Walks Alice in a straight line to `target` (no physics, as in cutscenes),
+## with the walk cycle of `direction`. Await it. Lock her first.
+func walk_straight_to(target: Vector2, direction: Vector2) -> void:
+	await _walk_straight_to(target, direction)
 
 func _walk_straight_to(target: Vector2, direction: Vector2) -> void:
 	var suffix := get_direction_suffix(direction)
@@ -477,20 +506,41 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_try_to_interact()
 
+func _try_to_interact() -> void:
+	var target := _closest_area()
+	if target:
+		target.interact()
+
 ## When the detector touches more than one area (e.g. a shop window next to
 ## its door), the one closest to the detector wins.
-func _try_to_interact() -> void:
+func _closest_area() -> Area2D:
 	var closest: Area2D = null
 	var closest_distance := INF
 	for area in interaction_detector.get_overlapping_areas():
-		if not area.has_method("interact"):
+		if not area.has_method("interact") or not area.monitoring:
 			continue
 		var distance := interaction_detector.global_position.distance_to(_area_center(area))
 		if distance < closest_distance:
 			closest = area
 			closest_distance = distance
-	if closest:
-		closest.interact()
+	return closest
+
+## The area Space would use right now, told so it shows its prompt: only one
+## prompt at a time, always the one Space acts on, and none while Alice is
+## not in control (a conversation, a cutscene such as the train arriving).
+## Before, every area the detector touched showed its own prompt on enter.
+func _update_target() -> void:
+	var target: Area2D = null
+	var conversation := Dialogic.current_timeline != null and not ThoughtBox.is_showing()
+	if can_move and not conversation:
+		target = _closest_area()
+	if target == _target:
+		return
+	if is_instance_valid(_target) and _target.has_method("set_targeted"):
+		_target.set_targeted(false)
+	_target = target
+	if _target and _target.has_method("set_targeted"):
+		_target.set_targeted(true)
 
 ## Center of the area's first CollisionShape2D (areas often offset their shape).
 func _area_center(area: Area2D) -> Vector2:

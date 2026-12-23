@@ -106,6 +106,8 @@ func _on_timeline_started() -> void:
 		# A conversation never inherits the thought's auto-advance or juice.
 		_release_auto_advance()
 		_reset_cloud()
+		# Nor the bubbles of a thought it cut off before its cloud came in.
+		_fade_all_bubbles()
 		# Nor its style. Dialogic.start() only clears its state when no layout
 		# is active, so a conversation started over a thought (e.g. the train
 		# arriving while a remark is up) kept "Thought" as its base style and
@@ -289,7 +291,7 @@ func _enter_cloud(token: int) -> void:
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
 	_cloud_tween.tween_property(cloud, "scale", Vector2.ONE, ENTER_TIME) \
 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	await _cloud_tween.finished
+	await _tween_done(_cloud_tween)
 
 func _leave_cloud() -> void:
 	var cloud := _cloud()
@@ -300,7 +302,15 @@ func _leave_cloud() -> void:
 	_cloud_tween.tween_property(cloud, "modulate:a", 0.0, EXIT_TIME)
 	_cloud_tween.tween_property(cloud, "position", _cloud_base_position - Vector2(0, EXIT_DRIFT), EXIT_TIME) \
 		.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
-	await _cloud_tween.finished
+	await _tween_done(_cloud_tween)
+
+## Waits for a cloud tween to end, killed or not. A conversation starting
+## mid-entry kills it (_reset_cloud), and a killed tween never emits
+## `finished`: awaiting that left say() hanging forever and its bubbles stuck
+## on screen, even in the next scene (playtest 2026-12-22, Leo's shelves).
+func _tween_done(tween: Tween) -> void:
+	while tween and tween.is_valid() and tween.is_running():
+		await get_tree().process_frame
 
 ## Both styles share one layout: whatever the tweens changed must be back to
 ## normal before the dialogue box shows again.
@@ -361,6 +371,14 @@ func _rise_bubbles() -> Array[Node2D]:
 		bubbles.append(bubble)
 		await get_tree().create_timer(BUBBLE_STAGGER).timeout
 	return bubbles
+
+## Every bubble still on screen, whichever thought it belongs to.
+func _fade_all_bubbles() -> void:
+	var bubbles: Array[Node2D] = []
+	for child in _bubble_layer.get_children():
+		if child is ThoughtBubble and not child.is_queued_for_deletion():
+			bubbles.append(child)
+	_fade_bubbles(bubbles)
 
 func _fade_bubbles(bubbles: Array[Node2D]) -> void:
 	for bubble in bubbles:

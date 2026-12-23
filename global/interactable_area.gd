@@ -10,6 +10,11 @@ extends Area2D
 @onready var label: Label = $Label              # Unified label name
 
 var _interaction_enabled: bool = true
+## Set by the Player: this is the area Space would use now (the closest one
+## its detector touches, with Alice in control). Only then the prompt shows.
+var _targeted: bool = false
+## A Dialogic timeline (conversation or thought) is on: no prompt over it.
+var _dialogue_on: bool = false
 
 # Emitted every time the player interacts with this area.
 signal interacted
@@ -30,39 +35,38 @@ func _ready() -> void:
 # =========================
 # Prompt visibility
 # =========================
-## Only Alice's InteractionDetector counts. Other areas on layer 4 (e.g. a
-## pedestrian's talk area walking past) must not show or hide this prompt.
-func _is_player_detector(area: Area2D) -> bool:
-	return area.get_parent() is Player
+## Entering and leaving no longer show the prompt: the Player picks one
+## target and calls set_targeted() (two neighbours both showed theirs).
+## Kept as hooks for subclasses.
+func _on_area_entered(_area: Area2D) -> void:
+	pass
 
-func _on_area_entered(area: Area2D) -> void:
-	if not _interaction_enabled or not _is_player_detector(area):
+func _on_area_exited(_area: Area2D) -> void:
+	pass
+
+## Called by the Player when this becomes, or stops being, the area Space
+## would use.
+func set_targeted(on: bool) -> void:
+	_targeted = on
+	_refresh_prompt()
+
+func _refresh_prompt() -> void:
+	if not label:
 		return
-
-	update_label_text()  # Calls child version if it exists
-	if label and Dialogic.current_timeline == null:
-		label.show()
-
-func _on_area_exited(area: Area2D) -> void:
-	if not _interaction_enabled or not _is_player_detector(area):
-		return
-
-	if label:
-		label.hide()
+	var show_it := _targeted and _interaction_enabled and monitoring and not _dialogue_on
+	if show_it:
+		update_label_text()  # Calls child version if it exists
+	label.visible = show_it
 
 func _on_dialogue_started() -> void:
+	_dialogue_on = true
 	if label:
 		label.hide()
 
-## Brings the prompt back if Alice is still standing at this area.
+## Brings the prompt back if this is still the area Alice would use.
 func _on_dialogue_ended() -> void:
-	if not label or not _interaction_enabled or not monitoring:
-		return
-	for area in get_overlapping_areas():
-		if _is_player_detector(area):
-			update_label_text()
-			label.show()
-			return
+	_dialogue_on = false
+	_refresh_prompt()
 
 # =========================
 # Virtual methods (to override in child classes)

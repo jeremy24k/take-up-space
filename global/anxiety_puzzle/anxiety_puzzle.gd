@@ -13,8 +13,21 @@ const FONT := preload("res://fonts/m3x6.ttf")
 ## Screen area the words float in: below the prompt, above the sentence line.
 const CLOUD_RECT := Rect2(120, 100, 1040, 340)
 ## Minimum empty space around each word when scattering them.
-const WORD_GAP: float = 16.0
-const PLACEMENT_TRIES: int = 80
+## The words fall into random cells of an invisible grid, so the arrows have
+## an order underneath while the cloud still looks like a mess (playtest
+## 2026-12-22: with free placement "right" could jump to a word in another
+## row). A long word takes several cells in a row. More cells than words, so
+## there are always empty gaps.
+const GRID_COLUMNS: int = 12
+const GRID_ROWS: int = 4
+## Least space between two words, from edge to edge: in a row each word's
+## cells hold it plus half of this on each side; between rows the small step
+## up or down (ROW_WOBBLE) never leaves less than MIN_ROW_GAP.
+const WORD_MARGIN: float = 32.0
+const MIN_ROW_GAP: float = 20.0
+## How far a word may sit above or below the middle of its row, as a share of
+## what MIN_ROW_GAP leaves free, so it doesn't read as a table.
+const ROW_WOBBLE: float = 1.0
 const FADE_TIME: float = 0.35
 ## Holding Space must not pick several words in a row.
 const PICK_COOLDOWN: float = 0.2
@@ -98,7 +111,6 @@ const TIME_OUT_SINK: float = 24.0
 const OPEN_GRACE: float = 0.5
 ## Arrow navigation: how much a word off to the side counts against it
 ## compared with one straight ahead.
-const NAV_SIDE_WEIGHT: float = 2.0
 
 @onready var root: Control = $Root
 @onready var vignette: ColorRect = $Root/Vignette
@@ -118,6 +130,20 @@ var _breathing: AudioStreamPlayer
 ## Distractor words that can change into another thought. Answer words and
 ## "(...)" never change, so the puzzle always stays solvable.
 var _swappable: Array[ThoughtWord] = []
+## The rows, top to bottom (one per grid row). Picked words stay in their
+## row (hidden), so their cells stay taken.
+var _rows: Array = []
+## Which word holds each cell (_grid[row][column]), and the cells of each
+## word: [row, first column, cell count].
+var _grid: Array = []
+var _cells_of: Dictionary = {}
+## Words that found no free cells with their margin (should never happen:
+## the playtest check counts it).
+var _unplaced: int = 0
+## The last arrow move, so the opposite arrow goes straight back.
+var _came_from: ThoughtWord
+var _came_to: ThoughtWord
+var _came_direction := Vector2.ZERO
 var _swap_timer: float = 0.0
 var _beat_phase: float = 0.0
 var _center_line: Label
@@ -209,62 +235,97 @@ func _spawn_words() -> void:
 	_swap_timer = _next_swap_delay()
 	_scatter_words()
 
-## Places every word at a random free spot of the cloud and selects the
-## first one in reading order, so an arrow or Space always does something.
+## Drops every word into random free cells of the grid and selects the first
+## one, so an arrow or Space always does something. Also after a stumble,
+## with a new layout.
 func _scatter_words() -> void:
 	_words.shuffle()
-	var taken: Array[Rect2] = []
-	for word in _words:
+	_grid = []
+	for r in GRID_ROWS:
+		var row: Array = []
+		row.resize(GRID_COLUMNS)
+		_grid.append(row)
+	_cells_of.clear()
+	_unplaced = 0
+	# The widest first, while the grid is still empty enough to take them.
+	var by_width := _words.duplicate()
+	for word in by_width:
 		word.show()
 		word.modulate.a = 1.0
-		_place_word(word, taken)
-		taken.append(Rect2(word.base_position, word.size))
+		word.reset_size()
+	by_width.sort_custom(func(a: ThoughtWord, b: ThoughtWord) -> bool: return a.size.x > b.size.x)
+	for word in by_width:
+		if not _drop_in_free_cells(word):
+			_unplaced += 1
+			push_warning("AnxietyPuzzle: no free cells for '%s'" % word.text)
+	_rebuild_rows()
+	_came_to = null
 	_focus_first_word()
 
-## Moves one word to a random spot of the cloud that none of the taken rects
-## covers. If the cloud is too crowded for that, it takes the spot that
-## overlaps the least: before, it kept the last spot tried, and a swapped
-## thought could land right on top of another word.
-func _place_word(word: ThoughtWord, taken: Array[Rect2]) -> void:
-	word.reset_size()
-	var area := Rect2(CLOUD_RECT.position, CLOUD_RECT.size - word.size)
-	var best_spot := area.position
-	var best_score := INF
-	for attempt in PLACEMENT_TRIES:
-		var spot := (area.position + Vector2(randf() * area.size.x, randf() * area.size.y)).round()
-		var score := _overlap_score(Rect2(spot, word.size), taken)
-		if score < best_score:
-			best_score = score
-			best_spot = spot
-			if score == 0.0:
-				break
-	# Random tries can miss the one free gap of a crowded cloud: sweep it all.
-	if best_score > 0.0:
-		var step := WORD_GAP / 2.0
-		var y := area.position.y
-		while y <= area.end.y and best_score > 0.0:
-			var x := area.position.x
-			while x <= area.end.x:
-				var score := _overlap_score(Rect2(Vector2(x, y), word.size), taken)
-				if score < best_score:
-					best_score = score
-					best_spot = Vector2(x, y)
-					if score == 0.0:
-						break
-				x += step
-			y += step
-	word.base_position = best_spot
-	word.position = best_spot
+func _cell_size() -> Vector2:
+	return Vector2(CLOUD_RECT.size.x / GRID_COLUMNS, CLOUD_RECT.size.y / GRID_ROWS)
 
-## How badly a word placed at rect would collide with the taken rects. Text
-## on top of text is far worse than words only closer than WORD_GAP.
-func _overlap_score(rect: Rect2, taken: Array[Rect2]) -> float:
-	var padded := rect.grow(WORD_GAP)
-	var score := 0.0
-	for other in taken:
-		score += other.intersection(rect).get_area() * 1000.0
-		score += other.intersection(padded).get_area()
-	return score
+## Cells a word needs in a row: itself plus half the margin on each side.
+func _cells_needed(word: ThoughtWord) -> int:
+	return ceili((word.size.x + WORD_MARGIN) / _cell_size().x)
+
+## Puts a word in a random run of free cells of one row (somewhere inside
+## the run, a little up or down), and takes those cells. False if no row
+## has a free run long enough.
+func _drop_in_free_cells(word: ThoughtWord) -> bool:
+	var need := _cells_needed(word)
+	var runs: Array = []
+	for r in GRID_ROWS:
+		for c in GRID_COLUMNS - need + 1:
+			var free := true
+			for k in need:
+				if _grid[r][c + k] != null:
+					free = false
+					break
+			if free:
+				runs.append(Vector2i(r, c))
+	if runs.is_empty():
+		return false
+	var run: Vector2i = runs.pick_random()
+	var cell := _cell_size()
+	var slack := need * cell.x - word.size.x - WORD_MARGIN
+	var x := CLOUD_RECT.position.x + run.y * cell.x + WORD_MARGIN / 2.0 + randf() * slack
+	var room := maxf(cell.y - word.size.y - MIN_ROW_GAP, 0.0)
+	var y := CLOUD_RECT.position.y + run.x * cell.y + (cell.y - word.size.y) / 2.0 \
+			+ randf_range(-1.0, 1.0) * room / 2.0 * ROW_WOBBLE
+	word.base_position = Vector2(x, y).round()
+	word.position = word.base_position
+	for k in need:
+		_grid[run.x][run.y + k] = word
+	_cells_of[word] = [run.x, run.y, need]
+	return true
+
+func _free_cells_of(word: ThoughtWord) -> void:
+	if not _cells_of.has(word):
+		return
+	var cells: Array = _cells_of[word]
+	for k in cells[2]:
+		_grid[cells[0]][cells[1] + k] = null
+	_cells_of.erase(word)
+
+func _rebuild_rows() -> void:
+	_rows = []
+	for r in GRID_ROWS:
+		_rows.append([])
+	for word in _cells_of:
+		_rows[_cells_of[word][0]].append(word)
+
+func _row_of(word: ThoughtWord) -> int:
+	return _cells_of[word][0] if _cells_of.has(word) else -1
+
+## The words of a row still on screen, left to right.
+func _shown_in_row(r: int) -> Array:
+	var shown: Array = _rows[r].filter(func(word: ThoughtWord) -> bool: return word.visible)
+	shown.sort_custom(func(a: ThoughtWord, b: ThoughtWord) -> bool: return a.base_position.x < b.base_position.x)
+	return shown
+
+func _center_x(word: ThoughtWord) -> float:
+	return word.base_position.x + word.size.x / 2.0
 
 func _intrusive_thoughts() -> Array[String]:
 	var thoughts: Array[String] = []
@@ -304,64 +365,103 @@ func _swap_one_thought() -> void:
 	if pool.is_empty():
 		return
 	var slipping: ThoughtWord = candidates.pick_random()
-	var new_text: String = pool[randi() % pool.size()]
 	var tween := slipping.create_tween()
 	tween.tween_property(slipping, "modulate:a", 0.0, SWAP_FADE)
-	tween.tween_callback(_replace_thought.bind(slipping, new_text))
+	tween.tween_callback(_replace_thought.bind(slipping, pool))
 	tween.tween_property(slipping, "modulate:a", 1.0, SWAP_FADE)
 
-func _replace_thought(word: ThoughtWord, new_text: String) -> void:
+## The new thought lands in free cells where it fits with its margin, so no
+## other word moves and the focus stays put. One of the pool's texts that
+## fits somewhere; if none does, the old one comes back where it was.
+func _replace_thought(word: ThoughtWord, pool: PackedStringArray) -> void:
 	# Picked (hidden) while fading out: the next scatter brings it back as is.
 	if _done or not word.visible:
 		return
-	word.text = new_text
-	var taken: Array[Rect2] = []
-	for other in _words:
-		if other != word and other.visible:
-			taken.append(Rect2(other.base_position, other.size))
-	_place_word(word, taken)
+	var old_text := word.text
+	var old_cells: Array = _cells_of.get(word, [])
+	var old_position := word.base_position
+	_free_cells_of(word)
+	var texts := Array(pool)
+	texts.shuffle()
+	var placed := false
+	for text in texts:
+		word.text = text
+		word.reset_size()
+		if _drop_in_free_cells(word):
+			placed = true
+			break
+	if not placed:
+		word.text = old_text
+		word.reset_size()
+		word.base_position = old_position
+		if not old_cells.is_empty():
+			for k in old_cells[2]:
+				_grid[old_cells[0]][old_cells[1] + k] = word
+			_cells_of[word] = old_cells
+	_rebuild_rows()
 
-## The visible word closest to the top-left corner (reading order). Never
-## "(...)" unless it is the only one left: that one ends the puzzle.
+## The first word of the top row still holding any. Never "(...)" unless it
+## is the only one left: that one ends the puzzle.
 func _focus_first_word() -> void:
-	var best: ThoughtWord = null
+	for r in _rows.size():
+		for word in _shown_in_row(r):
+			if word.text != SILENCE_WORD:
+				word.grab_focus()
+				return
 	for word in _words:
-		if not word.visible or (word.text == SILENCE_WORD and best != null):
-			continue
-		if best == null or best.text == SILENCE_WORD or _reading_order(word) < _reading_order(best):
-			best = word
-	if best:
-		best.grab_focus()
+		if word.visible:
+			word.grab_focus()
+			return
 
-## Rows of about one word height, then left to right.
-func _reading_order(word: ThoughtWord) -> float:
-	return roundf(word.base_position.y / word.size.y) * 100000.0 + word.base_position.x
-
-func _word_center(word: ThoughtWord) -> Vector2:
-	return word.base_position + word.size / 2.0
-
-## The word an arrow leads to from the focused one: the closest one in that
-## direction, preferring the ones straight ahead over the ones off to the
-## side. Godot's own focus search jumped to unexpected words.
+## Where an arrow leads (playtest 2026-12-22: free placement made it a
+## guess). Left and right walk the word's own row. Up and down go to the next
+## row in that direction that still has words, to the one nearest across.
+## The opposite of the last arrow goes straight back to the word it came
+## from, if it is still there. Nothing at the end of a row or the top/bottom
+## row: the focus stays.
 func _word_towards(from: ThoughtWord, direction: Vector2) -> ThoughtWord:
-	var origin := _word_center(from)
-	# Up or down means another row: a word only a few pixels higher is on the
-	# same line and belongs to left/right.
-	var min_ahead := from.size.y * 0.5 if direction.y != 0.0 else 1.0
+	if from == _came_to and direction == -_came_direction \
+			and is_instance_valid(_came_from) and _came_from.visible:
+		return _came_from
+	var r := _row_of(from)
+	if direction.x != 0.0:
+		var row := _shown_in_row(r)
+		var k := row.find(from) + int(direction.x)
+		return row[k] if k >= 0 and k < row.size() else null
+	var step := int(direction.y)
+	var next_row := r + step
+	while next_row >= 0 and next_row < _rows.size():
+		var nearest := _nearest_across(_shown_in_row(next_row), _center_x(from), false)
+		if nearest:
+			return nearest
+		next_row += step
+	return null
+
+func _nearest_across(words: Array, x: float, skip_silence: bool) -> ThoughtWord:
 	var best: ThoughtWord = null
-	var best_score := INF
-	for word in _words:
-		if word == from or not word.visible:
+	for word in words:
+		if skip_silence and word.text == SILENCE_WORD:
 			continue
-		var to_word := _word_center(word) - origin
-		var ahead := to_word.dot(direction)
-		if ahead < min_ahead:
-			continue
-		var score := ahead + absf(to_word.cross(direction)) * NAV_SIDE_WEIGHT
-		if score < best_score:
-			best_score = score
+		if best == null or absf(_center_x(word) - x) < absf(_center_x(best) - x):
 			best = word
 	return best
+
+## After a pick, the nearest word to the one just picked, so the cursor stays
+## where the player was looking: in its row if any is left there, else in the
+## closest row with words (below first when two are as close). "(...)" only
+## if it is the last one.
+func _focus_after_pick(picked: ThoughtWord) -> void:
+	var r := _row_of(picked)
+	var x := _center_x(picked)
+	for distance in _rows.size():
+		for candidate_row in [r + distance, r - distance]:
+			if candidate_row < 0 or candidate_row >= _rows.size():
+				continue
+			var nearest := _nearest_across(_shown_in_row(candidate_row), x, true)
+			if nearest:
+				nearest.grab_focus()
+				return
+	_focus_first_word()
 
 func _focused_word() -> ThoughtWord:
 	for word in _words:
@@ -383,7 +483,8 @@ func _on_word_pressed(word: ThoughtWord) -> void:
 	_picked.append(word.text)
 	word.hide()
 	sentence_line.add_child(_make_sentence_word(word.text))
-	_focus_first_word()
+	_came_to = null
+	_focus_after_pick(word)
 
 	var answer := _matching_answer()
 	if answer == "":
@@ -515,8 +616,12 @@ func _input(event: InputEvent) -> void:
 		if current == null:
 			_focus_first_word()
 			return
-		var next := _word_towards(current, _arrow_direction(action))
+		var direction := _arrow_direction(action)
+		var next := _word_towards(current, direction)
 		if next:
+			_came_from = current
+			_came_to = next
+			_came_direction = direction
 			next.grab_focus()
 		return
 

@@ -8,7 +8,7 @@ script = ExtResource("1_data")
 phrases = {
 "ask": PackedStringArray("Disculpe...", "esta niña", "se perdió.")
 }
-extra_words = PackedStringArray("perdón", "molestar")
+extra_words = PackedStringArray("fuente", "molestar")
 prompt = "¿Cómo se lo digo?"
 time_limit = 25.0
 mistake_penalty = 2.0

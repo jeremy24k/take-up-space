@@ -238,6 +238,15 @@ El juego tiene **dos lenguajes visuales**, los dos con Dialogic:
   (0,06 s) en el camino de la cabeza de Alice a la nube (al 16 %, 36 % y
   62 %). Se desvanecen cuando la nube terminó de entrar. Se dibujan en una
   `CanvasLayer` propia de `ThoughtBox` (clase interna `ThoughtBubble`).
+  **Burbujas pegadas** (playtest 2026-12-22, reproducido en tiempo real): si
+  una conversación empezaba mientras la nube aún entraba (Espacio en un
+  estante de Leo justo tras un pensamiento, ~0,25–0,35 s), `_reset_cloud`
+  mataba el tween de entrada, y un tween matado nunca emite `finished`:
+  `say()` se quedaba esperando para siempre y las 3 burbujas quedaban fijas en
+  pantalla, incluso en la escena siguiente (la capa es del autoload). Ahora
+  las esperas usan `_tween_done()` (espera mientras el tween siga vivo) y al
+  empezar una conversación se desvanecen todas las burbujas que queden
+  (`_fade_all_bubbles`).
 - **Entrada con escala y deriva:** la nube (el nodo `Sizer` de la capa de
   texto) entra desde 0,92 de escala, 4 px más abajo y transparente, en 0,22 s
   con *ease out back*. Sube flotando, al revés que la caja de abajo, que
@@ -332,6 +341,26 @@ crea un `CharacterXray` (sección 5) al empezar cada escena. En todo el juego,
 cuando algo alto la tapa, se ve su silueta lila justo en la parte tapada.
 (Sustituye a `set_silhouette` y `SilhouetteZone`, que solo servían en la
 torre de cristal.)
+`set_xray_active(on)` la apaga mientras un movimiento guionizado la mete
+detrás del arte a propósito (playtest 2026-12-22): al subir al tren
+(`train_door_area.gd`; antes su silueta se quedaba en el andén mientras el tren
+se iba), al bajar una escalera (`stairs.gd`; se vuelve a encender solo si la
+escalera no cambia de escena) y al salir andando de pantalla
+(`walk_off_screen`, p. ej. las escaleras de la estación desconocida, donde
+flotaba sobre el hueco negro). `walk_in_from_off_screen` la apaga mientras
+entra. Cada escena nueva crea un Player nuevo, con la silueta encendida.
+
+**Interacción: un solo objetivo** (playtest 2026-12-22): el
+`InteractionDetector` es un cuadrado de 14×14 a 14 px delante de Alice (antes
+8×8 a 16 px): alcanza de ~7 a ~21 px delante y 7 px a cada lado, porque había
+que ponerse en un punto exacto (mochila, señor del maletín, músico). Cada
+frame, `_update_target()` elige el área que usaría Espacio (la más cercana al
+detector, con `monitoring`) y le llama `set_targeted(true)`; solo esa muestra
+su cartel. Sin control (`can_move` falso) o con una conversación abierta no
+hay objetivo ni cartel. Antes cada área mostraba su cartel al entrar el
+detector: dos vecinas lo mostraban a la vez, salía «[Espacio]» durante la
+llegada del tren y el asiento del vagón podía no mostrarlo aunque Espacio
+funcionara.
 
 **Sprite por capas (2026-10-25).** Alice se dibuja desde un solo archivo,
 `player/alice.aseprite`, con cinco capas: `body` (Alice descalza), `backpack`,
@@ -384,7 +413,10 @@ que genera un `.ase_layer` por capa en `player/alice_layers/`, cada uno un
 ## 5. Piezas reutilizables (`global/`)
 
 ### `InteractableArea` — la base de todo
-`Area2D` en la **capa/máscara 4**, con un `Label` que aparece al acercarse.
+`Area2D` en la **capa/máscara 4**, con un `Label` que aparece cuando es el
+objetivo de Alice: el Player le llama `set_targeted()` (sección 4,
+«Interacción: un solo objetivo»), y no se muestra durante un diálogo.
+`_on_area_entered`/`_on_area_exited` ya no muestran nada; quedan como ganchos.
 
 ```gdscript
 @export timeline_name   # si tiene valor, interactuar lanza ese diálogo
@@ -432,13 +464,31 @@ nombre en la `SceneTransitionArea`, y que la escena destino llame a
 
 ### `PassageArea` (`global/passage_area.gd` + `.tscn`)
 Paso sin arte entre dos habitaciones de la misma escena (2026-11-14). Al
-pisarla (cuerpo de Alice, `collision_mask = 2`) funde a negro un momento
-(`fade_time`, 0,2 s), pone a Alice en `exit_point` (un `Marker2D`) mirando a
-`exit_facing` y le devuelve el control. Va una en cada extremo, y el
-`exit_point` de cada una tiene que quedar fuera del área de la otra. Uso: la
-puerta del salón al baño del piso (`BathroomPassage` en `apartment.tscn`):
-el pasillo entre las dos habitaciones está tapado por baldosas negras de
-`SuperiorLayer` y Alice desaparecía unos 60 px.
+pisarla (cuerpo de Alice, `collision_mask = 2`) Alice sigue andando hacia el
+hueco mientras se oscurece (`fade_time`, 0,35 s; como mucho `walk_distance`,
+28 px, y menos si anda más despacio, para acabar antes del negro), aparece
+`walk_distance` antes de `exit_point` (un `Marker2D`) y sale andando hasta él
+mientras aclara (`exit_facing`, que también es el sentido de entrada en la
+otra punta). Así se lee como cruzar una puerta; antes era un corte de 0,2 s
+con un salto de 70–106 px que parecía un teletransporte (playtest
+2026-12-23). Mientras Alice está bloqueada no se dispara, porque al salir por
+una punta cruza el área de la otra. Va una en cada extremo, y el `exit_point`
+de cada una tiene que quedar fuera del área de la otra.
+
+**Sin uso desde el 2026-12-23.** Se usaba en la puerta del salón al baño del
+piso (`BathroomPassage` en `apartment.tscn`), porque el hueco entre las dos
+habitaciones es una franja de baldosas negras de `SuperiorLayer`. El usuario
+prefirió que Alice entre y salga andando, igual que del dormitorio al salón,
+así que se quitó `BathroomPassage` y el baño quedó como estaba antes del
+2026-11-14, idéntico al paso del dormitorio: suelo pintado en `InferiorLayer`
+bajo la franja negra (cerámica en la columna 32, madera en la 25 del
+dormitorio), la franja en `SuperiorLayer` (z 1) que tapa a Alice al cruzar,
+la puerta animada (`BathroomDoor`, `basic_door.tscn`) en la pared del salón y
+las colisiones de `ColisonesDual` dejando libre solo esa columna (al cruzar,
+Alice no se sale de x 1032–1047). Mientras cruza la franja se ve su silueta
+lila, igual que en el dormitorio. Wilson la sigue dentro del baño con su
+navegación normal y llega a la despedida después. La pieza se conserva por si
+otra escena la necesita.
 
 ### `CharacterXray` (`global/character_xray.gd`) — silueta tipo Diablo
 (2026-11-15; sustituye a `SilhouetteZone`, que solo servía detrás de la
@@ -690,6 +740,12 @@ periódico (`NewspaperReader`) tienen `sort_lower = 11`: raíz a y=502, punto
 de orden a 522, por delante de la banca (512) y del seto (520). Antes se hacía
 con un override de `position`/`offset` en el `Sprite2D` hijo, pero el editor
 lo borró al guardar la plaza y los dos quedaron detrás de la banca.
+Fuera de la plaza (2026-12-23, playtest «se ven por debajo del banco»), medido
+quitando el sprite y contando cuánto se ve con cada valor: `sort_lower = 11`
+en `ReadingSitDownNPC` (`metro_stations`), `SittingBoyNPC` y `SittingGirlNPC`
+(`unknown_station`) y `BenchNewspaperNPC` (calle; con 8 ya bastaba), y `14` en
+`BenchSittingNPC` (calle, banco de lado: hasta 13 lo tapa). La abuela de la
+parada (`BusStopGrandmaNPC`) y los del vagón no lo necesitan.
 
 ### `RemarkInteractable` (`global/remark_interactable.tscn`)
 Para lo que **parece interactivo pero tiene poco que contar**: NPCs
@@ -821,7 +877,9 @@ respuesta eligiendo palabras desordenadas antes de quedarse en blanco.
 - **Pensamientos que cambian** (feedback de un comentario en YouTube): en los
   puzzles reales (no en el espejo), cada 1,4–3,2 s (más rápido cuanto menos
   tiempo queda, con un margen al azar para que no tenga ritmo) un distractor
-  se desvanece y vuelve en otro sitio como otro pensamiento. Solo cambian los
+  se desvanece y vuelve como otro pensamiento en casillas libres donde quepa
+  con su margen (desde 2026-12-23; si ningún texto cabe, vuelve el mismo donde
+  estaba). Ninguna otra palabra se mueve y el foco no cambia. Solo cambian los
   distractores: las palabras de las respuestas y "(...)" nunca cambian, así
   que el puzzle siempre se puede resolver. La palabra con el foco tampoco
   cambia (es la que Alice está agarrando). Los pensamientos salen de los
@@ -830,13 +888,25 @@ respuesta eligiendo palabras desordenadas antes de quedarse en blanco.
   pasan por `tr()` y están traducidos en `game_text.csv`. Uno de ellos ya
   está en la nube al abrir (`INTRUSIVE_AT_START`). Elegir uno es un error
   como cualquier distractor.
-- **Dónde cae cada palabra** (`_place_word`): prueba 80 sitios al azar y se
-  queda con el primero que no toca a ninguna otra palabra (con `WORD_GAP` de
-  margen). Si no encuentra ninguno, barre toda la nube en una rejilla y elige
-  el sitio que menos se solapa (`_overlap_score`: que se pisen las letras
-  pesa mucho más que estar demasiado cerca). Antes se quedaba con el último
-  sitio que había probado, y con la nube llena un pensamiento que cambiaba
-  podía caer encima de otra palabra (pasaba en ~1 de cada 10 cambios).
+- **Dónde cae cada palabra: cuadrícula invisible** (2026-12-23, decisión del
+  usuario tras el playtest; antes `_place_word` las tiraba en sitios libres al
+  azar y las flechas no tenían orden: desde «metro», derecha iba a «mañana»,
+  más arriba, y no a «número?», en su fila). La nube es una cuadrícula de
+  `GRID_COLUMNS` × `GRID_ROWS` (12 × 4, casillas de ~87 × 85 px).
+  `_scatter_words` coloca primero las palabras más anchas: cada una ocupa
+  tantas casillas seguidas de una fila como necesite para su anchura más
+  `WORD_MARGIN` (32 px, medio a cada lado), en un tramo libre al azar
+  (`_drop_in_free_cells`), con un sitio al azar dentro del tramo y un pequeño
+  desnivel vertical que nunca deja menos de `MIN_ROW_GAP` (20 px) entre filas.
+  Así el margen se cuenta desde el borde de la palabra y nunca quedan dos
+  pegadas. Siempre sobran casillas vacías (el puzzle más cargado, `plaza_lia`,
+  usa como mucho 36 de 48). `_grid` dice qué palabra tiene cada casilla y
+  `_cells_of` las casillas de cada palabra. Comprobado en los 24 puzzles
+  (español e inglés), 200 colocaciones cada uno más 20 cambios de pensamiento
+  cada 10: hueco mínimo 32 px en horizontal y 20 px en vertical, ninguna
+  palabra sin sitio ni fuera de la nube, y desde cualquier palabra se llega a
+  todas con las flechas. Tras un error se vuelve a colocar todo. Si una
+  palabra no encontrara sitio, `_unplaced` lo cuenta y sale un aviso.
 - **Aviso sin distractores:** si un puzzle real llega sin `extra_words`,
   `run()` lo avisa con `push_warning`. El editor se los borró más de una vez
   (la última, en el commit del espejo).
@@ -871,19 +941,25 @@ respuesta eligiendo palabras desordenadas antes de quedarse en blanco.
   el último (`_stumble_token`). **Solo cuando se acaba el tiempo** sale la
   frase grande en el centro (`_show_center_line`, 72 px).
 - **Al abrir ya hay una palabra elegida** (2026-11-14, playtest: "al empezar
-  no hay ninguna palabra seleccionada"): la primera en orden de lectura
-  (arriba a la izquierda, por filas de una palabra de alto), nunca "(...)"
-  (`_focus_first_word`). Lo mismo tras elegir una palabra o tras un error.
+  no hay ninguna palabra seleccionada"): la primera de la fila de arriba,
+  nunca "(...)" (`_focus_first_word`). Lo mismo tras un error. Tras elegir una
+  palabra, el foco pasa a la más cercana a la elegida (`_focus_after_pick`):
+  en su fila si queda alguna, si no en la fila con palabras más cercana
+  (abajo primero si empatan); "(...)" solo si es la última.
   Para que el Espacio de cerrar el diálogo anterior no la diga sin querer,
   Espacio no hace nada los primeros `OPEN_GRACE` (0,5 s) tras el fundido.
   Antes no había foco hasta la primera flecha.
-- **Flechas predecibles** (2026-11-14): la navegación de foco de Godot
-  saltaba a palabras inesperadas. `_input` intercepta las flechas antes que la
-  GUI y `_word_towards` elige la palabra más cercana en esa dirección:
-  puntuación = distancia hacia delante + distancia de lado × `NAV_SIDE_WEIGHT`
-  (2), así gana la que está más alineada. Arriba/abajo exige al menos media
-  palabra de altura de diferencia (una palabra unos píxeles más alta está en
-  la misma fila). Si no hay ninguna en esa dirección, el foco no se mueve.
+- **Flechas predecibles** (2026-12-22): `_input` intercepta las flechas antes
+  que la GUI (la navegación de foco de Godot saltaba a palabras inesperadas)
+  y `_word_towards` decide con la cuadrícula: izquierda/derecha recorren
+  **solo su fila**;
+  arriba/abajo van a la siguiente fila con palabras en esa dirección, a la más
+  cercana en horizontal. La flecha contraria a la última vuelve a la palabra
+  de la que venías si sigue ahí (`_came_from`/`_came_to`). Al final de una
+  fila, o arriba del todo y abajo del todo, el foco no se mueve. Todo usa
+  `base_position`, así que el balanceo y el temblor no cambian la elección.
+  (Antes, una puntuación por distancia en cualquier dirección, primero entre
+  centros y luego entre bordes, que seguía eligiendo palabras de otra fila.)
 - **El tiempo se nota sin reloj** (2026-11-14): además de la viñeta que se
   cierra y los pensamientos que cambian más rápido, la viñeta **late** como
   un corazón (doble golpe, `_heartbeat_pulse`): de 1 a 2,1 latidos por
@@ -2531,6 +2607,17 @@ copia de `_play_departure_sound()`.
 
 ## 14. Cosas pendientes / a vigilar
 
+- **Niño del globo (2026-12-23, arte):** en `npcs_sprite_sheet.aseprite` la
+  columna 19 (el niño del globo, `NormalGuyNPC` de `unknown_station`) tiene
+  vacío el primer fotograma de su animación (fila 0, píxeles x 608–639,
+  y 0–31): cada tres pasos el cuerpo desaparece y solo queda la sombra
+  (`CharacterShadow` se dibuja siempre). Lo arregla Arte rellenando ese
+  fotograma; no se tocó en código.
+- **Sombra del gato de la calle (2026-12-23, arreglado):** el arte de
+  `street_cat.aseprite` deja 7 filas vacías bajo las patas y
+  `CharacterShadow` supone 2 (`feet_margin`), así que la sombra quedaba ~5 px
+  por debajo. Su `Shadow` en `street_zone_1.tscn` tiene ahora
+  `feet_margin = 7` (comprobado andando y quieto). La de Wilson no cambia.
 - **Feedback de jugadores para el Rompecabezas de la Ansiedad (pendiente, 4 nov 2026).**
   Viene de un comentario de @ryux0000 en un vídeo de YouTube:
   *"You should probably have those thoughts literally switch up/change in random intervals. Probably even add thoughts like 'can I go home', 'I gotta go', etc. In my opinion the panting is kinda exxagerated."*
@@ -4212,3 +4299,119 @@ una sección del chart (`chorus`, `verse_2`, `bridge`, `last_chorus`…). La
 usa `plaza_night`: en las de `"a_cappella": true` Clara deja de tocar, y en
 la siguiente vuelve. Una sección sin `travel` usa el del chart (o
 `a_cappella_travel_time` si es a capela).
+
+## 19. Herramientas para el playtest a ciegas (`tests/playtest/`)
+
+(2026-12-21) Para el playtest a ciegas: un tester (una IA sin contexto) juega
+solo con capturas de pantalla y `simulate_input` de godot-runtime, sin leer el
+código. `tests/playtest/playtest_tools.gd` le da estas herramientas, y no cambia nada
+del juego. **No es un autoload**: la primera llamada a
+`PlaytestTools.ensure(tree)` cuelga el nodo `/root/PlaytestTools` mientras
+dura la partida. Así no toca `project.godot` ni llega al juego publicado;
+`tests/` va en la exportación, pero nada lo carga.
+
+- **Grabadora de audio:** pone un `AudioEffectRecord` al final del bus
+  `Master` y silencia ese bus. Comprobado: el efecto graba igual con el bus
+  silenciado (2026-12-21), así que el usuario no oye nada y se graba la mezcla
+  completa (música, ambiente y efectos, con los volúmenes de sus buses).
+  - `listen()` guarda lo grabado desde el último guardado y sigue grabando.
+  - También guarda sola en cada cambio de escena y cada 9 minutos.
+  - Formato: WAV PCM de 16 bits, estéreo, a la frecuencia de mezcla
+    (48000 Hz en este equipo), sin normalizar. Va en
+    `C:/Users/Usuario/Documents/playtest/audio/NNN_escena.wav`; el contador
+    sigue los archivos que ya haya en la carpeta.
+  - Junto a cada WAV hay un `.txt` con la escena, el tiempo de juego de
+    inicio y de fin (segundos desde que se abrió el juego) y la frecuencia.
+    Es el formato que pidió Sonido para su analizador.
+- **Ayuda de ritmo:** `set_rhythm_assist(true)` pone `auto_play` en todos los
+  `RhythmGame` (las canciones de Clara), también en los que se creen después.
+  `FollowAlong` no tiene modo automático; está apagado desde el 2026-12-18.
+- **Empezar en un capítulo:** `start_chapter(capítulo, idioma)` pone el estado
+  de `GameManager` que dejaría una partida normal hasta ahí y cambia de
+  escena con `FadeTransition`. El idioma solo cambia para esa partida, sin
+  guardarse en `user://settings.cfg`. Capítulos, en orden:
+  - `apartment`: `apartment.tscn`
+  - `metro`: `metro_stations.tscn`
+  - `train`: `metro_train_interior.tscn`
+  - `unknown_station`: `unknown_station.tscn`
+  - `street`: `street_zone_1.tscn`
+  - `leo`: `leo_store.tscn` (a la plaza se llega saliendo de la tienda)
+  - `plaza`: `plaza.tscn`
+  - `plaza_metro`: `plaza_metro.tscn`
+  - `clara`: `plaza_night.tscn`
+  - `demo_end`: `demo_end.tscn`
+
+- **Tiempo por turnos** (encendido por defecto, 2026-12-21, v2): el juego se
+  queda quieto mientras el tester mira y piensa. Corre solo mientras hay una
+  entrada pulsada, más una cola corta tras soltarla o tras un toque
+  (`input_tail`, 0,25 s, ajustable desde un fragmento), o durante
+  `wait(segundos)`, que deja pasar ese tiempo de juego como si el jugador
+  esperara (una cinemática, un tren que llega).
+  - Cómo se congela: `Engine.time_scale = 0` para tweens, timers,
+    `AnimatedSprite2D`, la física, el texto de Dialogic, su avance automático,
+    el cierre de `ThoughtBox` y los temporizadores de los puzzles. El audio
+    se congela con `AudioServer.playback_speed_scale` casi a 0 (Godot no
+    acepta 0): las pistas no se paran, así que `playing` sigue siendo
+    verdadero y `get_playback_position()` queda quieto, y lo que se
+    sincroniza con la música (canciones de Clara) sigue cuadrando. Lo único
+    que no se para son los shaders que usan `TIME`.
+  - Sigue corriendo solo, hasta 6 s, lo que acaba por sí mismo y no es turno
+    del tester: texto de Dialogic escribiéndose, sus animaciones y esperas
+    entre líneas, el momento en que Dialogic ignora las teclas tras mostrar
+    una línea o unas opciones (si se congela ahí, el siguiente Espacio se
+    pierde), un puzzle de ansiedad que no acepta teclas (abriéndose,
+    cerrándose, con un tropiezo), un fundido a medias, el primer segundo de
+    una escena nueva y el arranque de `start_chapter()`.
+  - Mientras suena un `RhythmGame` el tiempo corre en tiempo real aunque el
+    modo esté encendido: la canción no puede esperar. Con la ayuda de ritmo
+    se toca sola; sin ella, el tester juega en tiempo real.
+  - La espera (`wait`) de `simulate_input` no hace avanzar el juego con el
+    tiempo congelado: para esperar se usa `wait()` de las herramientas.
+  - `set_turn_based(false)` vuelve al tiempo real.
+  - Los diálogos avanzan con la tecla Espacio (`key`), no con la acción
+    `ui_accept`: Dialogic escucha su propia acción.
+  - Probado el 2026-12-21: diálogo del metro, llegada del tren con `wait`,
+    puzzle de la pareja de la calle (el reloj solo baja con una tecla
+    pulsada; al agotarse, el diálogo se para en la primera línea y «¿Lo
+    intento otra vez?» solo sale al pulsar Espacio) y el WAV (25,18 s de
+    audio para 25,24 s de juego).
+  - Grabación: la grabadora se pausa mientras el juego está congelado y el
+    audio se junta sin huecos, así que el WAV es lo que sonó en el juego. En
+    el `.txt`, `start_game_time_s`/`end_game_time_s` cuentan ahora solo el
+    tiempo que el juego corrió (coinciden con la duración del WAV), y
+    `start_real_time_s`/`end_real_time_s` dan el reloj real, con las pausas.
+    El corte de 9 minutos cuenta tiempo de juego.
+- **Tacto:** lo que siente el jugador al moverse, en propiedades de
+  `/root/PlaytestTools` que el tester lee con `watch` de `simulate_input`,
+  igual en todas las escenas:
+  - `alice_pos`: posición de Alice en pantalla (píxeles del viewport de
+    1280×768); `alice_world_pos`, en el mundo.
+  - Por cada pulsación de movimiento (empieza al pulsar una dirección sin
+    otra pulsada): `moved` y `moved_px` (cuánto caminó, en píxeles de
+    pantalla: distancia en el mundo por el zoom de la cámara, porque la
+    cámara la sigue y su sitio en pantalla apenas cambia),
+    `bumped` (la entrada la empujaba y se paró), `slid` (se desvió al rozar
+    algo), `controllable` (falso si no respondió: diálogo o escena al mando).
+  - `feel`: todo lo anterior en una frase corta («pressed right: moved 48 px
+    right, bumped into something»).
+  - Se calcula comparando cada paso de física con el que daría a
+    `Player.SPEED`. Nunca dice qué la paró ni dónde hay paredes,
+    interactuables o cosas fuera de pantalla.
+- **Captura ampliada:** `zoom_shot(zoom, medio_tamaño)` guarda un PNG de la
+  pantalla alrededor de Alice, ampliado con píxeles nítidos (por defecto
+  3× sobre 320×192 píxeles de pantalla, unos 107×64 del mundo), en
+  `C:/Users/Usuario/Documents/playtest/shots/NNN_escena_zoom.png`. Solo lo
+  que ya se ve en pantalla.
+
+Los fragmentos de `run_script` que usa el tester (empezar a grabar,
+escuchar, ayuda de ritmo, capítulo) devuelven solo una frase corta y la ruta
+del archivo, nunca estado interno. Están en el informe a Admin del
+2026-12-21. Si cambias la API, actualiza también esos fragmentos.
+
+**Pasar la partida de un tester a otro:** con godot-runtime no se puede. Cada
+sesión de Claude tiene su propio servidor, y `run_project` con `attach` solo
+conecta con un Godot que arranque después de la llamada: probado el
+2026-12-21, falla con un juego ya abierto («different session token»). Cada
+tester lanza su propio juego y empieza con `start_chapter()`. El tester no
+debe usar `get_debug_output`: muestra los `print()` del juego, que dejan ver
+estado interno.
