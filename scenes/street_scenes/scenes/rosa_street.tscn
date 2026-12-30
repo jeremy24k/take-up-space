@@ -147,6 +147,7 @@ metadata/_edit_lock_ = true
 [node name="Traffic" parent="MiddleLayer" unique_id=13579249 instance=ExtResource("19_traffic")]
 
 [node name="LaneUpper" type="Path2D" parent="MiddleLayer/Traffic" unique_id=13579247]
+position = Vector2(0, -10)
 curve = SubResource("Curve2D_lane_upper")
 
 [node name="LaneLower" type="Path2D" parent="MiddleLayer/Traffic" unique_id=13579248]
