@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://6ao5jtkpix1b"
 path="res://.godot/imported/buildings_variants.aseprite-09e302bd17315b0c741069c756773f8a.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/buildings_variants.aseprite-09e302bd17315b0c7
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=1

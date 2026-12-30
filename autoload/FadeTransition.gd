@@ -48,6 +48,12 @@ func fade_in(duration: float = -1.0) -> void:
 func is_covering(opacity: float = 0.4) -> bool:
 	return overlay != null and overlay.color.a > opacity
 
+## How much the black covers the game right now, 0 (clear) to 1 (black), e.g.
+## so a looping sound can fade with the picture instead of cutting at the
+## scene change.
+func coverage() -> float:
+	return overlay.color.a if overlay != null else 0.0
+
 func transition_to_scene(scene_path: String, duration: float = -1.0) -> void:
 	await fade_out(duration)
 	get_tree().change_scene_to_file(scene_path)

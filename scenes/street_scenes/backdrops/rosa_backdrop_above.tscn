@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/street_scenes/backdrops/city_backdrop.gd" id="1_tacrx"]
+[ext_resource type="Texture2D" path="res://scenes/street_scenes/assets/rosa_backdrop_above.aseprite" id="2_ofmvl"]
+
+[node name="RosaBackdropAbove" type="CanvasLayer" unique_id=1429400419]
+layer = -1
+follow_viewport_enabled = true
+script = ExtResource("1_tacrx")
+camera_top = -76.0
+aligned_center = Vector2(496, 52)
+
+[node name="Sky" type="Parallax2D" parent="." unique_id=131496528]
+scroll_scale = Vector2(0.15, 0.15)
+
+[node name="Band" type="Sprite2D" parent="Sky" unique_id=1140062343]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 1440, 388)
+
+[node name="Stars" type="Parallax2D" parent="." unique_id=354814652]
+scroll_scale = Vector2(0.15, 0.15)
+
+[node name="Band" type="Sprite2D" parent="Stars" unique_id=1245009445]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 388, 1440, 388)
+
+[node name="Row6" type="Parallax2D" parent="." unique_id=234681844]
+scroll_scale = Vector2(0.3, 0.3)
+
+[node name="Band" type="Sprite2D" parent="Row6" unique_id=1095976390]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 776, 1440, 388)
+
+[node name="Row5" type="Parallax2D" parent="." unique_id=1660199079]
+scroll_scale = Vector2(0.34, 0.34)
+
+[node name="Band" type="Sprite2D" parent="Row5" unique_id=1609861180]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 1164, 1440, 388)
+
+[node name="Row4" type="Parallax2D" parent="." unique_id=1669013402]
+scroll_scale = Vector2(0.38, 0.38)
+
+[node name="Band" type="Sprite2D" parent="Row4" unique_id=292221302]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 1552, 1440, 388)
+
+[node name="Row3" type="Parallax2D" parent="." unique_id=853614437]
+scroll_scale = Vector2(0.42, 0.42)
+
+[node name="Band" type="Sprite2D" parent="Row3" unique_id=1331002515]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 1940, 1440, 388)
+
+[node name="Row2" type="Parallax2D" parent="." unique_id=269168516]
+scroll_scale = Vector2(0.46, 0.46)
+
+[node name="Band" type="Sprite2D" parent="Row2" unique_id=1573622095]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 2328, 1440, 388)
+
+[node name="Row1" type="Parallax2D" parent="." unique_id=1002504443]
+scroll_scale = Vector2(0.5, 0.5)
+
+[node name="Band" type="Sprite2D" parent="Row1" unique_id=1163903424]
+texture_filter = 1
+position = Vector2(-224, -132)
+texture = ExtResource("2_ofmvl")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 2716, 1440, 388)
+
+[node name="NearRow2" type="Parallax2D" parent="."]
+
+[node name="NearRow1" type="Parallax2D" parent="."]

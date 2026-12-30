@@ -35,6 +35,15 @@
 "scale": 0.625,
 "scene": ""
 },
+"laughing": {
+"export_overrides": {
+"image": "\"res://dialogic/portraits/lia/lia_laughing.png\""
+},
+"mirror": true,
+"offset": Vector2(-40, 0),
+"scale": 0.625,
+"scene": ""
+},
 "surprised": {
 "export_overrides": {
 "image": "\"res://dialogic/portraits/lia/lia_surprised.png\""

@@ -43,6 +43,14 @@ const LANES: Array[String] = ["left", "up", "down", "right"]
 @export var min_between_mistakes: float = 5.0
 ## Seconds from the only mistake to the gap, at best (follow_to_gap()).
 @export var mistake_to_gap: float = 10.0
+## Without a mistake (follow_to_gap(false)): Clara stops as close as possible
+## to gap_wait seconds from now, two or three of her lines, and never sooner
+## than gap_wait_min nor before gap_lines_min of her lines have been heard
+## (the guitar alone, between turns, does not count). The song goes on as it
+## was: only the gap is chosen.
+@export var gap_wait: float = 11.0
+@export var gap_wait_min: float = 7.0
+@export var gap_lines_min: int = 2
 ## The wrong arrow stays as it was this long, so the hit is seen first: the
 ## first frame of note_turn.
 @export var break_delay: float = 0.22
@@ -111,8 +119,8 @@ func follow() -> void:
 ## her, with Alice's hum. False if the song has no gap to leave.
 ##
 ## Without `with_mistake` Clara plays it all clean and leaves the gap on
-## purpose (no broke): the first gap that names no wrong note of its own
-## ("fail_at"), or else the first one.
+## purpose (no broke), in whichever gap makes Alice wait about gap_wait
+## (_gap_after_the_wait()).
 func follow_to_gap(with_mistake := true) -> bool:
 	_break_count = 0
 	var now := _song.song_clock()
@@ -120,11 +128,7 @@ func follow_to_gap(with_mistake := true) -> bool:
 	_show_at = maxf(now, groups[0].notes[0].t - travel_time - FADE_TIME)
 	var gaps := _song.upcoming_gaps(MIN_NOTICE)
 	if not with_mistake:
-		var own := gaps.filter(func(gap: Dictionary) -> bool: return gap.fail_at < 0.0)
-		if not own.is_empty():
-			var chosen: Dictionary = own[0]
-			gaps.clear()
-			gaps.append(chosen)
+		gaps = _gap_after_the_wait(now)
 	for gap in gaps:
 		var mistake := _pick_mistake_before(gap, groups) if with_mistake else -1
 		if with_mistake and mistake < 0:
@@ -174,6 +178,27 @@ func _pick_mistakes(groups: Array[Dictionary]) -> Vector2i:
 				lowest = cost
 				pick = Vector2i(i, j)
 	return pick
+
+## The gap whose wait is closest to gap_wait, among those with enough lines
+## before them, on its own in an array (empty if the song has none). Gaps that name a wrong note of their own ("fail_at")
+## are not staged for this, so they only count if there is no other.
+func _gap_after_the_wait(now: float) -> Array[Dictionary]:
+	var gaps := _song.upcoming_gaps(gap_wait_min)
+	var clean := gaps.filter(func(gap: Dictionary) -> bool: return gap.fail_at < 0.0)
+	if not clean.is_empty():
+		gaps.assign(clean)
+	var sung := gaps.filter(func(gap: Dictionary) -> bool:
+		return _song.lines_between(now, gap.at) >= gap_lines_min)
+	if not sung.is_empty():
+		gaps.assign(sung)
+	var picked: Array[Dictionary] = []
+	var lowest := INF
+	for gap in gaps:
+		var off := absf(gap.at - now - gap_wait)
+		if off < lowest:
+			lowest = off
+			picked.assign([gap])
+	return picked
 
 ## The wrong note comes "some phrases" before the gap: never so close that
 ## Alice has no time to think about it. A gap can name its own ("fail_at",

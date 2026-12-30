@@ -247,6 +247,19 @@ El juego tiene **dos lenguajes visuales**, los dos con Dialogic:
   las esperas usan `_tween_done()` (espera mientras el tween siga vivo) y al
   empezar una conversación se desvanecen todas las burbujas que queden
   (`_fade_all_bubbles`).
+- **Cerrar sin colgar el juego (2026-12-24):** `ThoughtBox` termina siempre
+  las timelines con `end_timeline_safely()`, nunca con
+  `Dialogic.end_timeline()` a secas. Este vacía la lista de eventos al
+  momento, pero libera la capa un fotograma después (`timeline.clean()`
+  espera un `process_frame`). Si en ese fotograma una línea terminaba de
+  aparecer, su evento de texto despertaba, se buscaba en la lista vacía y
+  daba `Out of bounds get index '-1'` en `subsystem_choices.gd`
+  (`is_question`), lo que para el juego. Un pensamiento revela su texto en el
+  fotograma siguiente a empezar, así que cerrarlo o sustituirlo justo
+  entonces lo provocaba (hablar con el niño del globo, 2026-12-23;
+  reproducido a propósito con el mismo backtrace). `end_timeline_safely()`
+  acaba antes cualquier texto que se esté revelando, con la timeline aún
+  viva. `playtest_tools.gd` lo usa también.
 - **Entrada con escala y deriva:** la nube (el nodo `Sizer` de la capa de
   texto) entra desde 0,92 de escala, 4 px más abajo y transparente, en 0,22 s
   con *ease out back*. Sube flotando, al revés que la caja de abajo, que
@@ -1032,6 +1045,88 @@ Parpadeo aleatorio de luces + `fade_out_lights(duración)` y `turn_off_lights()`
 Hoy solo lo usa el vagón (`metro_train_interior`), con parpadeo real y la
 cutscene del sueño. Las estaciones ya no lo llevan (tenían la lista vacía).
 
+### `PassingTraffic` (`global/traffic/`) — coches que pasan
+Pieza reutilizable (2026-12-25, de momento solo en la calle de Rosa): de vez en
+cuando un vehículo cruza la calle por uno de sus carriles.
+- **Carriles:** cada `Path2D` hijo de la instancia es un carril, y se recorre
+  del primer punto al último (el sentido es el del dibujo). Se dibujan en la
+  escena con los dos extremos fuera de los límites de la cámara, con sitio
+  para medio coche y sus faros (unos 110 px), para que nunca aparezca ni
+  desaparezca a la vista. El código no tiene ninguna coordenada.
+- **Exports:** `vehicles` (lista de `SpriteFrames`; la escena trae los nueve),
+  `min_gap`/`max_gap` (8 y 20 s entre pases), `first_gap_max` (6 s hasta el
+  primero), `speed` (150 px/s) y `speed_variation` (±20 % en cada pase),
+  `lane_gap` (40 px mínimos entre parachoques) y `running` (apagarlo para un
+  momento sin tráfico). Señal `vehicle_started(vehicle, lane)`.
+- **Reglas:** un pase cada vez; nunca el mismo vehículo dos veces seguidas;
+  dentro de un carril un coche nunca alcanza al de delante (si con su
+  velocidad lo alcanzaría, va más despacio o prueba el otro carril; si no cabe
+  en ninguno, lo intenta 1,5 s después). Probado a ritmo forzado (un pase cada
+  1–2,5 s, 27 pases): sentidos correctos, ninguna repetición, distancia mínima
+  entre parachoques 38–43 px.
+- **Orden y colisión:** los coches son hijos con y-sort de la pieza (su origen
+  es el centro de abajo del dibujo, donde las ruedas tocan el suelo), así que
+  la instancia va donde se ordenan los personajes (`MiddleLayer`). No tienen
+  colisión: solo para calzadas que Alice no pisa. No usan la capa de
+  visibilidad 20.
+- **Vehículo** (`passing_vehicle.tscn`/`.gd`, `PassingVehicle`): un
+  `AnimatedSprite2D` con la animación `west` o `east` según el sentido, un
+  halo cálido en el faro y uno rojo en la luz trasera, y dos `PointLight2D`
+  que solo alumbran la capa de luz 2 (el suelo, como `RoadLight`): una mancha
+  suave delante (energía 0,7) y un brillo rojo discreto detrás (0,45). No
+  alumbran ni a Alice ni los objetos de la acera.
+- **Sonido** (2026-12-28): cada coche lleva un `AudioStreamPlayer2D`
+  (`Engine`, bus `SFX`) con un bucle de ruedas. Se oye desde el centro de la
+  pantalla: sube al acercarse, baja al alejarse y pasa de un lado a otro.
+  Grupo **Sound** de exports de la pieza:
+  - `sounds`: un bucle por vehículo, en el mismo orden que `vehicles`
+    (`sounds[i]` va con `vehicles[i]`); un hueco vacío o una lista más corta
+    usa `default_sound`. Sin ninguno, el coche pasa en silencio. Los bucles
+    necesitan **Loop** en su importación.
+  - `sound_volumes_db`: el volumen de cada bucle con el coche en el centro,
+    en el mismo orden (si falta, `default_sound_volume_db`, −12).
+    `sound_volume_db` (0) se suma a todos: un solo mando para subir o bajar
+    todo el tráfico de oído.
+  - Curva de distancia de Sonido, calculada en `passing_vehicle.gd` (la de
+    Godot está apagada con `attenuation` 0): ganancia
+    1 / (1 + (d / `sound_half_distance`)²) × el fundido a silencio de los
+    últimos `sound_fade_width` px antes de `sound_max_distance` (230, 500 y
+    900 px: −6 dB a 230 px, −12 a 400, silencio a 900). d es la distancia al
+    centro de la pantalla, vertical incluida.
+  - `sound_panning` (0,6): cuánto se va a un lado.
+  - `AudioStreamPlayer2D` reparte un mono centrado a partes iguales entre
+    los dos canales, y cada uno queda 6 dB por debajo del archivo (medido en
+    4.7). `CENTRE_PAN_DB` (+6,02) lo compensa: centrado, cada canal suena al
+    volumen pedido.
+  - `pitch_variation` (±5 % de tono por pase, para que no suenen iguales) y
+    `pass_pitch_drop` (6 %: el tono baja un poco al pasar de largo; la
+    muestra aprobada no lo tenía, se quita con 0).
+  - `sound_fade_distance` (100 px): en los primeros y últimos 100 px del
+    carril el bucle entra y sale con un fundido, así que nunca empieza ni
+    acaba de golpe. Cada coche empieza el bucle en un punto al azar.
+  - El volumen también baja con el negro de `FadeTransition` (su nueva
+    `coverage()`), así que al cambiar de escena se apaga con la imagen en vez
+    de cortarse. Con el árbol en pausa, coche y bucle se paran y siguen
+    después.
+  Bucles (Sonido, `audio/sfx/`): `car_tyres_1` a −12 dB (sedán, taxi, SUV,
+  ranchera, monovolumen), `car_tyres_2` a −13 (hatchback, micro) y
+  `car_tyres_heavy` a −11 (furgoneta, pickup). Medido en la calle de Rosa
+  (RMS en ventanas de 0,5 s, Master silenciado), el máximo de cada pase
+  respecto a los grillos (−36,3 dB): junto al café, carril de arriba +0,8 /
+  0 / +1,8 dB (la muestra aprobada tenía +1,7 / +0,6 / +2,8 en el centro
+  exacto) y carril de abajo −0,1 / −1,1 / +0,5; en la acera alta −1 y −2,4;
+  en el mirador −9 y −10. Al aparecer y al irse, 20 dB o más por debajo del
+  máximo. Pausa: silencio y vuelve. Al cambiar de escena baja a silencio en
+  0,9 s, y no queda ningún reproductor sonando.
+- **Arte:** `global/traffic/assets/*.aseprite` (sedán azul, taxi, hatchback
+  rojo, SUV negro, furgoneta blanca, micro verde, pickup marrón, ranchera
+  blanca y monovolumen verde), del pack *TopDown Vehicles* de MinZiin (CC BY
+  4.0, ver `CREDITS.md`). Cada archivo tiene los 12 fotogramas a 12 fps de cada
+  sentido en dos tags, `west` y `east` (el pack dibuja los dos lados aparte, no
+  son espejo), recortados al contenido. Se importan con el importador
+  SpriteFrames de AsepriteWizard. Para añadir otro: su `.aseprite` con esos dos
+  tags y añadirlo a `vehicles`.
+
 ### Iluminación estándar del metro (`global/lights/`)
 Desde el 2026-11-18, todas las estaciones de metro usan la misma luz
 (variante «A′» del andén de la plaza, elegida por el usuario): luz pareja y
@@ -1088,9 +1183,25 @@ npc.start_patrol(true)    # vuelve a la ronda andando desde donde está
 
 **`pause_near_player`** (px, 0 = nunca): si Alice se acerca a esa distancia
 mientras camina, el NPC pausa su tween, la mira, y sigue cuando ella se aleja
-`PAUSE_HYSTERESIS` (12 px) más. Hoy solo lo usa el gato de la calle (20 px):
-los peatones no se paran por cercanía, solo cuando Alice pulsa Espacio (ver
+`PAUSE_HYSTERESIS` (12 px) más. Lo usan el gato de la calle (20 px) y, en la
+plaza, el guardia, la corredora y los dos paseantes (24–44 px): los peatones
+de la calle no se paran por cercanía, solo cuando Alice pulsa Espacio (ver
 la calle).
+
+**Después de hablar sigue su camino (2026-12-24):** antes, al acabar la
+charla, `pause_near_player` lo volvía a parar porque Alice seguía al lado, y
+parecía que esperaba algo más. Ahora cada `InteractableArea` hija del NPC (su
+`AmbientThought`, su zona de conversación) cuenta como hablarle: cuando acaba
+(`remark_finished` en un comentario, `Dialogic.timeline_ended` en una
+conversación) el NPC llama a `ignore_player_for(ignore_player_after_talk)`
+(export, 4 s por defecto; 0 = como antes). Durante ese tiempo, y después
+hasta que Alice se aleja más de `pause_near_player + PAUSE_HYSTERESIS`, no se
+para por ella. El paso se reanuda en el siguiente tick de física, así que la
+calle, que lo congela durante la charla, devuelve antes su animación. Aun
+ignorándola no la atraviesa: si Alice está justo delante en su camino
+(menos de 16 px por delante y 9 px a los lados), espera mirando hacia donde
+va y sigue en cuanto ella se aparta. Una escena puede llamar a
+`ignore_player_for(segundos)` por su cuenta.
 
 **Reposo lateral:** los peatones y el gato tienen un tag `idle_side` de un solo
 frame en su `.aseprite` (el frame 5, el paso con las piernas juntas del
@@ -1313,15 +1424,52 @@ cambiar de expresión, `leave lia` antes de que se vaya o termine el timeline).
   le queda más abajo que la de ellos. `offset: (-40, 0)` como Leo.
 - **Expresiones** (archivo original → id): HiPaint_…186581 (boca abierta, mano
   en la boca, mira arriba) → `surprised`; HiPaint_…200362 (llora) → `crying`,
-  por defecto; HiPaint_…207882 (sonríe con la mano abierta) → `happy`.
+  por defecto; HiPaint_…207882 (sonríe con la mano abierta) → `happy`;
+  HiPaint_…832529 (risa abierta, manos en la barriga; 2026-12-29) →
+  `laughing`.
 - **Dónde:** `plaza_lia_meet` (`crying` cuando pide ayuda, `surprised` en
   "¿En serio?", las preguntas y cuando ve a Alice bloqueada, `happy` al
   ponerse en marcha, al respirar con Alice y al reírse "¡Qué tonta!") y
   `plaza_lia_fountain` (`crying` en "¿Y si no aparece?" y "¿Te vas a ir?",
   `surprised` en "¿Eso es un gato?" y "¡MAMÁ!", `happy` al dibujar y al darle
-  el dibujo). Sale con `leave lia` justo antes de `lia_leaves`. Las líneas
-  sueltas con los ayudantes (`plaza_ice_cream`, `plaza_dog_lady`,
-  `plaza_teen`) siguen sin retrato.
+  el dibujo). Sale con `leave lia` justo antes de `lia_leaves`. También sale
+  en `plaza_lia_pigeons` y con los ayudantes (`plaza_ice_cream`,
+  `plaza_dog_lady`, `plaza_teen`).
+- **`laughing` es para pocas veces**, solo donde de verdad se ríe: «¡Qué
+  tonta!» (2b8) y «Yo me reí» (37a) en `plaza_lia_meet`, con Toby (33b) en
+  `plaza_dog_lady`, la paloma (3a1) en `plaza_lia_pigeons` y «Está feo» (2f9)
+  en `plaza_lia_fountain`. Después vuelve a otra expresión.
+
+### Ilustraciones de Clara
+
+Como Leo: **siempre en `rightmost`**, enfrente de Alice (2026-12-29).
+
+- **Archivos:** `dialogic/portraits/clara/clara_<expresión>.png` (450×640).
+  Originales de 2000×3000, las dos recortadas con el mismo marco (x 555–1820,
+  y 0–1800: de la cabeza a un poco más arriba de las rodillas), así no salta
+  al cambiar de cara. Tenían un punto suelto junto al mástil (1771, 1190) que
+  se borra al recortar. Si llega otra expresión, usa el mismo marco.
+- **`scale: 0.832` y `offset: (-28, 0)`** en `clara.dch`, iguales en las dos
+  caras y sin `mirror`. El cuerpo (la manga) queda a unos 60 px del borde
+  derecho, como Alice del izquierdo. **El mástil se sale de la pantalla a
+  propósito** (decisión del usuario, 2026-12-29). Empieza en x≈905 de 1280 (la
+  guitarra); el pelo, en x≈997.
+- **Expresiones:** HiPaint_…842103 (sonrisa de lado) → `smile`, por defecto;
+  HiPaint_…853004 (boca abierta, ceja levantada) → `surprised`. Falta la risa:
+  hasta que exista, esas líneas usan `smile` (irá en 927, 8a6, 923, 909 y
+  8ba).
+- **Dónde:** en `timeline/clara/*.dtl`, desde su primera línea en cada uno.
+  `surprised` en «¿Te sabes esa parte?», «(levanta una ceja, divertida)»,
+  «¿Eh? ¡No, no!», «¡No, tranquila!»,
+  los dos «¿Sí?», «¿Todo eso hoy?» y «¡Ah! Es verdad.»; `smile` en el resto.
+- **Sale (`leave clara`)** antes del rompecabezas, del clic de la foto,
+  mientras escribe por detrás, al dar la foto o el número y antes de irse: ahí
+  hay que ver a los sprites.
+- **Sitio para los sprites:** en las cuatro bancas la pareja, la foto, la funda
+  y la moneda se ven enteras con los dos retratos (probado el 2026-12-29). La
+  más justa es la del extremo este (`SeatEastOuter`): la cámara topa con el
+  borde del mapa y la funda acaba en x≈997, justo donde empieza el pelo. Si el
+  retrato se mueve a la izquierda o crece, mira esa banca primero.
 
 ---
 
@@ -2605,6 +2753,16 @@ Lo usa `unknown_station.tscn`. En `metro_stations` va vacío, porque Alice
 va dentro y la escena cambia enseguida. Antes, cada escena tenía su propia
 copia de `_play_departure_sound()`.
 
+**Coches que pasan** (2026-12-28): cada vehículo de `PassingTraffic` lleva
+su propio `AudioStreamPlayer2D` (bus `SFX`) con un bucle por vehículo,
+asignable desde el editor (exports `sounds`/`sound_volumes_db`). Los tres
+bucles de Sonido son `audio/sfx/car_tyres_1`, `car_tyres_2` y
+`car_tyres_heavy`. Volumen, distancia, tono y fundidos en §3,
+`PassingTraffic`. Sin bucle asignado, los coches pasan en silencio. Ojo:
+`AudioStreamPlayer2D` deja un sonido mono centrado 6 dB por debajo del
+archivo en cada canal; la pieza lo compensa (`CENTRE_PAN_DB`), otros usos
+de `AudioStreamPlayer2D` no.
+
 ## 14. Cosas pendientes / a vigilar
 
 - **Niño del globo (2026-12-23, arte):** en `npcs_sprite_sheet.aseprite` la
@@ -3815,9 +3973,11 @@ del script.
     fuente cuando Alice la llama, así que se para unos pasos a la izquierda
     de Alice, donde el retrato la tapaba. Con `clara_stops`,
     `_frame_the_pair()` mueve la cámara (`pair_frame_time`) para que los
-    dos queden entre `pair_screen_left` (340 px, a la derecha del retrato)
-    y `pair_screen_right` en pantalla, siempre dentro de los límites
-    (`_framed()`).
+    dos queden entre `pair_screen_left` (340 px, a la derecha del retrato de
+    Alice) y `pair_screen_right` (840 px, a la izquierda del de Clara; era
+    1200 antes de tener retrato), siempre dentro de los límites
+    (`_framed()`: en la banca del extremo este Alice queda en 860). Si no
+    caben los dos, manda el margen izquierdo.
   - **Bordes del mapa** (`_edge_line()`): la escena lleva la línea de la
     llegada. En la llegada se turnan «¿Y si voy a ver quién canta? Solo
     a ver.» y «Afuera solo hay frío...»; en la huida, «¿Y a dónde voy, si no
@@ -3850,28 +4010,54 @@ del script.
   `WaitingArrows`, así que su letra se queda arriba, como en el verso de
   Alice (`_song_stretch()`, ronda 5).
 - **El primer hueco, desde la ronda 4** (2026-12-19, opción A de Guion,
-  aprobada por el usuario): **Clara ya no falla ninguna nota.** En el hueco 1
-  deja de cantar a propósito y le deja la frase al público
+  aprobada por el usuario; desde el 2026-12-24, igual en los 18 huecos):
+  **Clara ya no falla ninguna nota.** En el hueco deja de cantar a propósito y le deja la frase al público
   (`_clara_offers_the_line()`: deja de rasguear y la mano se queda quieta
   en las cuerdas; su arte no tiene un frame de mano abierta. Desde la
   ronda 6, sin elevarse: en vista cenital parecía que flotaba). Nadie canta: unos 4,5 s (ronda 5, hueco v4) con
   su acorde sonando sobre la noche (un segundo rasgueo más suave en la
-  cola, 28,19), y entra Alice (`hum_at` 29,7, fin 33,43; el clip empieza
-  suave). La
+  cola, unos 3 s después de callar), y entra Alice (`hum_at` = `at` + 4,5;
+  el clip empieza suave). La
   pausa se cuenta con rótulos grises (#BDBDBD, sin nombre) en la barra de
   subtítulos (`SongSubtitles.captions`, claves de `game_text`):
   `gap_captions` en los tiempos `gap_caption_times` desde que calla
   («(Clara deja la frase al público)», «(Nadie canta)», «(Alice canta sin
   darse cuenta)»), a los 0, 1,5 y 3 s, hasta `gap_captions_end` (4,4 s,
   justo antes de que entre su voz); después, la línea de Alice con su
-  nombre y color. El hueco tiene `hum_delay` (4,1) en `opening.json`:
-  Alice canta esa línea 4,1 s más
-  tarde que la letra (la misma que usa Clara), y `SongSubtitles` la
-  retrasa igual. La cámara va a
+  nombre y color. Sale del campo `line` del hueco (`{t, end, text}`, con los
+  tiempos en que ella la canta de verdad); sin él, `SongSubtitles` la calcula
+  de `lyrics` y `hum_delay`. Los versos cantados cambian con fundidos cortos
+  (0,1 s al apagar y 0,15 s al encender, sin esperar el apagado si no hay nada
+  en pantalla) para ir con la voz; los rótulos tienen el suyo
+  (`CAPTION_FADE_TIME`). La cámara va a
   Alice cuando entra su voz, y la plaza se oscurece `instant_after_voice`
-  después. `FollowAlong.follow_to_gap(false)`: sin nota mala ni `broke`;
-  usa el primer hueco sin `fail_at`. La nube «¿Fui yo? ...No. Fue ella.»
+  después. `FollowAlong.follow_to_gap(false)`: sin nota mala ni `broke`.
+  La nube «¿Fui yo? ...No. Fue ella.»
   se quitó en la ronda 4.
+- **Qué hueco toca** (2026-12-24, pedido del usuario: antes solo valía el
+  hueco 1 y la espera podía rondar los 2 minutos). Alice entra siempre tras
+  2 o 3 versos de Clara, llegue cuando llegue; cambia el verso, no la espera, y
+  la canción nunca salta. `FollowAlong._gap_after_the_wait()` cuenta desde que
+  Alice está quieta y se cierra la caja de `clara_follow`: descarta los huecos a
+  menos de `gap_wait_min` (7 s) o con menos de `gap_lines_min` (2) versos
+  oídos (`ClaraOpeningSong.lines_between()`; la guitarra sola no cuenta) y se
+  queda con el más cercano a `gap_wait` (11 s). Los tres son exports de la
+  escena.
+  - Medido en el juego desde 460 puntos de la canción (cada 0,25 s): entre
+    7,0 y 28,0 s, media 13,4; el 81 % espera 16 s o menos y el 15 %, más de
+    20. Las largas son de quien llega desde el segundo 103 hasta el final:
+    ya no da tiempo al último hueco y hay que cruzar la guitarra entre
+    vueltas (21 s entre el último hueco y el primero, así que ajustar la
+    regla no baja el máximo de 20 s).
+  - `start_at` está en 101,2 para que esa guitarra pase mientras Alice camina
+    (con 81, quien iba directo esperaba 23,7 s). Yendo directo se empieza a
+    escuchar unos 31 s después de cargar y se espera 8,1 s (entra en el hueco
+    1); tras 60 s parada antes de ir, 11,9 s. La zona de más de 20 s no vuelve
+    hasta unos 116 s después de cargar (calculado).
+  - La vuelta dura 114,9 s, la original completa. Se probó a recortar unos 9 s
+    de esa guitarra y se descartó: el usuario notaba el enlace.
+  - Al añadir o quitar huecos no hay que tocar código. Uno con `fail_at` no se
+    usa mientras haya alguno sin él.
 - **Sin flechas desde el 2026-12-18** (decisión del usuario: solo mirar y
   escuchar). `FollowAlong` sigue en la escena porque programa el hueco, pero con `lanes_shown` en
   falso no enseña nada ni escucha teclas. `follow_arrows` (export de la v5)
@@ -3917,13 +4103,11 @@ del script.
   - `voice_fade` y `guitar_fade`, en segundos: lo que tardan en callar la voz
     y la guitarra (0,5 si faltan). Cortos donde Clara vuelve a cantar justo
     después de `at`.
+  - `line`: el verso de Alice para el subtítulo (ver arriba). `text` debe ser
+    igual que en `lyrics`: es la clave de traducción.
   - `start_at`: segundo de la canción que suena al cargar la plaza (con
-    fundido de entrada), para que la llegada normal caiga cerca de un hueco.
-    Está en 81: las flechas salen unos 43 s después de cargar la plaza yendo
-    directo y leyendo a ritmo normal. Si llegan entre 28 y 46 s, el hueco
-    tarda 31 s como máximo (media, 24).
-  - Se usa el primer hueco que deje `clean_groups` grupos limpios antes del
-    fallo.
+    fundido de entrada). Está en 101,2, entre dos versos. Decide la espera de quien va directo a
+    Clara, que empieza a escuchar unos 30 s después (ver «Qué hueco toca»).
 - **La huida:** Alice echa a andar tras «Lo siento.», con dos cajas aún por
   leer. Va despacio (`flee_slow_speed`) sin gastar los últimos
   `flee_reserve` px, y aprieta el paso con los pensamientos. El camino
@@ -4415,3 +4599,133 @@ conecta con un Godot que arranque después de la llamada: probado el
 tester lanza su propio juego y empieza con `start_chapter()`. El tester no
 debe usar `get_debug_output`: muestra los `print()` del juego, que dejan ver
 estado interno.
+
+## 20. La calle de Rosa (`scenes/street_scenes/scenes/rosa_street.tscn` + `.gd`)
+
+Calle de noche entre la plaza y el café de Rosa (2026-12-25). **Todavía no está conectada al juego**: se abre sola (F6). Sale del prototipo gris `rosa_street_blockout.tscn`, que se queda como referencia y no se toca. La distribución sigue los montajes de Arte que corrigió el usuario. El mirador es **provisional**: está montado para que el usuario lo camine antes de aprobarlo.
+
+- **Construida como `street_zone_1`:** todo lo que se ve se pinta con tiles, con su orden de profundidad (`y_sort_origin`) y sus colisiones en los propios tiles. Siguen siendo nodos solo las luces, las zonas de interacción, los asientos, los marcadores, Alice, el fondo que se mueve y la rampa de la escalera. Los tilesets son copias en `scenes/street_scenes/tilesets/rosa_*.tres` de los que usa `street_zone_1` (que los lleva dentro de la escena), con fuentes añadidas para el arte nuevo, más `assets/rosa_street_tileset.tres` (el arte de Arte para la escalera, los bordillos, el muro y las barandillas). Cuando una pieza no empieza en la rejilla de 32 de su hoja, su fuente lleva `margins`: así cada edificio se corta entero, sin arte vecino.
+- **Capas:**
+  - `InferiorLayer` (suelo, por debajo de todo): `UnderFloor` (la calzada), `PavementBroken` (las losas), `RosaGround` (escalera, bordillos y muro), `Lookout` (suelo, murete y barandilla del fondo del mirador; desplazada (0, 4)) y `Alley` (el callejón; desplazada (4, −1)). También `Stairs`, la rampa (ver más abajo).
+  - `MiddleLayer` (con y-sort, junto a Alice):
+    - `Walls`: los árboles y los postes de las farolas, de `street_addons`; desplazada (12, 10). Dos árboles al fondo del mirador y tres farolas pintadas junto a la barandilla delantera de la acera alta (x ≈ 540, 765 y 1005), puestos por el usuario el 2026-12-25; esas tres farolas se encienden con `SidewalkLamp1`–`3` (ver «Luz»).
+    - `Addons`: las bancas (tres en el mirador), la cabina de teléfono del mirador, la columna de anuncios arriba de la escalera, el contenedor del callejón, la terraza del café (macetero, pizarra, dos mesas con sus sillas), el parquímetro de la acera baja y las alcantarillas de la calzada, los mismos tiles que en `street_zone_1`; desplazada (4, 1). Casi todo lo puso el usuario el 2026-12-25. Alice queda bien por delante y por detrás de cada pieza y el paso sigue libre: entre las mesas llega a la puerta del café y la acera baja se recorre entera por delante de la terraza.
+    - `RailingsBack`: la barandilla inclinada trasera, ordenada en y 206.
+    - `RailingsLookout`: la barandilla del mirador sobre la escalera, ordenada en y 194; desplazada (0, 9).
+    - `Buildings`, `Buildings2` y `Buildings3`: los edificios, desplazados (0, 20), (16, 24) y (16, 24). En `Buildings` van el edificio gris, el café y los edificios altos A y B; en `Buildings2`, solo la tienda azul, para que su columna izquierda (transparente) no pise la derecha de la torre, que está en `Buildings3` con el edificio de piedra. La tienda y la torre se tocan.
+    - `RailingsFront`: la inclinada delantera, la esquina y la recta; `z_index` 1, siempre delante de Alice.
+    - `Traffic`: una instancia de `PassingTraffic` con sus dos carriles, `LaneUpper` y `LaneLower` (ver «Calzada» y la pieza en §3).
+    - Los nodos `LookoutLamp`, `StairsLamp`, `SidewalkLamp1`–`3` y `Player`.
+  - `SuperiorLayer` (`z_index` 2, invisible): `StreetRoadColisions` (tiles de 32: no deja pisar la calzada) y `PavementEdgesColisions` (tiles de 4 px: el muro bajo la acera alta, el fondo del mirador, la barandilla sobre la escalera y la boca del callejón).
+  - Además: `LightsContainer` (`NightFilter`, las luces de ventana del café y del edificio gris y `RoadLight`), `InteractableDetectors/CafeDoor` y `SceneAudio` (los grillos; ver «Calzada»).
+  - Las capas desplazadas existen porque el arte de cada edificio no cae en la misma rejilla del mundo; para no cambiar el aspecto se movieron las piezas como mucho 4 px (el edificio gris y el café 2 px a la izquierda; árbol, farolas y bancas entre 1 y 4 px).
+- **Recorrido y tamaño:** 1422 px, de x −318 a 1104, a ras de los edificios de los extremos. Alice entra caminando por la derecha (`SpawnPoints/StreetStart`, `walk_in`) y piensa «La cafetería de Rosa.». Cruzarla sin parar lleva unos 15,5 s (unos 11 s hasta la puerta del café). La cámara tiene sus límites en `CameraLimits/TopLeft` y `BottomRight`; cada uno lleva un muro invisible en el borde, que es lo que cierra la calle por los lados (sin texto). El límite de arriba lo pone el fondo (ver más abajo); el de abajo está en y 480, para que quepan los dos carriles y el bordillo de enfrente. Fuera del mirador la cámara va `street_drop` px (export del script, 12) por debajo de Alice, para enseñar más calzada; con 12, Alice en la puerta del café aún ve el letrero entero (le sobran 5 px).
+- **Dos alturas:** el borde de arriba de la escalera está en y 192 (fila 6). Acera alta a la derecha: la torre, la tienda y el edificio de piedra tienen la base en y 216. Acera baja a la izquierda: el edificio gris, el café y los edificios altos A y B tienen la base en y 276. Bajo la acera alta hay un muro de ladrillo donde no se camina (desde y 280, justo detrás de los pies de la barandilla).
+- **Calzada:** `UnderFloor`, filas 11 a 13 a todo lo ancho, con `street_road_normal`: dos carriles, la línea discontinua en la fila 12 y una alcantarilla al pie del muro. En la fila 14, `RosaGround` pone el bordillo de enfrente: el mismo tile del bordillo de Arte, volteado en vertical, con un poco de la acera de enfrente. Alice no pisa la calzada. `LightsContainer/RoadLight` la aclara un poco (energía 0,25: más subiría también las rayas, que son casi blancas): un `PointLight2D` con un degradado vertical que solo alumbra lo que tiene la capa de luz 2, y solo `UnderFloor` la tiene. Cuánto asoma: 67 px con Alice en la puerta del café (hasta pasada la línea), 98 en el extremo izquierdo, 128 con Alice en el bordillo (los dos carriles y el bordillo de enfrente), 50 a media escalera y nada en el mirador. **Tráfico (2026-12-25):** de vez en cuando pasa un coche por uno de los dos carriles: `MiddleLayer/Traffic`, una instancia de `PassingTraffic` (§3) con los nueve vehículos de la pieza. Se circula por la derecha: `LaneUpper` (ruedas en y 397) va de x 1220 a −430, hacia la izquierda, y `LaneLower` (ruedas en y 441) de −430 a 1220, hacia la derecha. Los dos extremos quedan fuera de los límites de la cámara (−318 y 1104) con sitio para el coche más largo y sus faros, así que nunca aparecen ni desaparecen a la vista. Un pase cada 8–20 s, a 150 px/s ±20 % (unos 11 s de punta a punta). La y del carril de arriba está elegida para que el techo del coche más alto (44 px) quede justo por debajo de los pies de Alice en el bordillo: no la tapa, ni al parquímetro, ni a las farolas, y `CharacterXray` no tiene nada que mostrar. Sin colisión: Alice no pisa la calzada (comprobado: en la acera baja se para en y 345 en x −300, −40 y 250; en la acera alta, en y 273). El auto aparcado que hubo junto al parquímetro se quitó el mismo día porque ocupaba el carril de arriba; con él se fueron la capa `Vehicles` y `tilesets/rosa_vehicles.tres`. **Sonido (2026-12-28):** cada coche suena con su bucle de ruedas (§3, `PassingTraffic`), a la altura de los grillos junto al café (como la muestra que aprobó el usuario), un par de dB menos en la acera alta y unos 10 dB menos en el mirador, porque allí la cámara sube y la calzada queda a unos 350 px del centro de la pantalla. De fondo, el nodo `SceneAudio` pone los grillos de la plaza de noche (`audio/ambience/plaza_night_crickets.ogg`, a 0 dB en el bus Ambience, igual que `plaza_night`), así que entre las dos escenas siguen sin corte. Sin música.
+- **Mirador (provisional):** entre el edificio B y la torre la acera alta se alarga hacia atrás hasta y 135 y, en forma de L, sigue por encima de la escalera. Los pies no pasan del fondo (y 135) ni de la barandilla sobre la escalera (y 192), que va unida al cierre de la escalera en x 452–460; los lados los cierran la pared de B (x 320: los pies no pasan de x 328 a ninguna altura, así que no se puede pasar a los edificios) y la torre. Hay tres bancas (solo tiles de `Addons`, de adorno) y una farola cálida (`LookoutLamp`). Dentro de `LookoutZone` (un `Area2D` sobre el mirador) la cámara sube poco a poco según Alice se acerca a la barandilla del fondo: nada en el marcador `LookoutZone/LiftStart` (y 216), `lookout_lift` px (export del script, 83) en `LiftFull` (y 135). Asomada, el centro de la cámara queda en y 52 y se ve el horizonte. Al volver a la acera baja igual.
+- **Fondo:** `Backdrop` es una instancia de `scenes/street_scenes/backdrops/rosa_backdrop_above.tscn`, la ciudad vista desde arriba (aprobada por el usuario). La raíz es un `CityBackdrop` (`backdrops/city_backdrop.gd`): un `CanvasLayer` en la capa −1 que sigue a la cámara, para que el `NightFilter` no tiña colores que ya vienen pintados de noche. Lleva un `Parallax2D` por plano, cada uno con su banda de 1440×388 (`Rect2(0, 388*i, 1440, 388)`) en (−224, −132): cielo y estrellas a 0,15, y seis filas de 0,30 (la más lejana) a 0,50 (la más cercana). Todas las capas coinciden con el dibujo cuando el centro de la cámara está en `aligned_center` (496, 52, Alice asomada): el script calcula el `scroll_offset` de cada plano para eso. Su export `camera_top` (−76) es el techo de la cámara de la calle. `NearRow2` y `NearRow1` (las dos a 1,0, fijas con la calle: no dibujan nada) son huecos vacíos: las filas cercanas de la izquierda no se aprobaron y la izquierda se decidirá más adelante. **Cambiar de fondo es cambiar esa instancia** por otra escena con un `CityBackdrop`.
+- **Escalera:** la escalera ocupa las columnas 10–13 y las filas 6–10 (128 de recorrido, 64 de caída). La recta de `RailingsFront` alterna (8,3) y (6,3) desde la esquina (poste cada 64 px) y se corta en el borde de la pantalla, sin remate. Desde la escalera Alice siempre queda por delante de la trasera.
+- **Cómo se sube y se baja:** `InferiorLayer/Stairs` (`BlockoutStairs`, `scenes/street_scenes/blockout/`, en (448, 214.5) con `width` 65.5) con `show_grey_art` apagado: solo deja su lógica y sus colisiones bajo los tiles. Su borde de arriba es la línea trasera que dio Arte, de (327, 275) a (455, 211), y el de abajo coincide con los pies de la barandilla delantera. Por abajo cierra el propio edificio B. En la escalera, caminar a la izquierda también la baja y a la derecha la sube, a la pendiente de la escalera; no hay animación automática (no es `global/stairs`). Arriba y abajo sale sin engancharse, también pegada a una barandilla.
+- **Edificios, de izquierda a derecha:**
+  - Edificio gris azulado de dos alas (`buildings_variants`): una sola ventana encendida (`LightsContainer/GreyBuildingWindowLight`). La colisión tapa también el porche transparente del centro.
+  - Café (`buildings`).
+  - Edificio alto A (`rosa_stairs_wall.aseprite`, `Rect2(0, 544, 160, 352)`, de x 64 a 224) y edificio alto B (`Rect2(160, 544, 96, 352)`, de x 224 a 320, pegado a la escalera), de Arte, con una ventana encendida dibujada cada uno. Sustituyen a la casa verde, cuyo tejado quedaba a la altura del mirador y parecía que se podía saltar a él. Toda la fachada colisiona, hasta la base. Desde 2026-12-25 son más bajos (el usuario los pidió así): A mide 226 px (arriba en y 50) y B 224 px (arriba en y 52; la pared empieza en y ≈ 109 y su tejado queda a la altura de la barandilla del fondo del mirador). Las filas 17-19 del atlas quedaron vacías y sus celdas se borraron de `Buildings`; por encima de A y B se ve el fondo de ciudad. La pared de B en x 320 sigue cerrando el mirador (Alice se para en x 328).
+  - Escalera y mirador.
+  - Torre (`buildings_variants`).
+  - Tienda azul: la B, de ventanas, elegida por el usuario; es el dibujo de Arte en `rosa_stairs_wall.aseprite`, con fachada de 224 px y colisión de 160.
+  - Callejón.
+  - Edificio de piedra con ventanas en arco (`buildings`).
+  - `buildings_variants.aseprite` se importa como textura (antes «noop»).
+- **Bancas:** de adorno, como las demás del juego: sin aviso de Espacio, Alice no se sienta (el usuario lo quitó el 2026-12-25; ya no hay nodo `Benches` ni `SeatSpot`). Solo tienen la colisión de sus tiles.
+- **Café:** `InteractableDetectors/CafeDoor`. El primer Espacio, Alice duda (un paso atrás y «Es aquí.»); el segundo, entra: por ahora recarga la escena para repetir la prueba. Delante del café quedan unos 70 px de acera para las mesitas del usuario y el paso. La puerta del café queda a unos 340 px del pie de la escalera (A y B ocupan los 256 px entre los dos): desde el último escalón su luz cálida ya tiñe la acera por la izquierda, y el café entra en pantalla unos 50 px después.
+- **Luz (sin pulir):** `NightFilter` como en la plaza de noche, una farola fría en la acera baja, al pie de la escalera y mirando hacia ella (`StairsLamp`, poste en tiles volteados), una farola cálida y suave en el mirador, las tres farolas de dos brazos de la acera alta (`SidewalkLamp1`–`3`, `StreetLamp` en modo doble al pie de cada poste pintado, en x 540, 764 y 1003,5, y 281: la luz sale de las dos bombillas; `pool_radius` 40, `pool_energy` 0,16 y `cone_alpha` 0,1, mucho más flojas que la del mirador y sin que sus halos se toquen) y el café como lo más cálido (`LightsContainer/CafeWindowLight` y `CafeGlow`). `CafeGlow` (escala 4,2 × 1,6) se queda alrededor del café y se apaga hacia el edificio A; desde el pie de la escalera solo asoma su borde rosado por la izquierda, que es lo que lleva a Alice hacia el café. Desde las bancas el café no entra en la pantalla.
+- Los dos pensamientos («La cafetería de Rosa.» y «Es aquí.») son provisionales y aún no están en los CSV.
+
+---
+
+## 21. El café de Rosa por dentro (`scenes/rosa_cafe_scene/scenes/rosa_cafe.tscn` + `.gd`)
+
+Versión gris para caminar, ya con la estructura definitiva de los interiores, para que Arte cambie el arte sin rehacer nada. Es solo el lugar: no hay diálogos ni escena de Rosa todavía. Sale de los bocetos del usuario (`Documents/TakeUpSpace_tools/planes/cafe_rosa_plano_usuario.png` y `cafe_rosa_perspectiva_usuario.png`). El 2026-12-29 se rehízo más pequeña y compacta a petición del usuario (`cafe_rosa_medidas_usuario.png`): la escala la manda Alice, con mesas para dos. **Todavía no está conectada al juego**: se abre sola (F6).
+
+**La sala** (suelo y paredes en tiles de 32 px; la sala va de la columna 0 a la 7 y de la fila 0 a la 8, es decir 256 × 288 px, con origen arriba a la izquierda):
+- Filas 0–1 (y 0–64): la pared del fondo (`assets/cafe_wall.aseprite`, de Arte, con las mismas casillas y la colisión de la pared de la tienda de Leo), con un zócalo verde de 6 px, la misma medida que el friso azul del pasillo del apartamento. En ella, la **puerta** cerrada a la escalera de la casa de Rosa, de 28 × 36 px (copia exacta de `prologue_scene/assets/basic_door_texture.aseprite`, la del apartamento y la tienda de Leo), en x 96–128 (centro x 112), a la izquierda de la barra. No hace nada todavía.
+- Filas 2–8 (y 64–288): el suelo (`assets/cafe_floor.aseprite`, de Arte, con las mismas casillas que la madera de Leo), 8 × 7 tiles.
+- **Entrada:** abajo, en la columna 3 (x 96–128), algo a la izquierda del centro. Alice entra y sube por el pasillo.
+- **Izquierda:** dos mesas para dos pegadas a la pared (tablero de 62 × 26 px; y 88–133 y 192–237), cada una con un banco arriba y otro abajo. El de abajo queda separado 7 px de la mesa, con suelo y patas a la vista.
+- **Derecha:** la barra en vertical (x 161–191, 30 px de ancho; y 64–207, con su frente a la vista abajo). Tres taburetes en su lado izquierdo, separados 40 px. Detrás, el sitio de Rosa (44 px entre la barra y el mueble; Rosa en (213, 143)). Entre el extremo de la barra y el mueble, una portezuela baja (`bar_gate`) cierra el paso: Alice no puede pasar detrás de la barra.
+- **Pared derecha:** un mueble bajo (x 236–256, 20 px de fondo) que termina a la altura de la barra (y 207), dibujado como ella: tablero visto desde arriba y frente en su extremo de abajo. Encima, pocas cosas y ordenadas (ver «Decoración»).
+- **Esquina de abajo a la derecha:** una mesita redonda con dos sillas sobre una alfombra, y una planta en el rincón. Alice puede rodearla.
+- **Pared del fondo, lado de Rosa:** una encimera (`back_counter`) con la cafetera (`coffee_machine`) y una taza, y encima una balda (`wall_shelf`) con tazas y platos. Está dibujada como la encimera de la cocina del apartamento (`waiting_room_asset_sheet`).
+- **Perspectiva de los muebles:** todos enseñan la cara de arriba y la de delante. Los que tocan la pared del fondo suben por ella lo que miden de alto (16 px la barra, la encimera y el mueble de la derecha), como en la cocina del apartamento.
+- **Huecos:** de la mesa a los taburetes, unos 83 px de pasillo; entre los dos grupos de mesa y bancos, 40 px; debajo de la última mesa, 40 px hasta la pared de abajo.
+
+**Nodos** (los mismos de `leo_store.tscn` y `apartment.tscn`):
+
+| Nodo | Tipo | Qué es |
+|---|---|---|
+| `RosaCafe` (raíz) | `Node2D` con `y_sort_enabled` | Script `rosa_cafe.gd`: solo pone a Alice en el `SpawnPoint` pedido (por defecto `FromStreet`). |
+| `InferiorLayer` | `TileMapLayer` | Suelo y pared del fondo. TileSet copiado de la tienda de Leo dentro de la escena (cambiarlo aquí no afecta a Leo), con las texturas propias del café en las fuentes 0 (suelo) y 2 (pared). |
+| `MiddleLayer` | `TileMapLayer` con y-sort | Contenedor, como en los otros interiores. |
+| `MiddleLayer/AssetsLayerInferior` | `TileMapLayer` con y-sort | Puerta, mesas, barra, mueble bajo de la derecha (filas 8–25, columnas 28–31), cafetera (columnas 24–26, filas 5–7) y mesita redonda (`round_table`, columnas 23–27, filas 29–32). |
+| `MiddleLayer/AssetsLayerSuperior` | `TileMapLayer` con y-sort | Bancos, taburetes, portezuela, encimera y estante de la pared del fondo (en otra capa para que no se pisen celdas con la barra y las mesas). Bancos de arriba (`bench_top`) en las filas 8–11 y 21–24, bancos de abajo (`bench_bottom`) en las 16–18 y 29–31, columnas 0–7; sillas de la mesita (`chair_left` en las columnas 21–23 y `chair_right` en las 28–30, filas 29–32); encimera (`back_counter`) en las columnas 20–31, filas 6–9; estante en las columnas 24–29, filas 2–5. |
+| `MiddleLayer/DecorFloor` | `TileMapLayer` con y-sort | Decoración del suelo (alfombra y felpudo), orden 2: por encima del suelo y por debajo de todo lo demás. Sin colisión. |
+| `MiddleLayer/DecorTop` | `TileMapLayer` con y-sort | Decoración de la pared y de encima de los muebles, y las plantas grandes (ver «Decoración»). |
+| `MiddleLayer/NPCS/Rosa` | `StaticBody2D` + `AnimatedSprite2D` + `CollisionShape2D` + `CharacterShadow` | Figura gris del tamaño de Rosa en su sitio, mirando a la izquierda, como Leo en su tienda. Sin diálogo. |
+| `MiddleLayer/Player` | instancia de `player.tscn` | Límites de cámara en `Player/Camera2D`: −86, −4, 341, 330 (ver «Cámara»). |
+| `SuperiorLayer/WallBorders` | `TileMapLayer` con TileMapDual | Bordes negros, como en Leo, 5 tiles alrededor de la sala. |
+| `SuperiorLayer/WallBorders/ColisonesDual` | `TileMapLayer` oculto | Colisiones de las paredes de los lados y de abajo, con el hueco de la entrada. |
+| `LightsContainer` | `Node2D` | `WarmFilter` (`CanvasModulate` 0,86/0,8/0,72) y cuatro `PointLight2D` cálidas y suaves: `RoomLight` y `BarLight` (la sala y la barra) y `WallLampLeft` (48, 20; escala 0,55, energía 0,3) y `WallLampRight` (176, 20; escala 0,5, energía 0,18, más suave porque esa mitad ya tiene `BarLight`), en las bombillas de los dos focos de pared. |
+| `InteractableDetectors/ExitToStreet` | instancia de `interactable_area.tscn` con `scene_transition_area.gd` | La salida ([Espacio] Salir) en (112, 304), **sin `target_scene_path`**: por ahora solo avisa en el registro. |
+| `ThoughtTriggers` | `Node2D` | Vacío. |
+| `SceneAudio` | `Node` (`scene_audio.gd`) | Vacío: sin música ni ambiente propios (los grillos de la calle se apagan al entrar). |
+| `SpawnPoints/FromStreet` | `Marker2D` (`SpawnPoint`, mirando arriba) | Llegada desde la calle, en la entrada (112, 274). |
+| `Seats/*` | `Marker2D` | Dónde va Alice al sentarse (ver abajo). Metadatos `facing` y `seat_height_px`. |
+| `CutscenePoints/StairsDoor`, `RosaSpot`, `StoolTalkCamera` | `Marker2D` | La puerta del fondo, el sitio de Rosa y el punto de cámara para la charla en la barra. |
+
+**Muebles** (`assets/cafe_furniture.aseprite`, capas con nombre por mueble y por detalle, cada mueble separado y con su medida final; tileset `tilesets/cafe_furniture.tres` con **rejilla de 8 px**, para poder colocar los muebles con precisión). Cada tile lleva su colisión (la huella del mueble en el suelo) y su `y_sort_origin` en la base del mueble (el borde de abajo menos 2 px). Excepciones: el mueble bajo de la derecha lleva −64, como lo que está contra las paredes de los lados en Leo, y la puerta se ordena en y 18 (con −64 quedaba debajo del suelo, porque comparte el orden por y con `InferiorLayer`). La colisión de cada mesa llega hasta su banco de arriba y casi hasta el de abajo, para que Alice no se meta entre banco y mesa.
+
+| Mueble | Región en la hoja (px) | Medida del dibujo | Colisión (px dentro de la región) |
+|---|---|---|---|
+| `table` | (0,0), 64×48 | tablero 62×26 + canto fino de 3 + patas, con el hueco de debajo a la vista | x 1–63, y 6–45 |
+| `bench_top` | (112,48), 64×32 | 48×28: espaldar de 16 + asiento | x 8–56, y 24–31 (solo la fila de abajo) |
+| `bench_bottom` | (112,144), 64×24 | 48×23: el mismo banco girado, visto por detrás (espaldar de 16 + bajo y patas) | x 8–56, y 5–23 (cubre también el hueco con la mesa) |
+| `stool` | (128,0), 16×16 | asiento ovalado de 12 de ancho + pata + base redonda | x 3–13, y 11–16 |
+| `door` | (144,0), 32×48 | 28×36 | ninguna (la da la pared) |
+| `bar` | (0,48), 32×144 | 30 de ancho: tablero de 128 + frente de 18 | x 1–31, y 0–143 |
+| `bar_gate` | (32,48), 48×16 | 44×12 | x 0–48, y 8–15 |
+| `side_counter` | (80,48), 32×144 | 20×144: tablero de 127 + frente de 17 (a la derecha de la región) | x 12–32, y 0–144 |
+| `wall_shelf` | (112,96), 48×32 | 44 de ancho: una balda con su cara de arriba, tazas y platos | ninguna (va en la pared) |
+| `back_counter` | (0,192), 96×32 | encimera de 45 de ancho (tablero de 14 + frente de 16) y los remates de la barra y del mueble de la derecha sobre la pared | ninguna (Alice no llega) |
+| `coffee_machine` | (112,168), 24×24 | 21×19: cara de arriba + frente | ninguna |
+
+Orden por y (la y final en el mundo): los bancos de arriba (`bench_top`, con espaldar) en y 93 y 197. Los de abajo (`bench_bottom`, espaldar visto por detrás, las tres filas, separados una fila de la mesa) en y 152 y 256, 1 px por debajo de su base (y 151 y 255), para que el espaldar tape las caderas de quien se sienta (marcadores en y 150 y 254); su colisión sube hasta la mesa (y 133 y 237), así que Alice no se mete entre los dos, y de pie justo debajo se para en y 154 y 258: queda por delante (comprobado). El estante (`wall_shelf`) y la encimera del fondo (`back_counter`) en y 18, como la puerta, salvo el remate de la barra (columnas de atlas 0–3, filas 24–25), en y 205 como la barra; la cafetera (`coffee_machine`) en y 19, encima de la encimera. El mueble de la derecha acaba donde acaba la barra (y 208): la esquina de abajo a la derecha (x 236–256, y 208–288) queda libre para Alice, y por ahí no se cuela detrás de la barra (la paran el mueble y la portezuela en y 210–211; comprobado). Copia de la versión anterior, por si hay que volver al mueble entero: `Documents/playtest/cafe_arte_respaldo_v2/`.
+
+Si Arte cambia un mueble de tamaño, hay que rehacer su colisión y su `y_sort_origin` en el tileset.
+
+**Decoración** (`assets/cafe_decor.aseprite`, fuente 1 del mismo tileset `cafe_furniture.tres`; cada objeto es un grupo de casillas que se puede mover en el editor). El orden es la y final en el mundo en el sitio donde está ahora: si se mueve un objeto a otra fila, su orden se mueve con él. Las dos servilleteras comparten tiles (las dos mesas están a la misma distancia de su servilletero), y los dos focos de pared también (los dos en la fila 2, a la misma altura).
+- Pared, orden 18, sin colisión: los dos cuadros, el reloj, la pizarra y los dos focos (una bombilla sin pantalla sobre una placa de latón). Los focos están en las casillas (5,1) y (21,1), a la misma altura (el izquierdo, centrado en la pared entre la esquina y la puerta, sobre los dos cuadros; los dos a 64 px del centro de la puerta), con el dibujo entre y 11 y 24, y comparten tiles. **Regla:** los focos de pared van siempre enteros por encima del marco de la puerta (que empieza en y 28).
+- Encima de los muebles, sin colisión: servilletero y taza con plato en la mesa de arriba (133), servilletero en la de abajo (237), jarrón en la mesita (262), bandeja de vasos y platillos en el mueble de la derecha (200), planta pequeña en la encimera (20).
+- Mesita redonda (`AssetsLayerInferior`, 260) y sus dos sillas (`AssetsLayerSuperior`, 259): una sola huella de colisión para las tres, x 170–242, y 250–262. Alice pasa por encima (entre la mesita y la portezuela) y por debajo (entre la mesita y la pared de abajo), y sale de la esquina de abajo a la derecha por debajo de la mesita; por el lado derecho no cabe (comprobado).
+- Plantas grandes (`DecorTop`, columnas 0–2 y 29–31, filas 32–35), orden 284; colisión solo del tiesto (x 5–18, y 20–29 de la región).
+- Alfombra (columnas 20–30, filas 28–33) y felpudo en `DecorFloor` (orden 2).
+- **La barra está vacía a propósito**: es el sitio de la taza, el azucarero, la ficha y la servilleta de la escena de Rosa. Por lo mismo, la decoración no lleva fotos, azul vivo ni textos.
+- Origen (copias con el color apagado, los originales no se tocaron; según el usuario, los hizo él a mano): de `waiting_room_asset_sheet`, los dos cuadros; de `wall_clock_animated`, el reloj; de `bathroom_asset_sheet`, la alfombra (12 px más ancha que la original); de `hallway_sprite_sheet`, el felpudo; de `room_asset_sheet`, la planta pequeña; de `store_sprites` (tienda de Leo), la planta grande; de `street_addons_extra`, la pizarra de la taza, sin patas y con su color. Nuevo: la mesita, las sillas, los focos de pared, el servilletero, la taza con plato, el jarrón, la bandeja de copas y los platos.
+
+**Asientos** (`Seats`, sin pose todavía; cada marcador está en el centro del asiento, a la altura del suelo, y `seat_height_px` dice a cuántos px del suelo queda el asiento). Alice solo tiene la pose sentada de frente.
+- Taburetes (`StoolTop`, `StoolMiddle`, `StoolBottom`: x 152, y 103 / 143 / 183): Alice de lado, **mirando a la derecha** (hacia la barra y Rosa). Asiento de 12×5 px, a unos 10 px del suelo, separados 40 px. **Falta en Arte:** la pose sentada de lado, mirando a la derecha (con `flip_h` sirve también para la izquierda).
+- Bancos (`BenchTable1Top` y `Bottom`, `BenchTable2Top` y `Bottom`: x 32, y 95 / 150 / 199 / 254): asiento de 48×7 px (caben dos), a unos 8 px del suelo. Los de arriba de cada mesa miran abajo (de frente: la pose actual sirve); los de abajo miran **arriba** (de espaldas: falta esa pose).
+- Sillas de la mesita (`ChairLeft` en (180, 260), **mirando a la derecha**; `ChairRight` en (232, 260), **mirando a la izquierda**): asiento a unos 9 px del suelo (`seat_height_px` 9).
+
+**Cámara.** La sala (256 px) es más estrecha que la pantalla (427 px): la cámara queda centrada en x 128 y quieta a los lados, con negro a los dos lados, como en los otros interiores. En vertical se mueve un poco (la sala con la pared mide 288 px y la pantalla 256). Para la charla en la barra, `CutscenePoints/StoolTalkCamera` (182, 124) deja a Alice en el taburete del medio, la barra y a Rosa entre los dos retratos y por encima de la caja de diálogo: `player.pan_camera_to(punto, t)` y luego `reset_camera(t)`. No hace falta tocar los límites: `pan_camera_to` mueve el `offset`, y los límites no lo frenan (comprobado). Los bordes negros llegan hasta x 416, de sobra para ese punto.
+
+**Para conectarla a la calle** (no hecho: `rosa_street.tscn` no se tocó):
+- En `rosa_street`, que `CafeDoor` cambie de escena a `res://scenes/rosa_cafe_scene/scenes/rosa_cafe.tscn` (hoy recarga la calle): con `FadeTransition.transition_to_scene` y, si hace falta, `GameManager.spawn_point = "FromStreet"`.
+- Aquí, darle a `ExitToStreet` `target_scene_path = res://scenes/street_scenes/scenes/rosa_street.tscn` y un `spawn_point` de esa calle.
+- En `rosa_street`, añadir bajo `SpawnPoints` un punto delante de la puerta del café (p. ej. `FromCafe`) y que `rosa_street.gd` lo lea con `GameManager.take_spawn_point()`.
+
+**Probado (2026-12-29, versión compacta, en silencio):**
+- Alice entra y llega caminando a los tres taburetes, a los dos lados de cada mesa, a la puerta del fondo y a la salida (que muestra su aviso), sin atascarse.
+- No puede pasar detrás de la barra: por debajo la paran la barra, la portezuela y el mueble de la derecha (y 210–211, también desde la esquina libre), y entre los taburetes y la barra no cabe (se para en x 152,5). Tampoco cabe entre una mesa y sus bancos, ni atraviesa las paredes.
+- Con el punto de charla y la caja abierta con dos retratos (Alice y Clara, que hace de Rosa), se ven Alice, la barra y Rosa.
+- Capturas en `Documents/playtest/shots/2026-12-29_cafe_gris_v2/`.
+- Con la decoración (ronda 3): la entrada, la puerta del fondo, los tres taburetes y la portezuela siguen igual; Alice pasa entre las dos mesas, no se mete entre una mesa y su banco de abajo (se para en x 64,5), rodea la mesita sin atascarse y no atraviesa las plantas. Capturas 12 y 13.

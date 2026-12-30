@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/street_scenes/blockout/blockout_box.gd" id="1_box"]
+
+[sub_resource type="RectangleShape2D" id="Shape_box"]
+resource_local_to_scene = true
+size = Vector2(64, 96)
+
+[node name="BlockoutBox" type="Node2D"]
+script = ExtResource("1_box")
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Body"]
+position = Vector2(0, -48)
+shape = SubResource("Shape_box")

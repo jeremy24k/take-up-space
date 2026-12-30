@@ -63,13 +63,29 @@ var heading: Vector2 = Vector2.RIGHT
 ## gives the player time to press Space. It walks on once she is a bit
 ## further away. 0 = never stops.
 @export var pause_near_player: float = 0.0
+## After Alice talks to it (any InteractableArea child: a remark, a thought,
+## a conversation), it walks on and ignores her for this long (s), and then
+## until she has also moved away, so it does not stand there as if it were
+## waiting for something more. 0 = it stops by her again at once.
+@export var ignore_player_after_talk: float = 4.0
 
 ## Extra distance before walking on again, so it does not stutter at the edge.
 const PAUSE_HYSTERESIS: float = 12.0
+## While it ignores her it still never walks through her: if she stands in its
+## way (this far ahead and this close to its line) it waits, facing where it
+## goes, and walks on once she is out of the way.
+const BLOCKED_AHEAD: float = 16.0
+const BLOCKED_SIDE: float = 9.0
 
 var _walk_tween: Tween
 var _walk_direction := Vector2.ZERO
 var _paused_for_player: bool = false
+var _ignore_time_left: float = 0.0
+var _ignore_until_away: bool = false
+var _blocked_by_player: bool = false
+## Set when it paused its walk tween for her (a talk ending while it stood
+## by her, or her standing in its way): only then is there a walk to resume.
+var _walk_held: bool = false
 ## Bumped by start_patrol / stop_patrol: a patrol loop that sees a newer
 ## token stops.
 var _patrol_token: int = 0
@@ -80,12 +96,19 @@ var _patrol_token: int = 0
 func _physics_process(delta: float) -> void:
 	if _trail_leader != null:
 		_walk_the_trail(delta)
-	if pause_near_player <= 0.0 or _walk_tween == null or not _walk_tween.is_valid():
+	var ignoring := _ignore_time_left > 0.0 or _ignore_until_away
+	if (pause_near_player <= 0.0 and not ignoring) or _walk_tween == null or not _walk_tween.is_valid():
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player == null:
 		return
 	var distance := global_position.distance_to(player.global_position)
+	if ignoring:
+		_ignore_time_left = maxf(_ignore_time_left - delta, 0.0)
+		_keep_clear_of(player)
+		if _ignore_time_left == 0.0 and not _blocked_by_player and distance > pause_near_player + PAUSE_HYSTERESIS:
+			_ignore_until_away = false
+		return
 	if not _paused_for_player and distance <= pause_near_player:
 		_paused_for_player = true
 		_walk_tween.pause()
@@ -97,6 +120,63 @@ func _physics_process(delta: float) -> void:
 		_paused_for_player = false
 		play_move(_walk_direction)
 		_walk_tween.play()
+
+## Walks on and leaves Alice alone for `seconds`, then until she has moved
+## away. Called by itself after a talk (ignore_player_after_talk); a scene can
+## call it too.
+func ignore_player_for(seconds: float) -> void:
+	_ignore_time_left = seconds
+	_ignore_until_away = true
+	# The walk itself resumes on the next physics tick (_keep_clear_of): a
+	# scene that froze it for the talk puts its sprite back first.
+	if _paused_for_player:
+		_paused_for_player = false
+		_walk_held = true
+
+## While ignoring her: walks on, except when she is right in its way.
+func _keep_clear_of(player: Node2D) -> void:
+	var to_player := player.global_position - global_position
+	var ahead := to_player.dot(_walk_direction)
+	var side := absf(to_player.cross(_walk_direction))
+	var blocked := ahead > 0.0 and ahead < BLOCKED_AHEAD and side < BLOCKED_SIDE
+	if blocked:
+		if not _blocked_by_player:
+			_blocked_by_player = true
+			face_direction(_walk_direction)
+		if _walk_tween.is_running():
+			_walk_tween.pause()
+			_walk_held = true
+	elif _walk_held:
+		_resume_walk()
+	elif _blocked_by_player:
+		# Its leg ended while she stood there: the next leg starts on its own.
+		_blocked_by_player = false
+
+func _resume_walk() -> void:
+	_blocked_by_player = false
+	_walk_held = false
+	play_move(_walk_direction)
+	if _walk_tween and _walk_tween.is_valid():
+		_walk_tween.play()
+
+## Every InteractableArea child (its talk area, its AmbientThought) counts as
+## talking to it: when that talk is over it ignores her for a while.
+func _watch_talks() -> void:
+	for child in get_children():
+		if child is InteractableArea:
+			(child as InteractableArea).interacted.connect(_on_talked_to.bind(child))
+
+func _on_talked_to(area: InteractableArea) -> void:
+	if ignore_player_after_talk <= 0.0:
+		return
+	# A remark ends with its own signal: a thought it replaced ending must not
+	# count. A conversation ends with its timeline.
+	var done: Signal = area.remark_finished if area.has_signal("remark_finished") else Dialogic.timeline_ended
+	if not done.is_connected(_on_talk_over):
+		done.connect(_on_talk_over, CONNECT_ONE_SHOT)
+
+func _on_talk_over() -> void:
+	ignore_player_for(ignore_player_after_talk)
 
 # =========================
 # Patrol configuration
@@ -261,6 +341,8 @@ func stop_patrol() -> void:
 		# Wakes up the leg that was waiting for it, so the old patrol ends.
 		_walk_tween.finished.emit()
 	_paused_for_player = false
+	_blocked_by_player = false
+	_walk_held = false
 	face_direction(Vector2.DOWN)
 
 ## Laps around points, back to the first one each time, with patrol_pause
@@ -419,6 +501,7 @@ func _ready() -> void:
 	if xray_silhouette:
 		# Deferred: the scene's camera has to be in place (it sets the zoom).
 		_make_xray.call_deferred()
+	_watch_talks()
 
 # =========================
 # X-ray silhouette

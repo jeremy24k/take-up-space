@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://global/traffic/passing_traffic.gd" id="1_script"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/sedan_blue.aseprite" id="2_sedan_blue"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/taxi.aseprite" id="3_taxi"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/hatchback_red.aseprite" id="4_hatchback_red"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/suv_black.aseprite" id="5_suv_black"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/van_white.aseprite" id="6_van_white"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/micro_green.aseprite" id="7_micro_green"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/pickup_brown.aseprite" id="8_pickup_brown"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/wagon_white.aseprite" id="9_wagon_white"]
+[ext_resource type="SpriteFrames" path="res://global/traffic/assets/minivan_green.aseprite" id="10_minivan_green"]
+[ext_resource type="AudioStream" path="res://audio/sfx/car_tyres_1.ogg" id="11_tyres_1"]
+[ext_resource type="AudioStream" path="res://audio/sfx/car_tyres_2.ogg" id="12_tyres_2"]
+[ext_resource type="AudioStream" path="res://audio/sfx/car_tyres_heavy.ogg" id="13_tyres_heavy"]
+
+[node name="PassingTraffic" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_script")
+vehicles = Array[SpriteFrames]([ExtResource("2_sedan_blue"), ExtResource("3_taxi"), ExtResource("4_hatchback_red"), ExtResource("5_suv_black"), ExtResource("6_van_white"), ExtResource("7_micro_green"), ExtResource("8_pickup_brown"), ExtResource("9_wagon_white"), ExtResource("10_minivan_green")])
+sounds = Array[AudioStream]([ExtResource("11_tyres_1"), ExtResource("11_tyres_1"), ExtResource("12_tyres_2"), ExtResource("11_tyres_1"), ExtResource("13_tyres_heavy"), ExtResource("12_tyres_2"), ExtResource("13_tyres_heavy"), ExtResource("11_tyres_1"), ExtResource("11_tyres_1")])
+sound_volumes_db = Array[float]([-12.0, -12.0, -13.0, -12.0, -11.0, -13.0, -11.0, -12.0, -12.0])

@@ -180,7 +180,7 @@ func say(lines: Array[String], close_on_move := false, hold_base := DEFAULT_HOLD
 	while Dialogic.current_timeline != null and not is_showing():
 		await Dialogic.timeline_ended
 	if is_showing():
-		await Dialogic.end_timeline(true)
+		await end_timeline_safely(true)
 
 	var timeline := _build_timeline(clean)
 	_token_counter += 1
@@ -235,8 +235,22 @@ func _watch(token: int, close_on_move: bool, bubbles: Array[Node2D]) -> void:
 		if close_on_move and Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down") != Vector2.ZERO:
 			await _leave_cloud()
 			if _is_showing_token(token):
-				await Dialogic.end_timeline()
+				await end_timeline_safely()
 			return
+
+## Use this instead of Dialogic.end_timeline(). That one empties the
+## timeline's event list at once but frees the layout a frame later, and a
+## line still revealing then finishes in that frame: its text event wakes up,
+## looks itself up in the empty list and errors (Out of bounds get index '-1'
+## in subsystem_choices.gd is_question), which stops the game. A thought's
+## text reveals in the frame after it starts, so closing or replacing one right
+## then hit it (Alice talking to the balloon kid, 2026-12-23). Finishing every
+## reveal first wakes the event while its timeline is still there.
+func end_timeline_safely(skip_ending := false) -> void:
+	for text_node in get_tree().get_nodes_in_group(&"dialogic_dialog_text"):
+		if text_node.get(&"revealing"):
+			text_node.finish_text()
+	await Dialogic.end_timeline(skip_ending)
 
 ## A thought timeline does not end at once: Dialogic then runs its closing
 ## timeline ("[clear]", dialog_ending_timeline) on the same layout, and frees
