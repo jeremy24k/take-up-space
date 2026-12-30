@@ -25,6 +25,10 @@ signal gap_started
 signal gap_ended
 
 const SILENT_DB := -80.0
+## A line counts as heard (lines_between()) with at least this much of it left
+## at the start, and begun this long before the end.
+const LINE_HEARD_MIN := 1.0
+const LINE_BEGUN_MIN := 0.3
 ## How fast her voice and guitar go when she stops, unless the gap says
 ## otherwise ("voice_fade", "guitar_fade").
 const GAP_FADE_TIME := 0.5
@@ -46,12 +50,15 @@ enum { VOICE, GUITAR, GUITAR_WRONG }
 var _bars: Array[Dictionary] = []
 ## The play-along (FollowAlong): {notes: [{t, dir}] x3, can_fail, best}.
 var _groups: Array[Dictionary] = []
+## Her lines, {t, end} in the song's own time (lines_between()).
+var _lines: Array[Dictionary] = []
 ## song_clock() times of single notes to get wrong (fail_once_at()).
 var _fail_at: Array[float] = []
 ## Times the song has started again, and the last position, to notice it.
 var _loops: int = 0
-## The gaps she may leave (opening.json): {at, end, hum, hum_at, notes}, and
-## the one she will (leave_gap()), in song_clock() time.
+## The gaps she may leave (opening.json): {at, end, hum, hum_at, notes, line},
+## and the one she will (leave_gap()), in song_clock() time. `line` is what
+## Alice sings in it, {t, end, text}, for the subtitles ({} if not given).
 var _gaps: Array[Dictionary] = []
 var _gap: Dictionary = {}
 var _in_gap: bool = false
@@ -116,8 +123,12 @@ func start(data_path: String) -> bool:
 			"guitar_at": float(gap.get("guitar_at", gap.at)),
 			"guitar_fade": float(gap.get("guitar_fade", GAP_FADE_TIME)),
 			"tail": String(gap.get("tail", "")), "tail_at": float(gap.get("tail_at", gap.at)),
-			"hum_delay": float(gap.get("hum_delay", 0.0)), "notes": notes})
+			"hum_delay": float(gap.get("hum_delay", 0.0)), "notes": notes,
+			"line": gap.get("line", {})})
 	_gaps.sort_custom(func(a, b): return a.at < b.at)
+	_lines.clear()
+	for line in data.get("lyrics", []):
+		_lines.append({"t": float(line.t), "end": float(line.end)})
 	var start_at := float(data.get("start_at", 0.0))
 	_set_clara_level(0.0 if start_at > 0.0 else 1.0, 0.0 if start_at > 0.0 else 1.0)
 	stream = _tracks
@@ -188,14 +199,29 @@ func upcoming_gaps(after: float) -> Array[Dictionary]:
 		var notes: Array[Dictionary] = []
 		for note in gap.notes:
 			notes.append({"t": note.t + shift, "dir": note.dir})
+		var line: Dictionary = gap.line.duplicate()
+		if not line.is_empty():
+			line.t = float(line.t) + shift
+			line.end = float(line.end) + shift
 		found.append({"at": gap.at + shift, "end": gap.end + shift, "hum": gap.hum,
 			"hum_at": gap.hum_at + shift,
 			"fail_at": gap.fail_at + shift if gap.fail_at >= 0.0 else -1.0,
 			"voice_fade": gap.voice_fade, "guitar_at": gap.guitar_at + shift,
 			"guitar_fade": gap.guitar_fade, "tail": gap.tail, "tail_at": gap.tail_at + shift,
-			"hum_delay": gap.hum_delay, "notes": notes})
+			"hum_delay": gap.hum_delay, "notes": notes, "line": line})
 	found.sort_custom(func(a, b): return a.at < b.at)
 	return found
+
+## How many of her lines are heard between two song_clock() times. One that
+## was almost over, or has hardly begun, does not count.
+func lines_between(from: float, to: float) -> int:
+	var count := 0
+	for turn in range(floori(from / _length()), floori(to / _length()) + 1):
+		var shift := turn * _length()
+		for line in _lines:
+			if line.end + shift >= from + LINE_HEARD_MIN and line.t + shift < to - LINE_BEGUN_MIN:
+				count += 1
+	return count
 
 ## Clara will stop in this gap (one of upcoming_gaps()). The song does not
 ## come back after it.

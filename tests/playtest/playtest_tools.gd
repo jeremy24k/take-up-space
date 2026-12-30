@@ -544,7 +544,7 @@ func start_chapter(chapter: String, lang: String = "") -> String:
 	if lang != "":
 		Localization._apply(lang)
 	if Dialogic.current_timeline != null:
-		Dialogic.end_timeline()
+		ThoughtBox.end_timeline_safely()
 	GameManager.reset()
 	var order: Array = CHAPTERS.keys()
 	var reached := order.find(chapter)

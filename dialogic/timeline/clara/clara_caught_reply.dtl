@@ -2,13 +2,17 @@
 if {anxiety_result} == "truth":
 	join alice (nervous) leftmost
 	alice: Yo... sí. Un poco. #id:90c
+	join clara (smile) rightmost
 	clara: (sonríe) ¡Lo sabía! #id:90d
+	leave clara
 	[signal arg="another_turns"]
 	[signal arg="clara_confidence:1"]
 elif {anxiety_result} == "deny":
 	join alice (nervous) leftmost
 	alice: No, yo no... #id:90e
+	join clara (surprised) rightmost
 	clara: (levanta una ceja, divertida) #id:90f
+	leave clara
 else:
 	join alice (worried) leftmost
 	alice: Yo... es que... #id:869
@@ -16,5 +20,7 @@ else:
 alice: (mira a las personas que la observan. Baja la cabeza.) Lo siento. #id:86a
 leave alice
 [signal arg="alice_flees"]
+join clara (surprised) rightmost
 clara: ¿Eh? ¡No, no! Si... #id:86b
+leave clara
 (Pero Alice ya se está alejando.) #id:86c

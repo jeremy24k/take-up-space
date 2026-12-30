@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/street_scenes/blockout/blockout_stairs.gd" id="1_stairs"]
+
+[node name="BlockoutStairs" type="Node2D"]
+script = ExtResource("1_stairs")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Railing" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(0, -4, -102, 50, -102, 54, 0, 0)
+
+[node name="Below" type="CollisionPolygon2D" parent="Walls"]
+polygon = PackedVector2Array(0, 44, -102, 98, 0, 98)

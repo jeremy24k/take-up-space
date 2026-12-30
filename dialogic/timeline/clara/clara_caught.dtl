@@ -1,2 +1,4 @@
+join clara (surprised) rightmost
 clara: ¿Te sabes esa parte? #id:866
+leave clara
 [signal arg="plaza_back"]

@@ -163,6 +163,13 @@ const NEAR_LINE := "Hasta la farola naranja, Alice."
 ## it, unseen.
 @export var follow_arrows: bool = false
 @export_subgroup("Clara leaves the line")
+## How long Alice listens before Clara stops, from the moment she is still and
+## the box is closed: the gap closest to gap_wait, never before gap_wait_min
+## or with fewer than gap_lines_min of Clara's lines heard, whatever part of
+## the song she arrives at.
+@export var gap_wait: float = 11.0
+@export var gap_wait_min: float = 7.0
+@export var gap_lines_min: int = 2
 ## Since round 4 (2026-12-19) Clara misses no note: in the first gap she
 ## stops on purpose and offers the line to the crowd: her hand goes still on
 ## the strings (no lift: seen from above it read as floating, round 6). The
@@ -371,10 +378,11 @@ const NEAR_LINE := "Hasta la farola naranja, Alice."
 ## The camera moves this much towards her when Alice stands up.
 @export var goodbye_camera_shift: Vector2 = Vector2(60, 0)
 ## While they talk after "¡Espera!", Alice's portrait covers the left of the
-## screen: the camera keeps both of them right of this screen x (px), and
-## the one on the right left of `pair_screen_right`.
+## screen and Clara's the right (from x 905): the camera keeps both of them
+## right of this screen x (px), and the one on the right left of
+## `pair_screen_right`. With no room for both, the left one wins.
 @export var pair_screen_left: float = 340.0
-@export var pair_screen_right: float = 1200.0
+@export var pair_screen_right: float = 840.0
 @export var pair_frame_time: float = 0.8
 
 @export_group("The closing")
@@ -670,15 +678,18 @@ func _update_opening_volume() -> void:
 	var k := inverse_lerp(opening_far_distance, opening_near_distance, distance)
 	_opening.volume_db = lerpf(opening_far_db, opening_near_db, clampf(k, 0.0, 1.0))
 
-## Alice listens, with the lyrics below (SongSubtitles). Clara gets one note
-## wrong; some phrases later she stops, singing and playing: what is left is
+## Alice listens, with the lyrics below (SongSubtitles). Two or three lines
+## later (gap_wait) Clara stops, singing and playing: what is left is
 ## Alice's voice, and the subtitle turns hers. The plaza goes dark around her
 ## (_the_instant()) and stays so, through a beat of silence, until Clara asks
-## (caught). FollowAlong schedules the wrong note and the gap; its arrows only
+## (caught). FollowAlong chooses and schedules the gap; its arrows only
 ## show with follow_arrows.
 func _follow_the_song() -> void:
 	var follow := FollowAlong.new()
 	follow.lanes_shown = follow_arrows
+	follow.gap_wait = gap_wait
+	follow.gap_wait_min = gap_wait_min
+	follow.gap_lines_min = gap_lines_min
 	add_child(follow)
 	follow.setup(_opening)
 	_look_at_clara(3.0)

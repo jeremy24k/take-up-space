@@ -19,16 +19,19 @@ extends CanvasLayer
 ##
 ## A gap can be told with captions first (`captions`, set before adding it):
 ## short grey lines with no name, from the moment Clara stops, until
-## `captions_end`; only then Alice's line. In a gap with "hum_delay" Alice
-## comes in that much after the lyrics' time, and so does her line.
+## `captions_end`; only then Alice's line: the gap's own "line", with the
+## times she really sings it. Without one it is worked out from the lyrics,
+## "hum_delay" later.
 
 const FONT := preload("res://fonts/m3x6.ttf")
 const NAME_FONT_SIZE := 32
 ## Until the scene says otherwise.
 const DEFAULT_VOICE := {"name": "", "color": Color(1, 0.95, 0.85)}
 const OUTLINE_COLOR := Color(0.08, 0.06, 0.14)
-const FADE_IN_TIME := 0.35
-const FADE_OUT_TIME := 0.2
+## Sung lines: short, so each one is up with the voice and the quick ones
+## (one second long) can be read.
+const FADE_IN_TIME := 0.15
+const FADE_OUT_TIME := 0.1
 ## Captions: neutral, no one's colour.
 const CAPTION_COLOR := Color("#BDBDBD")
 const CAPTION_FADE_TIME := 0.15
@@ -132,7 +135,7 @@ func _process(_delta: float) -> void:
 		if not captions.is_empty() and into < captions_end:
 			_show(_caption_at(into), Kind.CAPTION)
 		else:
-			_show(_alice_line_at(now - float(gap.get("hum_delay", 0.0)), gap), Kind.ALICE)
+			_show(_alice_line_at(now, gap), Kind.ALICE)
 	else:
 		_show(_line_at(fposmod(now, _song.song_length())), Kind.CLARA)
 
@@ -154,6 +157,10 @@ func _line_at(time: float) -> Dictionary:
 ## In the gap: the line Alice sings, in song_clock() time like `gap`. In some
 ## gaps Clara stops halfway through a line: then the rest of it is Alice's.
 func _alice_line_at(now: float, gap: Dictionary) -> Dictionary:
+	var own: Dictionary = gap.get("line", {})
+	if not own.is_empty():
+		return own if now >= own.t and now < own.end else {}
+	now -= float(gap.get("hum_delay", 0.0))
 	var shift: float = gap.at - fposmod(gap.at, _song.song_length())
 	for line in _lyrics:
 		if now >= line.t + shift and now < line.end + shift:
@@ -171,7 +178,11 @@ func _show(line: Dictionary, kind: Kind) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(_box, "modulate:a", 0.0, 0.05 if cut else (CAPTION_FADE_TIME if quick else FADE_OUT_TIME))
+	# A sung line with nothing on screen before it does not wait for a fade out.
+	if quick or _box.modulate.a > 0.0:
+		_tween.tween_property(_box, "modulate:a", 0.0, 0.05 if cut else (CAPTION_FADE_TIME if quick else FADE_OUT_TIME))
+	elif line.is_empty():
+		_tween.kill()
 	if line.is_empty():
 		return
 	var text: String

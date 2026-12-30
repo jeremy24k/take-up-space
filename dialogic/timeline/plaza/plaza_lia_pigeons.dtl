@@ -10,6 +10,7 @@ lia: ¿La paloma o tú? #id:39f
 update alice (worried)
 alice: ...Las dos, creo. #id:3a0
 [signal arg="pigeons_fly"]
+update lia (laughing)
 (La paloma gorda sale volando. Lía da un saltito hacia atrás y se ríe a carcajadas.) #id:3a1
 lia: ¡Se asustó ella! Y tú no. #id:3a2
 update alice (relaxed)

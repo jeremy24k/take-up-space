@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://global/traffic/passing_vehicle.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://global/lights/light_soft_wide.tres" id="2_soft"]
+
+[sub_resource type="CanvasItemMaterial" id="Mat_additive"]
+blend_mode = 1
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_halo"]
+gradient = SubResource("Gradient_halo")
+width = 8
+height = 8
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="PassingVehicle" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+
+[node name="HeadHalo" type="Sprite2D" parent="."]
+modulate = Color(1, 0.93, 0.75, 0.7)
+material = SubResource("Mat_additive")
+texture = SubResource("Tex_halo")
+
+[node name="TailHalo" type="Sprite2D" parent="."]
+modulate = Color(1, 0.18, 0.12, 0.6)
+material = SubResource("Mat_additive")
+scale = Vector2(0.75, 0.75)
+texture = SubResource("Tex_halo")
+
+[node name="HeadLight" type="PointLight2D" parent="."]
+scale = Vector2(0.7, 0.28)
+color = Color(1, 0.92, 0.75, 1)
+energy = 0.7
+range_item_cull_mask = 2
+texture = ExtResource("2_soft")
+
+[node name="TailLight" type="PointLight2D" parent="."]
+scale = Vector2(0.3, 0.16)
+color = Color(1, 0.15, 0.1, 1)
+energy = 0.45
+range_item_cull_mask = 2
+texture = ExtResource("2_soft")
+
+[node name="Engine" type="AudioStreamPlayer2D" parent="."]
+bus = &"SFX"

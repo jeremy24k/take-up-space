@@ -1,0 +1,215 @@
+[gd_scene format=3 uid="uid://bcx7tgwntuqjw"]
+
+[ext_resource type="Script" uid="uid://bk2ijsj0a2e81" path="res://scenes/street_scenes/scenes/rosa_street_blockout.gd" id="1_scene"]
+[ext_resource type="PackedScene" path="res://scenes/street_scenes/blockout/blockout_box.tscn" id="2_box"]
+[ext_resource type="PackedScene" path="res://scenes/street_scenes/blockout/blockout_stairs.tscn" id="3_stairs"]
+[ext_resource type="PackedScene" uid="uid://myv7hnkrtdph" path="res://player/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" uid="uid://8tqtwmda8maa" path="res://scenes/plaza_scene/seat/seat_spot.tscn" id="5_seat"]
+[ext_resource type="PackedScene" uid="uid://bp38bbrvj21e2" path="res://global/interactable_area.tscn" id="6_area"]
+[ext_resource type="PackedScene" path="res://global/lights/street_lamp.tscn" id="7_lamp"]
+[ext_resource type="Texture2D" uid="uid://dryr0xlu50bcn" path="res://global/lights/light_soft_wide.tres" id="8_soft"]
+[ext_resource type="Script" uid="uid://jlujeredis18" path="res://global/spawn_point.gd" id="9_spawn"]
+
+[sub_resource type="RectangleShape2D" id="Shape_edge"]
+size = Vector2(16, 288)
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(22, 14)
+
+[node name="RosaStreetBlockout" type="Node2D" unique_id=1838079750]
+script = ExtResource("1_scene")
+
+[node name="Night" type="CanvasModulate" parent="." unique_id=1232484151]
+color = Color(0.32, 0.35, 0.5, 1)
+
+[node name="CameraLimits" type="Node2D" parent="." unique_id=2116569238]
+
+[node name="TopLeft" type="Marker2D" parent="CameraLimits" unique_id=917949186]
+
+[node name="Wall" type="StaticBody2D" parent="CameraLimits/TopLeft" unique_id=773626262]
+
+[node name="Shape" type="CollisionShape2D" parent="CameraLimits/TopLeft/Wall" unique_id=358817476]
+position = Vector2(-8, 144)
+shape = SubResource("Shape_edge")
+
+[node name="BottomRight" type="Marker2D" parent="CameraLimits" unique_id=1051463497]
+position = Vector2(864, 288)
+
+[node name="Wall" type="StaticBody2D" parent="CameraLimits/BottomRight" unique_id=1154105540]
+
+[node name="Shape" type="CollisionShape2D" parent="CameraLimits/BottomRight/Wall" unique_id=1539581401]
+position = Vector2(8, -144)
+shape = SubResource("Shape_edge")
+
+[node name="Ground" type="Node2D" parent="." unique_id=550816856]
+z_index = -1
+
+[node name="Sky" parent="Ground" unique_id=650285844 instance=ExtResource("2_box")]
+position = Vector2(432, 200)
+size = Vector2(864, 200)
+color = Color(0.1, 0.11, 0.2, 1)
+solid = 0
+
+[node name="LowerSidewalk" parent="Ground" unique_id=2133992946 instance=ExtResource("2_box")]
+position = Vector2(210, 244)
+size = Vector2(420, 54)
+color = Color(0.5, 0.5, 0.53, 1)
+solid = 0
+
+[node name="UpperSidewalk" parent="Ground" unique_id=1155389707 instance=ExtResource("2_box")]
+position = Vector2(591, 190)
+size = Vector2(546, 90)
+color = Color(0.57, 0.57, 0.6, 1)
+solid = 0
+
+[node name="RetainingWall" parent="Ground" unique_id=196771438 instance=ExtResource("2_box")]
+position = Vector2(642, 244)
+size = Vector2(444, 54)
+color = Color(0.36, 0.36, 0.4, 1)
+label_text = "Muro"
+
+[node name="Street" parent="Ground" unique_id=1789839509 instance=ExtResource("2_box")]
+position = Vector2(432, 288)
+size = Vector2(864, 44)
+color = Color(0.17, 0.17, 0.21, 1)
+label_text = "Calle"
+
+[node name="Stairs" parent="Ground" unique_id=670980654 instance=ExtResource("3_stairs")]
+process_physics_priority = -1
+position = Vector2(420, 146)
+
+[node name="World" type="Node2D" parent="." unique_id=1038584040]
+y_sort_enabled = true
+
+[node name="LeftEdge" parent="World" unique_id=804033438 instance=ExtResource("2_box")]
+position = Vector2(19, 200)
+size = Vector2(38, 150)
+color = Color(0.3, 0.3, 0.36, 1)
+
+[node name="Cafe" parent="World" unique_id=441691695 instance=ExtResource("2_box")]
+position = Vector2(122, 200)
+size = Vector2(168, 100)
+color = Color(0.46, 0.34, 0.28, 1)
+label_text = "Café de Rosa"
+
+[node name="Window" parent="World/Cafe" unique_id=1438963299 instance=ExtResource("2_box")]
+position = Vector2(-30, -14)
+size = Vector2(72, 32)
+color = Color(1, 0.82, 0.5, 1)
+solid = 0
+
+[node name="Door" parent="World/Cafe" unique_id=1506360049 instance=ExtResource("2_box")]
+position = Vector2(44, 0)
+size = Vector2(20, 32)
+color = Color(0.36, 0.22, 0.13, 1)
+solid = 0
+
+[node name="DoorArea" parent="World/Cafe" unique_id=1691176835 instance=ExtResource("6_area")]
+position = Vector2(44, -7)
+prompt_text = "[Espacio] Entrar"
+
+[node name="CollisionShape2D" parent="World/Cafe/DoorArea" index="0" unique_id=1198806918]
+shape = SubResource("Shape_door")
+
+[node name="Glow" type="PointLight2D" parent="World/Cafe" unique_id=2076144396]
+position = Vector2(30, 20)
+scale = Vector2(7, 2.2)
+color = Color(1, 0.72, 0.42, 1)
+energy = 1.1
+texture = ExtResource("8_soft")
+metadata/_edit_lock_ = true
+
+[node name="Building" parent="World" unique_id=374673696 instance=ExtResource("2_box")]
+position = Vector2(262, 200)
+size = Vector2(112, 110)
+color = Color(0.4, 0.42, 0.5, 1)
+label_text = "Edificio"
+
+[node name="Fence" parent="World" unique_id=1361801689 instance=ExtResource("2_box")]
+position = Vector2(418, 112)
+size = Vector2(200, 36)
+color = Color(0.28, 0.3, 0.33, 1)
+label_text = "Reja"
+bar_spacing = 6.0
+
+[node name="BenchSeat" parent="World" unique_id=774795848 instance=ExtResource("5_seat")]
+y_sort_enabled = true
+position = Vector2(489, 127)
+
+[node name="BenchBox" parent="World/BenchSeat" unique_id=1721532068 instance=ExtResource("2_box")]
+position = Vector2(0, 10)
+size = Vector2(40, 14)
+color = Color(0.5, 0.36, 0.22, 1)
+solid = 1
+
+[node name="Tree" parent="World" unique_id=1633709703 instance=ExtResource("2_box")]
+position = Vector2(452, 131)
+size = Vector2(6, 30)
+color = Color(0.45, 0.3, 0.18, 1)
+solid = 1
+
+[node name="Canopy" parent="World/Tree" unique_id=907336482 instance=ExtResource("2_box")]
+position = Vector2(0, -24)
+size = Vector2(36, 30)
+color = Color(0.25, 0.45, 0.28, 1)
+solid = 0
+
+[node name="Tower" parent="World" unique_id=1862524511 instance=ExtResource("2_box")]
+position = Vector2(558, 140)
+size = Vector2(80, 140)
+color = Color(0.36, 0.38, 0.46, 1)
+label_text = "Torre"
+
+[node name="Shop" parent="World" unique_id=1077292294 instance=ExtResource("2_box")]
+position = Vector2(662, 140)
+size = Vector2(128, 70)
+color = Color(0.42, 0.44, 0.48, 1)
+label_text = "Tienda"
+
+[node name="Window" parent="World/Shop" unique_id=1926807684 instance=ExtResource("2_box")]
+position = Vector2(-22, -8)
+size = Vector2(60, 26)
+color = Color(0.4, 0.6, 0.95, 1)
+solid = 0
+
+[node name="Door" parent="World/Shop" unique_id=2129964729 instance=ExtResource("2_box")]
+position = Vector2(40, 0)
+size = Vector2(16, 30)
+color = Color(0.25, 0.26, 0.3, 1)
+solid = 0
+
+[node name="EntryBuilding" parent="World" unique_id=381475183 instance=ExtResource("2_box")]
+position = Vector2(795, 140)
+size = Vector2(138, 110)
+color = Color(0.4, 0.4, 0.46, 1)
+label_text = "Edificio"
+
+[node name="StairsLamp" parent="World" unique_id=1577408024 instance=ExtResource("7_lamp")]
+position = Vector2(430, 186)
+kind = 1
+pool_radius = 60.0
+metadata/_edit_lock_ = true
+
+[node name="Pole" parent="World/StairsLamp" unique_id=1013645681 instance=ExtResource("2_box")]
+size = Vector2(3, 68)
+color = Color(0.2, 0.2, 0.24, 1)
+solid = 1
+
+[node name="Arm" parent="World/StairsLamp" unique_id=518805241 instance=ExtResource("2_box")]
+position = Vector2(-9, -66)
+size = Vector2(18, 2)
+color = Color(0.2, 0.2, 0.24, 1)
+solid = 0
+
+[node name="Player" parent="World" unique_id=665241141 instance=ExtResource("4_player")]
+position = Vector2(820, 170)
+
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=610244830]
+
+[node name="StreetStart" type="Marker2D" parent="SpawnPoints" unique_id=268072544]
+position = Vector2(820, 170)
+script = ExtResource("9_spawn")
+walk_in = true
+direction = 2
+
+[editable path="World/Cafe/DoorArea"]

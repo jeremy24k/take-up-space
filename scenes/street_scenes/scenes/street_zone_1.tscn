@@ -4705,10 +4705,11 @@ sort_lower = 11
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/BenchNewspaperNPC" index="0" unique_id=2102186028]
-position = Vector2(0, -7)
+position = Vector2(0, 4)
+offset = Vector2(0, -20)
 
 [node name="Shadow" parent="MiddleLayer/NPCS/BenchNewspaperNPC/Sprite2D" index="0"]
-position = Vector2(0, 5)
+position = Vector2(0, -6)
 texture = ExtResource("18_ia8eo")
 centered = false
 offset = Vector2(-7, -3)
@@ -4728,11 +4729,12 @@ sort_lower = 14
 metadata/_edit_group_ = true
 
 [node name="Sprite2D" parent="MiddleLayer/NPCS/BenchSittingNPC" index="0" unique_id=2102186028]
-position = Vector2(0, -14)
+position = Vector2(0, 0)
+offset = Vector2(0, -23)
 frame = 9
 
 [node name="Shadow" parent="MiddleLayer/NPCS/BenchSittingNPC/Sprite2D" index="0"]
-position = Vector2(0, 5)
+position = Vector2(0, -9)
 texture = ExtResource("18_ia8eo")
 centered = false
 offset = Vector2(-7, -3)
@@ -4822,7 +4824,7 @@ position = Vector2(0, -7)
 sprite_frames = ExtResource("36_redcap")
 animation = &"idle_front"
 autoplay = "idle_front"
-frame_progress = 0.89306766
+frame_progress = 0.39140046
 
 [node name="Shadow" parent="MiddleLayer/NPCS/PedestrianA/AnimatedSprite2D" index="0"]
 position = Vector2(0, 5)
@@ -4854,7 +4856,7 @@ position = Vector2(0, -7)
 sprite_frames = ExtResource("37_blonde")
 animation = &"idle_front"
 autoplay = "idle_front"
-frame_progress = 0.89306766
+frame_progress = 0.39140046
 
 [node name="Shadow" parent="MiddleLayer/NPCS/PedestrianB/AnimatedSprite2D" index="0"]
 position = Vector2(0, 5)
@@ -4888,10 +4890,9 @@ position = Vector2(0, 1)
 sprite_frames = ExtResource("street_cat")
 animation = &"idle_front"
 autoplay = "idle_front"
-frame_progress = 0.33950305
+frame_progress = 0.58700234
 
 [node name="Shadow" parent="MiddleLayer/NPCS/StreetCat/AnimatedSprite2D" index="0"]
-position = Vector2(0, 5)
 texture = ExtResource("26_3ceu0")
 centered = false
 offset = Vector2(-5, -3)

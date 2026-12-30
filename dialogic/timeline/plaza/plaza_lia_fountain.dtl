@@ -85,7 +85,7 @@ alice: (el agua de la fuente cae. Siente que el tiempo se escapa.) #id:2d6
 	update lia (surprised)
 	lia: ¿Eso es un gato? #id:2f7
 	alice: Wilson. #id:2f8
-	update lia (happy)
+	update lia (laughing)
 	lia: Está feo. #id:2f9
 	update alice (relaxed)
 	alice: Sí. #id:2fa
